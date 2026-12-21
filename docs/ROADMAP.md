@@ -1,0 +1,106 @@
+# Roadmapa projektu
+
+**Tu sprawdzasz, na jakim etapie jesteśmy.** Szczegóły techniczne są w [docs/analiza](analiza/README.md).
+
+## Teraz
+
+**Etap 0: research fizyki.** Dokumenty i modele są gotowe. Projekt Unity jeszcze nie istnieje.
+
+**Następny krok:** właściciel projektu zamyka research i instaluje Unity. Wtedy zaczynamy etap 1.
+
+## Etapy
+
+| # | Etap | Status |
+|---|---|---|
+| 0 | Research i model fizyki | 🔵 w toku, czeka na zamknięcie przez właściciela |
+| 1 | Unity, szkielet i ruch kończyn | ⚪ |
+| 2 | Siły i stabilność | ⚪ |
+| 3 | Zmęczenie, tempo i upadek | ⚪ |
+| 4 | Wyścig na podzielonym ekranie | ⚪ |
+| 5 | Odczucia i trasy | ⚪ |
+| 6 | Grafika | ⚪ |
+
+⚪ nie zaczęty · 🔵 w toku · ✅ gotowy
+
+Etap jest gotowy, gdy spełnia warunek „Gotowe, gdy". Etapy 1–5 ocenia właściciel projektu z padem w ręku.
+Plansze P1–P11 opisuje [dokument 04](analiza/04-plansze-testowe-i-szkielet.md).
+
+### 0. Research i model fizyki
+
+- [x] Jak działa Cairn i porównanie z New Heights ([01](analiza/01-cairn-fizyka-wspinaczki.md))
+- [x] Projekt naszej fizyki i sterowania ([02](analiza/02-fizyka-w-naszej-grze.md))
+- [x] Pomiary prawdziwych wspinaczy ([03](analiza/03-biomechanika.md))
+- [x] Szkielet i plansze testowe ([04](analiza/04-plansze-testowe-i-szkielet.md))
+- [x] Modele sił, zmęczenia i plansz w Pythonie (`analiza/modele/`)
+- [ ] Właściciel potwierdza koniec researchu
+
+**Gotowe, gdy:** właściciel to potwierdzi.
+
+### 1. Unity, szkielet i ruch kończyn
+
+- [ ] Instalacja Unity i utworzenie projektu
+- [ ] Szkielet z kapsuł o wymiarach z dokumentu 04
+- [ ] Jeden pad: wybór kończyny, celowanie, chwyt
+- [ ] Mózg 1: biodra i IK
+- [ ] Podgląd do strojenia
+- [ ] Plansza P1 (klamy w pionie) i P9 (daleki chwyt)
+
+**Gotowe, gdy:** samo ruszanie kończynami sprawia frajdę i czuć ciężar ciała. Jeśli postać „lewituje",
+wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
+
+### 2. Siły i stabilność
+
+- [ ] Port `effort_solver.py` na C# z tymi samymi testami
+- [ ] Strzałki sił i kolor jakości chwytu w podglądzie
+- [ ] Plansze P3, P4, P10, P11
+
+**Gotowe, gdy:** testy C# dają wyniki modelu, a gracz bez tłumaczenia widzi, czemu pozycja jest zła.
+
+### 3. Zmęczenie, tempo i upadek
+
+- [ ] Port `fatigue_model.py`, drżenie, strzepywanie rąk
+- [ ] Zabezpieczenia przed spamowaniem ruchów
+- [ ] Ragdoll i lina, która zatrzymuje spadającego gracza
+- [ ] Plansze P2, P5, P6, P7, P8
+
+**Gotowe, gdy:** wszystkie plansze zachowują się jak w dokumencie 04, a upadek wydaje się sprawiedliwy.
+
+### 4. Wyścig na podzielonym ekranie
+
+- [ ] Drugi gracz i pad, dwie kamery, dwie identyczne ścianki
+- [ ] Start, meta, wynik, rewanż
+
+**Gotowe, gdy:** dwie osoby rozgrywają cały wyścig i chcą rewanżu.
+
+### 5. Odczucia i trasy
+
+- [ ] Oddech, dźwięki chwytów, wibracje, palce
+- [ ] Magnezja (na start 3 użycia)
+- [ ] Długość ścianki, liczba rund, więcej tras
+
+**Gotowe, gdy:** stan postaci da się odczytać bez pasków i liczb.
+
+### 6. Grafika
+
+- [ ] Realistyczna postać na tym samym układzie kości
+- [ ] Siłownia, oświetlenie, menu
+
+**Gotowe, gdy:** gra wygląda na skończoną, a fizyka działa tak samo jak przed zmianą grafiki.
+
+## Decyzje właściciela
+
+| Data | Decyzja |
+|---|---|
+| 2026-12-21 | Każdy gracz ma swoją identyczną ściankę i ekran. Gracze sobie nie przeszkadzają. |
+| 2026-12-21 | Postać jest realistyczna. Grafikę robimy na końcu. |
+| 2026-12-21 | Zaczynamy od plansz z chwytami i szkieletu, żeby skupić się na fizyce. |
+| 2026-12-21 | Unity instalujemy po zakończeniu researchu. |
+| 2026-12-21 | Po odpadnięciu gracza zatrzymuje lina. |
+| 2026-12-21 | Magnezja: na start 3 użycia. Szczegóły później. |
+| 2026-12-21 | Długość ścianki i liczba rund: odłożone. |
+
+## Jak aktualizować
+
+- Zadanie skończone: zaznacz je w tym samym commicie co pracę.
+- Zmiana etapu: popraw sekcję „Teraz", tabelę i linię „Etap" w `CLAUDE.md`. Etap zamyka właściciel, nie agent.
+- Nowa decyzja właściciela: dopisz wiersz z datą i popraw dokument, którego dotyczy.

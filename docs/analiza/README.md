@@ -1,5 +1,7 @@
 # Dokumenty z analizy
 
+Aktualny etap prac jest w [roadmapie](../ROADMAP.md).
+
 | Plik | Co zawiera |
 |---|---|
 | [01-cairn-fizyka-wspinaczki.md](01-cairn-fizyka-wspinaczki.md) | Research: jak działa wspinaczka w Cairn, liczby z trybu debug, skargi graczy, porównanie z New Heights. Same ustalenia, ze źródłami i poziomem pewności. |

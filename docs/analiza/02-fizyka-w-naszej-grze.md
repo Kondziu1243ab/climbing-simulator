@@ -9,6 +9,7 @@ To **nasze** decyzje i hipotezy, nie opis kodu Cairn. Liczby są punktem startu 
 - Postać będzie **realistyczna**.
 - Zaczynamy od **plansz z chwytami i szkieletu postaci**, żeby skupić się na fizyce ([dokument 04](04-plansze-testowe-i-szkielet.md)).
 - **Grafika na samym końcu.** Unity instalujemy po zakończeniu researchu.
+- Po odpadnięciu gracza **zatrzymuje lina**. Magnezja: na start 3 użycia, szczegóły później.
 - Długością ścianki i liczbą rund na razie się nie zajmujemy.
 
 ## 1. Co zmienia wyścig
@@ -61,6 +62,9 @@ Mózgi 2 i zmęczenie piszemy jako **czysty C# bez `MonoBehaviour`**. Da się je
 3. **Kończyny:** analityczne IK dwóch kości, z podpowiedzią kierunku dla łokcia i kolana oraz limitami stawów.
    W Unity robi to `TwoBoneIKConstraint` z Animation Rigging albo własne kilkadziesiąt linii.
 4. **Wygładzanie** sprężyną krytycznie tłumioną. Dłoń gracza reaguje **natychmiast**, dogania ją tylko reszta ciała.
+
+5. **Domieszka animacji** (później): oddech, napięcie i drobne ruchy nałożone na pozę z IK, jak w Cairn. Nie zmieniają
+   pozycji dłoni i stóp na chwytach ani wyniku solvera.
 
 Każdy ruch ma trzy fazy, jak u prawdziwych wspinaczy: **przesuń ciężar → przełóż kończynę → ustabilizuj się**.
 
@@ -131,6 +135,9 @@ klatki, więc powinno wystarczyć mniej. To trzeba zmierzyć w C#.
 | Boczny | ręka | (±1, 0, −0,3) | 0,6 | 0,7 | szacunek |
 | Stopień | stopa | (0, 1, 0,5) | 0,8 | 1,5 | dobrane do rozkładu ręce–nogi |
 | Tarcie o ścianę | stopa | (0, 0, 1) | 0,7 | 0,8 | szacunek |
+
+**Chwytów nie skalujemy w scenie.** Większy lub mniejszy chwyt to osobny prefab z własnymi danymi. W Cairn skalowanie
+skał psuło chwyty.
 
 Obrót chwytu na ścianie obraca też `g`, więc ten sam kształt przykręcony bokiem jest trudniejszy bez dodatkowych reguł.
 
@@ -211,7 +218,9 @@ Niezależnie od trybu: przypisanie do **części ciała**, nigdy do położenia 
 - Unity obsługuje jeden aktywny `AudioListener`, więc oddechy obu graczy trzeba rozdzielić w panoramie samemu.
 - Wibracje ustawiamy na konkretnym padzie danego gracza.
 
-## 8. Upadek (ragdoll)
+## 8. Upadek (lina i ragdoll)
+
+Gracza zatrzymuje lina. Wartości startowe, do strojenia: zatrzymanie 1–2 m niżej i powrót na ścianę po ok. 2 s.
 
 Zalecenia z [dokumentacji Unity 6.6](https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/ragdoll/ragdoll-stability):
 wyłączyć *Enable Preprocessing*, włączyć projekcję na jointach, dać 10–20 iteracji solvera przy drganiach,
@@ -220,19 +229,10 @@ jointami nie przesuwać przez `Transform`.
 
 ## 9. Kolejność prac
 
-0. **Research i model (teraz).** Dokumenty 01–04 i trzy skrypty w `modele/`. Unity niepotrzebne.
-1. **Unity + plansza P1 + szkielet**, jeden pad, mózg 1. *Gotowe, gdy ruszanie kończynami samo w sobie sprawia
-   frajdę i czuć ciężar ciała.* To punkt decyzji o architekturze (sekcja 2).
-2. **Mózg 2:** port solvera na C# z testami na przypadkach z `effort_solver.py`, podgląd sił, plansze P3, P4, P9, P10.
-3. **Zmęczenie, tempo i upadek:** port `fatigue_model.py`, drżenie, puszczanie, ragdoll, plansze P2, P5–P8.
-4. **Wyścig:** drugi gracz, podział ekranu, dwie identyczne ścianki, start, meta, rewanż.
-5. **Odczucia:** dźwięk oddechu, wibracje, palce, więcej tras.
-6. **Grafika:** realistyczna postać i siłownia.
+Etapy, warunki ukończenia i aktualny stan są w [roadmapie](../ROADMAP.md).
 
 ## 10. Otwarte pytania
 
-1. **Co się dzieje po upadku?** Propozycja: lina zatrzymuje 1–2 m niżej i wracasz po ok. 2 s. Inaczej: spadasz na materac i zaczynasz od dołu.
-2. **Ile magnezji?** Propozycja: 3 użycia na rundę.
-3. **Czy zostawiamy przesuwanie bioder gałką?** Rozstrzygną testy na padzie.
+1. **Czy zostawiamy przesuwanie bioder gałką?** Rozstrzygną testy na padzie.
 
-Odłożone: długość ścianki i liczba rund.
+Odłożone: długość ścianki, liczba rund, szczegóły magnezji.

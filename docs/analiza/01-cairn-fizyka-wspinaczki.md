@@ -28,17 +28,20 @@ wybrała inną drogę).
 | Wynik | Poza | Zmęczenie, poślizg, upadek 🟢 [P] |
 
 - 🟢 **Ruch idzie łańcuchem.** Gałka przesuwa dłoń, ta ciągnie łokieć i bark, a przy dalszym ruchu
-  biodra, kolano i stopę [P]. 🟡 Zbyt daleki sięg może oderwać stopę od chwytu [D].
-- 🟢 **Brak ręcznych animacji na ścianie**: „There is no human-made animation" [G].
-- 🟡 Drugi algorytm nazywają „stability solver". Śledzi obciążenie każdej kończyny i to, co się stanie,
+  biodra, kolano i stopę [P]. 🟢 Potem obracają się biodra, a zbyt
+  daleki sięg może nawet oderwać stopę od chwytu [D].
+- 🟢 **Ruch na ścianie liczy kod, ale animacje pomagają.** Thoa mówi „There is no human-made animation" [G].
+  Główny animator doprecyzowuje: kod tworzy *większość* ruchu, a programiści mieszają go z jego animacjami.
+  Dają one „visual DNA": napięcie mięśni, oddech, przenoszenie ciężaru [A].
+- 🟢 Drugi algorytm nazywają „stability solver". Śledzi obciążenie każdej kończyny i to, co się stanie,
   jeśli się nią ruszy [D].
 - 🟡 **Kolejność ruchu:** najpierw rusza się sama kończyna, a reszta ciała stoi. Dopiero gdy skończy się jej
   zasięg, a gracz dalej ciągnie, pozostałe kończyny przesuwają ciało [W].
 - 🟢 **Styl to parametry ciała, nie osobny system.** W DLC doszedł Marco: „He's not as flexible as Aava, but
   he has strong arms. His climbing style will change how you see some of Kami's routes" [N2].
-- 🟡 Animator przygotował animacje **referencyjne** dla programistów, a limity zgięcia stawów pilnują
+- 🟢 Animator przygotował też animacje **referencyjne** dla programistów, a limity zgięcia stawów pilnują
   wiarygodności póz [A].
-- 🟡 Skrócono czas reakcji rigu kosztem realizmu, bo opóźnienie po wciśnięciu przycisku psuło
+- 🟢 Skrócono czas reakcji rigu kosztem realizmu, bo opóźnienie po wciśnięciu przycisku psuło
   poczucie kontroli [A].
 
 **Czego to nie oznacza:** żadne źródło nie mówi, że Cairn steruje ragdollem na silnikach stawów. Określenia
@@ -55,6 +58,8 @@ wybrała inną drogę).
   weight/contributing the least amount to your grip" [F2]. 🟡 Nie patrzy przy tym na jakość chwytu [W].
 - 🟢 Około **połowa graczy demo chciała wybierać kończynę sama** [N]. Studio dodało cztery tryby ręczne:
   przyciski frontowe, przyciski tylne, WASD i ćwiartki gałki [B].
+- 🟢 Po premierze Thoa mówi, że sterowanie ręczne jest ważne „for a minority of players" [D]. Oba tryby są więc
+  potrzebne: automat na wejście, ręczny dla wprawnych.
 - 🟢 Tryb ręczny: przytrzymaj RB / R1 i wskaż kończynę gałką [S]. PlayStation Blog podaje prawą gałkę [PS],
   Shacknews lewą [S].
 - 🟡 **Lekcja z forum:** wybór według *położenia* kończyny na ekranie irytował i powodował upadki, gdy dłonie
@@ -68,6 +73,10 @@ wybrała inną drogę).
 - 🟡 **Chwyty są oznaczone ręcznie, a nie wykrywane.** Anthony Beyer (technical art director): „all interesting
   cracks/holds are flagged manually in the Wall Editor. We can tell that an edge of the mesh can be grabbed in a
   certain way by a limb, it's a climbing configuration" [TG]. Czyli nawet Cairn trzyma chwyt jako **dane**.
+- 🟢 Potwierdza to Autodesk: programiści zrobili w silniku narzędzie, które oznacza krawędzie jako typy chwytów
+  (szczelina, półka, ściskacz) [A].
+- 🟢 **Skalowanie psuło chwyty.** W pomniejszonej skale szczeliny były za małe na dłoń, a w powiększonej półka robiła
+  się gładką powierzchnią. Studio dodało osobne warianty małe i duże, które skrypt podmienia sam [A].
 - 🟡 Trasa musi być czytelna z daleka, „even at a 50M distance" [TG].
 - 🟡 Jakość zależy też od ustawienia ciała: pionowa szczelina złapana bokiem trzyma świetnie, a ta sama złapana
   na wprost już nie [W].
@@ -158,8 +167,10 @@ graczy („You'll be able to race the best") [N4].
 
 ## 9. Koszt i ryzyko
 
-- 🟢 Ponad 3 lata badań i rozwoju samego systemu [N], około 25 osób [G].
+- 🟢 Ponad 3 lata badań i rozwoju samego systemu [N], około 25 osób [G] w szczycie, 15 w stałym składzie [A].
 - 🟢 „Each time we improve something, we break something elsewhere". Zadanie na tydzień zajmowało 6–12 razy dłużej [GR].
+- 🟢 Zaczęli od prototypu postaci, kawałków ściany i udawanego nagrania z gry („fake game footage") [A].
+- 🟢 Animator nagrywał sam siebie na linie i na regałach jako wzór ruchu [A]. Możemy zrobić to samo na ściance.
 - 🟢 Równie trudne jak postać były skały, po których da się wspinać: ponad 2 lata szukania formuły [P].
 
 Wniosek: nie kopiujemy „wspinaczki po czymkolwiek". Ścianka na siłowni z gotowymi chwytami omija tę drugą,
@@ -183,7 +194,7 @@ odczytać [F6].
 
 **Co z tego bierzemy:** ostrzeżenie. IK bez wyczuwalnego ciężaru wygląda jak lewitacja. Cairn pokazuje, że da się
 to pokonać rachunkiem sił, więc zostajemy przy tej drodze, ale „czy czuć ciężar" jest warunkiem przejścia
-pierwszego etapu ([dokument 02](02-fizyka-w-naszej-grze.md), sekcje 2 i 9).
+pierwszego etapu ([dokument 02](02-fizyka-w-naszej-grze.md), sekcja 2, i [roadmapa](../ROADMAP.md)).
 
 ## 11. Badania naukowe
 
@@ -207,6 +218,7 @@ Leprince) istnieje, ale nie mamy jego treści: [YouTube](https://www.youtube.com
 
 Przeczytane w całości:
 
+- **[D]** [GameDaily: How Cairn Makes Every Climb Feel Like Life or Death](https://gamedaily.com/news/how-cairn-makes-every-climb-feel-like-life-or-death) i **[A]** [Autodesk: How The Game Bakers Reached New Heights](https://www.autodesk.com/blogs/media-and-entertainment/cairn-autodesk-maya/) (tekst wkleił właściciel projektu, strony blokują automaty)
 - **[P]** [Point'n Think, wywiad z Emerikiem Thoa](https://www.pointnthink.fr/en/emeric-thoa-cairn-2/) (najważniejsze)
 - **[G]** [Game Developer: „vertical Death Stranding"](https://www.gamedeveloper.com/design/cairn-s-manual-climbing-system-is-like-a-vertical-death-stranding-)
 - **[U]** [Unity Blog: No-Piton Surfaces, Anthony Beyer](https://unity.com/blog/cairn-technical-art-rendering-gameplay-rock-materials)
@@ -228,9 +240,6 @@ Przeczytany w części (założenia i metoda, bez wyników):
 
 - **[AA]** [Naderi i in., A Reinforcement Learning Approach To Synthesizing Climbing Movements (PDF)](https://acris.aalto.fi/ws/portalfiles/portal/38172752/SCI_Naderi_A_Reinforcement.2019.pdf)
 
-Tylko streszczenie z wyszukiwarki, warto otworzyć samemu w przeglądarce. GameDaily i Autodesk blokują automaty
-na swoich serwerach (ochrona przed botami), więc nie pomoże zmiana ustawień naszego środowiska:
+Tylko streszczenie z wyszukiwarki, warto otworzyć samemu w przeglądarce:
 
 - **[NH3]** [New Heights, część 3: How we gave muscles to our Ragdoll](https://newheightsgame.com/blog/how-we-created-our-climber-3-how-we-gave-muscles-to-our-ragdoll)
-- **[D]** [GameDaily: How Cairn Makes Every Climb Feel Like Life or Death](https://gamedaily.com/news/how-cairn-makes-every-climb-feel-like-life-or-death)
-- **[A]** [Autodesk: Cairn and Maya](https://www.autodesk.com/blogs/media-and-entertainment/cairn-autodesk-maya/)
