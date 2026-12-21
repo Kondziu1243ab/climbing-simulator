@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Referencyjny model zmeczenia jednej konczyny. Czysty Python, bez bibliotek.
+
+Uruchom:  python3 docs/analiza/modele/fatigue_model.py
+To NASZ model, nie kod z Cairn. Oparty na "sile krytycznej" (critical force, CF) z badan wspinaczy.
+
+u = load / cap   wykorzystanie WYPOCZETEGO chwytu, 0..1
+E = energia konczyny, 0..1
+
+  u > CF:  dE/dt = -(u - CF) / W                  ponad progiem rezerwa ubywa
+  u < CF:  dE/dt = +REST * (CF - u) / W * (1 - E)  ponizej progu wraca, coraz wolniej
+
+  cap_eff = cap * (CF + (1 - CF) * E)             zmeczona konczyna jest slabsza, ale nie bezsilna
+
+W solverze sil zamiast cap uzywamy cap_eff. Dzieki temu zmeczona reka sama oddaje ciezar innym,
+a odpadniecie ma JEDNA przyczyne: brakuje rownowagi (residual), bo limity sil sa za male.
+"""
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Params:
+    cf: float    # prog, ponizej ktorego konczyna odpoczywa (ulamek cap)
+    w: float     # rezerwa ponad progiem, w sekundach * cap
+    rest: float  # mnoznik odpoczynku
+
+
+# Giles i in. 2019, Tabela 1: srednie MVC 1005 N, W' 30882 N*s, CF 41% MVC.
+REAL = Params(cf=0.41, w=30882 / 1005, rest=1.0)
+# Czas gry skrocony ok. 4 razy, odpoczynek dodatkowo przyspieszony. Punkt startu do strojenia.
+GAME = Params(cf=0.35, w=8.0, rest=3.0)
+
+
+def step(e, u, dt, p):
+    rate = -(u - p.cf) / p.w if u > p.cf else p.rest * (p.cf - u) / p.w * (1 - e)
+    return min(1.0, max(0.0, e + rate * dt))
+
+
+def cap_scale(e, p):
+    return p.cf + (1 - p.cf) * e
+
+
+def time_to_empty(u, p):
+    """Do wyczerpania rezerwy (tak definiuja to badania)."""
+    return float("inf") if u <= p.cf else p.w / (u - p.cf)
+
+
+def time_to_slip(u, p, dt=0.02):
+    """Do chwili, gdy chwyt nie niesie juz obciazenia u (tak dzieje sie w grze)."""
+    if u <= p.cf:
+        return float("inf")
+    e, t = 1.0, 0.0
+    while cap_scale(e, p) >= u:
+        e, t = step(e, u, dt, p), t + dt
+    return t
+
+
+def time_to_recover(u, p, start=0.2, goal=0.8, dt=0.02):
+    if u >= p.cf:
+        return float("inf")
+    e, t = start, 0.0
+    while e < goal:
+        e, t = step(e, u, dt, p), t + dt
+    return t
+
+
+def main():
+    print("Prawdziwi wspinacze: czas do wyczerpania [s]")
+    measured = {0.80: (75, 29), 0.60: (235, 150), 0.45: (626, 360)}
+    ok_real = True
+    for u, (m, sd) in measured.items():
+        t = time_to_empty(u, REAL)
+        ok_real &= abs(t - m) <= sd
+        print(f"  {u:.0%} sily maks.: model {t:4.0f}, pomiar {m} +- {sd}")
+
+    print("Gra: ile sekund do poslizgu i ile trwa odpoczynek z 20% do 80%")
+    for u in (0.4, 0.5, 0.6, 0.75, 0.9):
+        print(f"  obciazenie {u:.0%} chwytu: poslizg po {time_to_slip(u, GAME):5.1f} s")
+    for u, what in ((0.0, "strzepywanie"), (0.17, "wiszenie na klamach w pionie"), (0.25, "slaby odpoczynek")):
+        print(f"  obciazenie {u:.0%} ({what}): odpoczynek {time_to_recover(u, GAME):5.1f} s")
+
+    checks = {
+        "model REAL miesci sie w rozrzucie pomiarow Gilesa": ok_real,
+        "wieksze obciazenie = krotszy czas": time_to_slip(.9, GAME) < time_to_slip(.6, GAME) < time_to_slip(.4, GAME),
+        "ponizej progu mozna wisiec bez konca": time_to_slip(.34, GAME) == float("inf"),
+        "calkiem zmeczona konczyna dalej niesie obciazenie ponizej progu": cap_scale(0, GAME) == GAME.cf,
+        "strzepywanie to sekundy, nie minuty": 3 < time_to_recover(0, GAME) < 15,
+        "lepsza pozycja szybciej regeneruje": time_to_recover(0, GAME) < time_to_recover(.25, GAME),
+    }
+    for n, ok in checks.items():
+        print("OK  " if ok else "FAIL", n)
+    return all(checks.values())
+
+
+if __name__ == "__main__":
+    raise SystemExit(0 if main() else 1)

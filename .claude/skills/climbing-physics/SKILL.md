@@ -7,33 +7,42 @@ description: Jak ma działać fizyka wspinaczki w tej grze (wzór - Cairn). Uży
 
 Zasady wiążące dla kodu wspinaczki. Uzasadnienia i źródła:
 
-- Wzory, presety, strojenie, kolejność prac: `docs/analiza/02-fizyka-w-naszej-grze.md`. **Przeczytaj przed pisaniem kodu wspinaczki.**
-- Co wiadomo o Cairn, a czego nie: `docs/analiza/01-cairn-fizyka-wspinaczki.md`. Przeczytaj, gdy pada pytanie „jak to robi Cairn".
-- Działający solver z testami: `docs/analiza/modele/effort_solver.py` (`python3`, wymaga numpy). Wzorzec do portu na C#.
+- `docs/analiza/02-fizyka-w-naszej-grze.md`: decyzje, wzory, presety, sterowanie, kolejność prac. **Przeczytaj przed pisaniem kodu wspinaczki.**
+- `docs/analiza/04-plansze-testowe-i-szkielet.md`: wymiary szkieletu i plansze P1–P11. Przeczytaj przy budowie postaci, ścianki lub testów.
+- `docs/analiza/01-cairn-fizyka-wspinaczki.md`: co wiadomo o Cairn i New Heights, a czego nie. Przeczytaj przy pytaniu „jak to robi Cairn".
+- `docs/analiza/03-biomechanika.md`: pomiary prawdziwych wspinaczy. Przeczytaj, zanim zmienisz `cap`, zmęczenie lub rozkład sił.
+- `docs/analiza/modele/*.py`: działające modele z testami (`python3`, numpy), wzorzec do portu na C#. **Zmiana wzoru zaczyna się
+  tutaj**, a dopiero potem trafia do Unity. Po zmianie uruchom wszystkie trzy.
 
 ## Model w skrócie
 
 Dwa współpracujące moduły, jak w Cairn:
 
 1. **Poza (IK).** Gracz przesuwa jedną kończynę, a biodra, tułów i reszta dostosowują się proceduralnie. Bez gotowych animacji na ścianie.
-2. **Wysiłek i stabilność.** Z kontaktów i środka ciężkości liczymy siłę na każdej kończynie. Z niej wynika zmęczenie, drżenie i odpadnięcie.
+2. **Wysiłek i stabilność.** Z kontaktów, środka ciężkości i przyspieszenia liczymy siłę na każdej kończynie. Z niej wynika zmęczenie, drżenie i odpadnięcie.
 
 Kolejność w `FixedUpdate`: wejście → wybór chwytu → poza → siły → zmęczenie → stan. Grafika, dźwięk i wibracje tylko czytają stan.
+Każdy ruch ma trzy fazy: przesuń ciężar → przełóż kończynę → ustabilizuj się.
 
 ## Zasady
 
-1. **Na ścianie IK + solver, ragdoll dopiero przy upadku.** Nie buduj wspinaczki na sprężynach jointów.
-2. **Solver i zmęczenie to czysty C#** bez `MonoBehaviour`, z testami EditMode odtwarzającymi przypadki z `effort_solver.py`.
+1. **Na ścianie IK + solver, ragdoll dopiero przy upadku.** Nie buduj wspinaczki na sprężynach jointów. Znane ryzyko: samo IK
+   wygląda jak lewitacja, więc ciężar musi być widać (opadanie, kołysanie, czas przeniesienia ciała).
+2. **Solver i zmęczenie to czysty C#** bez `MonoBehaviour`, z testami EditMode odtwarzającymi przypadki z `modele/`.
 3. **Chwyt to dane:** kierunek `g`, tarcie `μ`, maksymalna siła `cap`. Trudność wynika z tych liczb i z obrotu chwytu, a nie z wyjątków w kodzie.
-4. **Nie mieszaj miar.** `load/cap` = drżenie i zużycie energii. `residual` = brak równowagi teraz. `wobble` = brak zapasu.
-5. **Nie dopisuj reguł, które solver już daje** (premia za nogi, kara za przewieszenie, bonus za przekątną). Ta ostatnia jest w pionie wręcz fałszywa.
-6. **Dwa punkty podparcia wymagają tolerancji `residual`**, inaczej każdy szybki ruch kończy się karą.
-7. **Wybrana dłoń reaguje natychmiast.** Wygładzamy tylko resztę ciała.
-8. **Kończynę wybiera się po części ciała** (stały przycisk), nigdy po położeniu na ekranie.
-9. **Celowanie z magnesem.** Bierz najlepszy chwyt w promieniu, nie wymagaj trafienia co do piksela.
-10. **Ostrzeżenie przed karą.** Drżenie, oddech i wibracje przychodzą przed puszczeniem, a z każdej słabej pozycji da się wrócić.
-11. **Równe szanse.** Ten sam prefab ścianki, te same parametry i krok fizyki dla obu graczy. Zero losowości w wyniku.
-12. **Frajda przed realizmem.** Twórcy Cairn poluzowali gibkość, bo realistyczna mniej bawiła.
+4. **Orientacja decyduje.** `cap` mnożymy przez jakość: kąt między osią kończyny a stożkiem tarcia chwytu. Bez tego chwyt do góry nogami trzyma jak prosty.
+5. **Nie mieszaj miar.** `load/cap` = drżenie i zużycie energii. `residual` = brak równowagi teraz. `wobble` = brak zapasu.
+6. **Odpadnięcie ma jedną przyczynę: `residual` ponad tolerancją dłużej niż zapas łaski.** Zmęczenie, zły chwyt i zła pozycja działają tylko przez `cap`.
+7. **Zmęczona kończyna jest słabsza, ale nie bezsilna** (zostaje jej 35% siły). Z każdej słabej pozycji da się wrócić.
+8. **Szybkość musi kosztować.** Bezwładność, świeży chwyt łapiący siłę przez 0,3 s i wolno wracający zapas łaski. Bez nich wygrywa spam ruchów.
+9. **Nie dopisuj reguł, które solver już daje** (premia za nogi, kara za przewieszenie, bonus za przekątną, osobny kod komina).
+10. **Wybrana dłoń reaguje natychmiast.** Wygładzamy tylko resztę ciała.
+11. **Kończynę wybiera się po części ciała** (stały przycisk), nigdy po położeniu na ekranie. Automat jest tylko trybem dodatkowym.
+12. **Celowanie z magnesem.** Bierz najlepszy chwyt w promieniu, nie wymagaj trafienia co do piksela.
+13. **Ostrzeżenie przed karą i bez opóźnienia.** Drżenie, oddech i wibracje przychodzą przed puszczeniem. Dobry chwyt od razu daje sygnał.
+14. **Równe szanse.** Dwie identyczne ścianki, każda na swoim ekranie, te same parametry ciała i krok fizyki. Gracze nie wpływają na siebie. Zero losowości.
+15. **Frajda przed realizmem.** Twórcy Cairn poluzowali gibkość, bo realistyczna mniej bawiła.
+16. **Najpierw plansze i szkielet, grafika na końcu.** Każda plansza sprawdza jedno zjawisko.
 
 ## Praca ze skillami Unity
 
@@ -42,5 +51,7 @@ Szczegóły Unity bierz przez skill `unity:using-unity`: `craft-game-floors` (ka
 
 ## Uczciwość
 
-Wzory, presety i progi są **nasze**. Cairn ich nie ujawnił, więc nie przypisuj ich tej grze. Zmęczenie to hipoteza
-do strojenia. Gdy testy na padzie pokażą coś innego, popraw dokument 02 i ten skill w tym samym commicie.
+Wzory, presety i progi są **nasze**. Cairn ich nie ujawnił, więc nie przypisuj ich tej grze (jedyne liczby z Cairn to
+odczyty gracza z trybu debug, dokument 01, sekcja 5). Zmęczenie ma podstawę w pomiarach, ale jego tempo w grze to hipoteza.
+Model odciąża ręce mocniej niż prawdziwy wspinacz i zostało to świadomie. Symulacja w Pythonie nie mówi nic o odczuciach.
+Gdy testy na padzie pokażą coś innego, popraw model, dokument i ten skill w tym samym commicie.

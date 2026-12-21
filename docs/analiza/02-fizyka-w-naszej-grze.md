@@ -1,7 +1,15 @@
 # Fizyka wspinaczki w naszej grze
 
-Propozycja oparta na [researchu o Cairn](01-cairn-fizyka-wspinaczki.md). To **nasze** decyzje i hipotezy, nie
-opis kodu Cairn. Liczby są punktem startu do strojenia na padzie.
+Projekt oparty na [researchu o Cairn](01-cairn-fizyka-wspinaczki.md) i [biomechanice](03-biomechanika.md).
+To **nasze** decyzje i hipotezy, nie opis kodu Cairn. Liczby są punktem startu do strojenia na padzie.
+
+**Ustalone z właścicielem projektu (2026-12-21):**
+
+- Gracze **nie mogą sobie przeszkadzać**. Każdy ma swoją ściankę i swój ekran, a ścianki są symetryczne.
+- Postać będzie **realistyczna**.
+- Zaczynamy od **plansz z chwytami i szkieletu postaci**, żeby skupić się na fizyce ([dokument 04](04-plansze-testowe-i-szkielet.md)).
+- **Grafika na samym końcu.** Unity instalujemy po zakończeniu researchu.
+- Długością ścianki i liczbą rund na razie się nie zajmujemy.
 
 ## 1. Co zmienia wyścig
 
@@ -10,7 +18,7 @@ Cairn nagradza powolność, a my robimy pojedynek dwóch osób na dwóch identyc
 - **Fizyka jest ta sama, tempo inne.** Szybki ruch ma być możliwy, ale droższy. Napięcie wyścigu to wybór:
   ryzykuję teraz czy strzepuję rękę.
 - **Upadek kosztuje czas, a nie kończy gry.** Zasada „zawsze da się wrócić" z Cairn jest tu jeszcze ważniejsza.
-- **Równe szanse.** Obie ścianki to ten sam prefab, a obaj gracze mają te same parametry i ten sam krok fizyki.
+- **Równe szanse.** Obie ścianki to ten sam prefab ustawiony dwa razy, a obaj gracze mają te same parametry i ten sam krok fizyki.
 - **Bez przetrwania.** Jedzenie, plecak, haki i pogoda odpadają. Magnezja może zostać jako zasób taktyczny.
 
 ## 2. Architektura
@@ -25,13 +33,18 @@ Cairn nagradza powolność, a my robimy pojedynek dwóch osób na dwóch identyc
 | Strojenie | Jawne wzory i parametry | Dziesiątki sprężyn wpływających na siebie |
 | Bezwładność, komizm | Trzeba dodać | Za darmo |
 
+**Ryzyko tej decyzji:** New Heights zaczął od IK i porzucił je, bo postać „lewitowała" i nie miała ciężaru
+([dokument 01](01-cairn-fizyka-wspinaczki.md), sekcja 10). Ciężar musi więc wynikać z rachunku sił: biodra opadają pod
+obciążeniem, ciało kołysze się przy małym zapasie, a przeniesienie ciężaru trwa. Jeśli po planszy P1 dalej nie
+będzie go czuć, wracamy do wyboru architektury, zanim powstanie reszta.
+
 ```
 FixedUpdate, osobno dla każdego gracza
   1. Wejście       gałka → prędkość celu wybranej kończyny
   2. Chwyty        kandydaci w promieniu celu → najlepszy
   3. Mózg 1: poza  biodra → tułów → IK czterech kończyn
-  4. Mózg 2: siły  kontakty + środek ciężkości → siły, residual, wobble
-  5. Zmęczenie     siły → energia kończyn → drżenie
+  4. Mózg 2: siły  kontakty + środek ciężkości + przyspieszenie → siły, residual
+  5. Zmęczenie     siły → energia kończyn → drżenie, zapas łaski
   6. Stan          Trzyma → Drży → Puszcza → Spada
 LateUpdate: palce, drżenie, głowa, dźwięk, wibracje (tylko odczyt stanu)
 ```
@@ -41,15 +54,17 @@ Mózgi 2 i zmęczenie piszemy jako **czysty C# bez `MonoBehaviour`**. Da się je
 ## 3. Mózg 1: poza
 
 1. **Cel kończyny** sunie po powierzchni ściany z prędkością z gałki, ograniczony do zasięgu.
-2. **Biodra** dobieramy tak, by minimalizować koszt:
-   `wyciągnięcie kończyn + odległość od ściany + wysiłek + zmiana od poprzedniej klatki`.
-   Warunek twardy: każda trzymająca kończyna sięga swojego chwytu.
-   Na start wystarczy próbkowanie kilkunastu punktów wokół obecnej pozycji.
+2. **Biodra** dobieramy tak, by minimalizować `Σ (load/cap)² + 20·residual`, czyli wprost wynik mózgu 2.
+   Warunek twardy: każda trzymająca kończyna sięga swojego chwytu, a ruszająca się sięga celu.
+   Szukanie po 6 kierunkach z malejącym krokiem (16 → 2 cm) wystarcza we wszystkich planszach testowych.
+   W grze dochodzi kara za zmianę od poprzedniej klatki, żeby ciało nie skakało.
 3. **Kończyny:** analityczne IK dwóch kości, z podpowiedzią kierunku dla łokcia i kolana oraz limitami stawów.
    W Unity robi to `TwoBoneIKConstraint` z Animation Rigging albo własne kilkadziesiąt linii.
 4. **Wygładzanie** sprężyną krytycznie tłumioną. Dłoń gracza reaguje **natychmiast**, dogania ją tylko reszta ciała.
 
-Gdy cel jest za daleko, najpierw idą biodra, potem prostują się nogi, a na końcu ruch staje.
+Każdy ruch ma trzy fazy, jak u prawdziwych wspinaczy: **przesuń ciężar → przełóż kończynę → ustabilizuj się**.
+
+Najpierw rusza się sama kończyna. Gdy cel jest za daleko, idą biodra, potem prostują się nogi, a na końcu ruch staje.
 Automatyczne odrywanie stopy zostawiamy na później, bo w wyścigu łatwo odebrać je jako błąd gry.
 
 ## 4. Mózg 2: siły i stabilność
@@ -57,75 +72,107 @@ Automatyczne odrywanie stopy zostawiamy na później, bo w wyścigu łatwo odebr
 Model działa i jest przetestowany: [`modele/effort_solver.py`](modele/effort_solver.py).
 
 Każdy chwyt opisują trzy liczby: kierunek `g`, w którym „oddaje" siłę, tarcie `μ` i maksymalna siła `cap`
-(w ciężarach ciała, BW). Solver szuka najtańszego rozkładu sił:
+(w ciężarach ciała, BW). Solver szuka rozkładu, który najmniej wykorzystuje chwyty:
 
 ```
-min   Σ |f_i|² / s_i²                 s = siła kończyny: ręka 1,0, noga 2,5
-przy  Σ f_i = (0, 1, 0)               ciężar podparty
+min   Σ (|f_i| / cap_i)²
+przy  Σ f_i = góra + a/g              ciężar podparty, a = przyspieszenie ciała
       Σ (p_i − com) × f_i = 0         ciało się nie obraca
       f_i w stożku (g_i, μ_i),  |f_i| ≤ cap_i
+cap_i = cap_chwytu · jakość_i · siła_zmęczonej_kończyny_i
 ```
+
+**Jakość chwytu** (od 0,35 do 1) mówi, czy ciało jest ustawione tak, jak chwyt „lubi". Liczymy kąt, o jaki oś
+kończyny (dla ręki bark → dłoń, dla nogi stopa → biodro) wystaje poza stożek tarcia chwytu:
+`jakość = 0,35 + 0,65 · max(0, cos(kąt))`. To odpowiednik „Grip 0–1" z podglądu Cairn. Bez tego chwyt
+odwrócony do góry nogami trzyma jak prosty.
 
 | Miara | Znaczenie | Skutek w grze |
 |---|---|---|
-| `load_i / cap_i` | Jak blisko granicy jest chwyt | Drżenie, zużycie energii |
-| `residual` | Ile równowagi brakuje już teraz | Pozycja nie do utrzymania, kończyny puszczają |
+| `load_i / cap_i` | Jak blisko granicy jest chwyt **teraz** | Drżenie, zużycie energii |
+| `residual` | Ile równowagi brakuje | Kończy się zapas łaski, potem upadek |
 | `wobble` | Najgorszy residual przy pchnięciu 0,1 BW | Brak zapasu, ciało się kołysze |
 
 Wyniki (siły w BW; LH = lewa ręka, RF = prawa stopa itd.):
 
 | Pozycja | LH | RH | LF | RF | residual | wobble |
 |---|---|---|---|---|---|---|
-| 4 dobre chwyty | 0,10 | 0,10 | 0,44 | 0,44 | 0 | 0 |
-| Biodra odsunięte na 0,5 m | 0,16 | 0,16 | 0,46 | 0,46 | 0 | 0 |
-| Oderwana prawa stopa | 0,18 | 0,14 | 0,77 | – | 0 | 0 |
-| 4 dobre chwyty, przewieszenie 30° | 0,23 | 0,23 | 0,35 | 0,35 | 0 | 0 |
+| 4 dobre chwyty | 0,17 | 0,17 | 0,35 | 0,35 | 0 | 0 |
+| Biodra odsunięte na 0,5 m | 0,21 | 0,21 | 0,38 | 0,38 | 0 | 0 |
+| Oderwana prawa stopa | 0,27 | 0,25 | 0,55 | – | 0 | 0 |
+| 4 dobre chwyty, przewieszenie 30° | 0,25 | 0,25 | 0,30 | 0,30 | 0 | 0 |
 | Zwis na dobrych chwytach | 0,50 | 0,50 | – | – | 0 | 0,06 |
-| Zwis na krawądkach | 0,45 | 0,45 | – | – | **0,10** | 0,12 |
-| LH + LF, pion | 0,23 | – | 0,89 | – | 0,01 | 0,03 |
-| LH + LF, przewieszenie 30° | 0,46 | – | 0,70 | – | **0,12** | 0,14 |
-| LH + RF, przewieszenie 30° | 0,44 | – | – | 0,71 | 0,08 | 0,11 |
+| Zwis na małych krawądkach | 0,45 | 0,45 | – | – | **0,10** | 0,12 |
+| LH + LF, pion | 0,36 | – | 0,72 | – | 0,01 | 0,03 |
+| LH + LF, przewieszenie 30° | 0,50 | – | 0,61 | – | **0,12** | 0,14 |
+| LH + RF, przewieszenie 30° | 0,49 | – | – | 0,60 | 0,08 | 0,11 |
 
 Co z tego wynika:
 
 - Zasady z Cairn wychodzą same: nogi niosą większość, a odsunięte biodra i przewieszenie męczą ręce.
+  Porównanie z pomiarami prawdziwych wspinaczy jest w [dokumencie 03](03-biomechanika.md), sekcja 1.
 - **Nie premiować na sztywno układu po przekątnej.** W pionie ta sama strona ciała jest prawie neutralna.
-  „Drzwi od stodoły" rosną z przewieszeniem i dopiero przy 30° są gorsze od przekątnej.
-- Dwa punkty podparcia nigdy nie mają pełnej równowagi, bo model pomija skręt dłoni i stopy na chwycie.
+  „Drzwi od stodoły" rosną z przewieszeniem, a przesunięcie bioder je zamyka.
+- Dwa punkty podparcia rzadko mają pełną równowagę, bo model pomija skręt dłoni i stopy na chwycie.
   Potrzebna jest tolerancja (na start `residual` ≤ 0,08), inaczej gra ukarze każdy szybki ruch.
 - Trzy dobre punkty wystarczają. Naturalny rytm to jedna kończyna w ruchu, trzy trzymają.
 
-**Wydajność:** 500 kroków od zera daje wynik nieodróżnialny od dokładnego; przy 200 błąd siły sięga 0,08 BW.
-W grze startujemy z rozwiązania z poprzedniej klatki, więc powinno wystarczyć mniej. To trzeba zmierzyć w C#.
+**Wydajność:** 200 kroków od zera daje błąd siły do 0,01 BW. W grze startujemy z rozwiązania z poprzedniej
+klatki, więc powinno wystarczyć mniej. To trzeba zmierzyć w C#.
 
-**Presety chwytów** (`g` względem ściany: x w prawo, y w górę, z do gracza). Pierwsze cztery są w modelu,
-pozostałe dwa to propozycje bez testu:
+**Presety chwytów** (`g` względem ściany: x w prawo, y w górę, z do gracza):
 
-| Typ | Dla | `g` | `μ` | `cap` |
-|---|---|---|---|---|
-| Klama | ręka | (0, 1, −0,5) | 0,9 | 1,2 |
-| Krawądka | ręka | (0, 1, −0,2) | 0,45 | 0,45 |
-| Stopień | stopa | (0, 1, 0,5) | 0,8 | 2,0 |
-| Tarcie o ścianę | stopa | (0, 0, 1) | 0,7 | 1,0 |
-| Oblak | ręka | (0, 0,6, 0,8) | 0,8 | 0,6 |
-| Boczny | ręka | (±1, 0, −0,3) | 0,6 | 0,7 |
+| Typ | Dla | `g` | `μ` | `cap` | Skąd `cap` |
+|---|---|---|---|---|---|
+| Klama | ręka | (0, 1, −0,5) | 0,9 | 1,0 | szacunek |
+| Krawądka 20 mm | ręka | (0, 1, −0,2) | 0,6 | 0,74 | **pomiar** |
+| Mała krawądka | ręka | (0, 1, −0,2) | 0,45 | 0,45 | szacunek |
+| Oblak | ręka | (0, 0,82, 0,57) | 1,0 | 0,6 | szacunek |
+| Boczny | ręka | (±1, 0, −0,3) | 0,6 | 0,7 | szacunek |
+| Stopień | stopa | (0, 1, 0,5) | 0,8 | 1,5 | dobrane do rozkładu ręce–nogi |
+| Tarcie o ścianę | stopa | (0, 0, 1) | 0,7 | 0,8 | szacunek |
 
-Obrót chwytu na ścianie obraca też `g`. Ten sam kształt przykręcony bokiem jest więc trudniejszy bez dodatkowych reguł.
+Obrót chwytu na ścianie obraca też `g`, więc ten sam kształt przykręcony bokiem jest trudniejszy bez dodatkowych reguł.
 
-## 5. Zmęczenie
+## 5. Zmęczenie, tempo i odpadnięcie
 
-Każda kończyna ma energię `E` od 0 do 1. Hipoteza startowa, **jeszcze nietestowana**:
+Każda kończyna ma energię `E` od 0 do 1. Wzór opiera się na **sile krytycznej** zmierzonej u wspinaczy
+([dokument 03](03-biomechanika.md), sekcja 3), a testy są w [`modele/fatigue_model.py`](modele/fatigue_model.py).
+Tempo jest nasze, do strojenia.
 
 ```
-u     = load / (cap · (0,5 + 0,5·E))           zmęczona ręka ma słabszy chwyt
-dE/dt = −k_drain · max(0, u − 0,3)²  + k_rest · (1 − E)   gdy u < 0,3
+u  = obciążenie / siła wypoczętego chwytu
+CF = 0,35    W = 8 s    REST = 3
+
+u > CF:  dE/dt = −(u − CF) / W
+u < CF:  dE/dt = +REST · (CF − u) / W · (1 − E)
+siła_zmęczonej_kończyny = CF + (1 − CF) · E
 ```
 
-- Poniżej 30% obciążenia kończyna odpoczywa, więc dobra pozycja sama leczy.
-- Drżenie = `smoothstep(0,6; 1,0; u)`. Gracz widzi problem **przed** puszczeniem.
-- Puszczenie: `u > 1` albo `residual` ponad tolerancją przez ok. 0,8 s. Pierwsza puszcza najbardziej obciążona kończyna.
-- Strzepnięcie (Y / △) szybko oddaje energię, ale ręka nie trzyma, więc pozostałe trzy muszą wystarczyć.
-- Cel strojenia: trasa bez odpoczynku kończy się upadkiem w okolicy 70% wysokości, a 1–2 dobre odpoczynki wystarczają.
+| Obciążenie chwytu | Skutek |
+|---|---|
+| 90% / 75% / 60% / 50% | poślizg po ok. 2 / 8 / 20 / 41 s |
+| poniżej 35% | odpoczynek |
+| strzepywanie (Y / △) | z 20% do 80% energii w ok. 11 s |
+| spokojne wiszenie na klamach | to samo w ok. 21 s |
+
+- Zmęczona ręka jest słabsza, ale nie bezsilna. Solver sam przerzuca ciężar na wypoczęte kończyny.
+- **Odpadnięcie ma jedną przyczynę: brak równowagi.** Zmęczenie, zły chwyt i zła pozycja działają tylko przez `cap`.
+  Nie dopisujemy osobnych progów puszczania.
+- **Zapas łaski** 0,8 s ubywa, gdy `residual` > 0,08 (tym szybciej, im więcej brakuje), i wraca 4 razy wolniej.
+  Po wyczerpaniu puszcza najbardziej obciążona kończyna, a jeśli to nie pomoże, spada cała postać.
+- Drżenie = `smoothstep(0,6; 1,0; load/cap)`. Sygnał bez opóźnienia, bo w Cairn opóźnienie myliło graczy.
+
+**Tempo.** W wyścigu każdy będzie próbował spamować ruchy. Cairn też z tym walczył. U nas pilnują tego:
+
+1. **Bezwładność:** szybkie przesunięcie ciała dodaje siłę `a/g`, którą muszą dać chwyty.
+2. **Świeży chwyt** zaczyna od 40% siły i dochodzi do 100% w 0,3 s.
+3. **Zapas łaski wraca powoli**, więc nie da się przebiec przez serię złych pozycji.
+
+Razem dają złoty środek tempa zależny od trudności: na klamach opłaca się pędzić, na krawądkach w przewieszeniu
+zbyt szybki ruch zrywa z trasy, a zbyt wolny wyczerpuje ręce.
+
+Gdyby na krótkiej ściance brakowało napięcia, Cairn w DLC dodał wspólny limit energii na całą wspinaczkę. Trzymamy to w odwodzie.
 
 ## 6. Sterowanie na padzie
 
@@ -133,7 +180,8 @@ dE/dt = −k_drain · max(0, u − 0,3)²  + k_rest · (1 − E)   gdy u < 0,3
 |---|---|
 | LT / RT | Lewa / prawa ręka |
 | LB / RB | Lewa / prawa noga |
-| Lewa gałka | Ruch wybranej kończyny |
+| Lewa gałka z przyciskiem | Ruch wybranej kończyny |
+| Lewa gałka bez przycisku | Przesunięcie bioder (propozycja, patrz niżej) |
 | Puszczenie przycisku | Chwyt (gdy nic nie ma w zasięgu, kończyna wraca) |
 | Y / △ | Strzepnięcie |
 | Prawa gałka | Spojrzenie w górę trasy |
@@ -142,6 +190,13 @@ To układ „przytrzymaj, przesuń, puść", który doświadczeni gracze Cairn u
 szybszy niż osobny wybór i zatwierdzenie. **Drugi tryb** do porównania na testach to klasyka z Cairn: automatyczny
 wybór, gałka i A / ✕. Automat wybiera kończynę, która niesie mało i jest źle ustawiona, tylko jeśli
 po jej oderwaniu `residual` zostaje w tolerancji.
+
+**Biodra pod gałką** to nasz pomysł na coś, czego Cairn nie ma, a o co prosili go prawdziwi wspinacze. Studio
+bało się, że będzie za trudno. U nas gałka bez przycisku jest wolna, a biodra i tak ustawiają się same, więc gracz
+początkujący może tego nie używać. Gałka tylko odchyla biodra od pozycji wybranej przez mózg 1, najwyżej o ok. 20 cm.
+Sprawdzamy na planszach P9 i P10, czy to pomaga, czy przeszkadza.
+
+Dobry chwyt daje od razu dźwięk, krótką wibrację i błysk. Gracze Cairn skarżyli się, że ciało zasłania chwyt.
 
 Niezależnie od trybu: przypisanie do **części ciała**, nigdy do położenia na ekranie. Celowanie ma magnes
 (najlepszy chwyt w promieniu ok. 12 cm), bo dokładność co do piksela Cairn uznał za niesprawiedliwą.
@@ -165,16 +220,19 @@ jointami nie przesuwać przez `Transform`.
 
 ## 9. Kolejność prac
 
-1. **Szare pudełka:** jedna ściana, 15–20 chwytów, postać z kapsuł, jeden pad, mózg 1. *Gotowe, gdy ruszanie kończynami samo w sobie sprawia frajdę.*
-2. **Mózg 2:** port solvera na C# z testami na przypadkach z `effort_solver.py`, podgląd sił w Gizmos.
-3. **Zmęczenie i upadek:** drżenie, puszczanie, ragdoll, powrót.
-4. **Wyścig:** drugi gracz, podział ekranu, start, meta, rewanż.
-5. **Odczucia:** dźwięk oddechu, wibracje, palce, siłownia, więcej tras.
+0. **Research i model (teraz).** Dokumenty 01–04 i trzy skrypty w `modele/`. Unity niepotrzebne.
+1. **Unity + plansza P1 + szkielet**, jeden pad, mózg 1. *Gotowe, gdy ruszanie kończynami samo w sobie sprawia
+   frajdę i czuć ciężar ciała.* To punkt decyzji o architekturze (sekcja 2).
+2. **Mózg 2:** port solvera na C# z testami na przypadkach z `effort_solver.py`, podgląd sił, plansze P3, P4, P9, P10.
+3. **Zmęczenie, tempo i upadek:** port `fatigue_model.py`, drżenie, puszczanie, ragdoll, plansze P2, P5–P8.
+4. **Wyścig:** drugi gracz, podział ekranu, dwie identyczne ścianki, start, meta, rewanż.
+5. **Odczucia:** dźwięk oddechu, wibracje, palce, więcej tras.
+6. **Grafika:** realistyczna postać i siłownia.
 
 ## 10. Otwarte pytania
 
 1. **Co się dzieje po upadku?** Propozycja: lina zatrzymuje 1–2 m niżej i wracasz po ok. 2 s. Inaczej: spadasz na materac i zaczynasz od dołu.
-2. **Jak długi jest wyścig?** Propozycja: ścianka 12–15 m, runda 1,5–3 min, do dwóch wygranych.
-3. **Czy gracze mogą sobie przeszkadzać?** Propozycja: na początek nie, czysty wyścig.
-4. **Ile magnezji?** Propozycja: 3 użycia na rundę.
-5. **Styl postaci:** realistyczny czy stylizowany? Od tego zależy, ile pracy pójdzie w dłonie i palce.
+2. **Ile magnezji?** Propozycja: 3 użycia na rundę.
+3. **Czy zostawiamy przesuwanie bioder gałką?** Rozstrzygną testy na padzie.
+
+Odłożone: długość ścianki i liczba rund.

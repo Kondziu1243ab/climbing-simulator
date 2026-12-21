@@ -7,18 +7,21 @@ To wzorzec do portu na C#, a nie kod gry. To NASZ model, nie kod z Cairn.
 Uklad: x = prawo, y = gora, z = od sciany do gracza. Sily w ciezarach ciala (BW).
 f_i to sila, ktora chwyt dziala na wspinacza.
 
-min  sum_i |f_i|^2 / s_i^2
+min  sum_i (|f_i| / cap_i)^2
 przy sum f_i = (0,1,0) - d,   sum (p_i - com) x f_i = 0,
      f_i w stozku (os g_i, tarcie mu_i),   |f_i| <= cap_i
 
-s_i  = sila konczyny (nogi > rece), wiec solver sam woli obciazac nogi
-g_i  = kierunek, w ktorym chwyt "oddaje" sile
-d    = male zaburzenie (domyslnie 0)
+cap_i = ile sily ten chwyt pozwala przeniesc tej konczynie. Stopnie maja wieksze cap niz
+        chwyty rak, wiec solver sam woli nogi, a slaby lub zmeczony chwyt sam odciaza.
+g_i   = kierunek, w ktorym chwyt "oddaje" sile
+d     = male zaburzenie (domyslnie 0)
 
 Dwie rozne miary, ktorych NIE wolno mieszac:
   residual  - ile rownowagi brakuje bez zaburzenia; > 0 = pozycji nie da sie utrzymac
   wobble    - najgorszy residual przy zaburzeniu 0.1 BW w bok / od sciany;
               duzy = pozycja nie ma zapasu, cialo zacznie sie obracac
+
+Porownanie z pomiarami jest na koncu wydruku i w docs/analiza/03-biomechanika.md.
 
 "Barn door" (ta sama strona ciala) w pionie jest prawie neutralny, a rosnie
 z przewieszeniem - zobacz przypadki F/G (pion) i L/M (przewieszenie).
@@ -29,7 +32,6 @@ import numpy as np
 
 K, OUTER, INNER = 50.0, 10, 50  # 500 krokow od zera wystarcza; w grze warm-start
 PUSH = 0.1
-STRENGTH = {"hand": 1.0, "foot": 2.5}
 
 
 @dataclass
@@ -68,7 +70,7 @@ def solve(contacts, com, push=(0, 0, 0)):
         A[:3, 3 * i:3 * i + 3] = np.eye(3)
         A[3:, 3 * i:3 * i + 3] = cross_mat(np.array(c.p) - com)
     b = np.concatenate([np.array([0, 1.0, 0]) - push, np.zeros(3)])
-    w = np.repeat([1 / STRENGTH[c.limb] ** 2 for c in contacts], 3)
+    w = np.repeat([1 / c.cap ** 2 for c in contacts], 3)
     H = np.diag(w) + K * A.T @ A
     step = 1 / np.linalg.eigvalsh(H)[-1]
     dirs = [np.array(c.g) / np.linalg.norm(c.g) for c in contacts]
@@ -93,10 +95,29 @@ def wobble(contacts, com):
 
 
 # Presety chwytow: (kierunek g, mu, maks. sila w BW). Wartosci startowe do tuningu.
-JUG = ((0, 1, -0.5), 0.9, 1.2)
-CRIMP = ((0, 1, -0.2), 0.45, 0.45)
-FOOTHOLD = ((0, 1, 0.5), 0.8, 2.0)
-SMEAR = ((0, 0, 1), 0.7, 1.0)
+JUG = ((0, 1, -0.5), 0.9, 1.0)
+EDGE = ((0, 1, -0.2), 0.6, 0.74)         # krawadka 20 mm: zmierzone 0.74 BW na reke (Giles 2019)
+CRIMP = ((0, 1, -0.2), 0.45, 0.45)       # mala krawadka
+SLOPER = ((0, 0.82, 0.57), 1.0, 0.6)     # oblak: powierzchnia opada od sciany o ok. 35 st.
+SIDE = ((1, 0, -0.3), 0.6, 0.7)          # boczny: oddaje w prawo; obrot 180 st. = w lewo
+FOOTHOLD = ((0, 1, 0.5), 0.8, 1.5)
+SMEAR = ((0, 0, 1), 0.7, 0.8)
+
+
+MIN_QUALITY = 0.35
+
+
+def quality(g, mu, axis):
+    """Jak dobrze chwyt pasuje do ustawienia ciala: 1 = idealnie, MIN_QUALITY = wcale.
+
+    axis: dla reki kierunek bark -> dlon (reka ciagnie), dla nogi stopa -> biodro (noga pcha).
+    Liczy sie kat, o jaki os konczyny wystaje poza stozek tarcia chwytu. Bez tego chwyt odwrocony
+    do gory nogami trzymalby tak samo dobrze, bo sam bilans sil nie wie, w ktora strone ciagnie reka.
+    """
+    g, axis = np.array(g, float), np.array(axis, float)
+    cos = g @ axis / (np.linalg.norm(g) * np.linalg.norm(axis))
+    outside = max(0.0, np.arccos(np.clip(cos, -1, 1)) - np.arctan(mu))
+    return MIN_QUALITY + (1 - MIN_QUALITY) * max(0.0, np.cos(outside))
 
 
 def make(lh=JUG, rh=JUG, lf=FOOTHOLD, rf=FOOTHOLD, pos=None):
@@ -112,6 +133,12 @@ def overhang(contacts, com, deg):
     R = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
     return [Contact(c.name, c.limb, tuple(R @ np.array(c.p)), tuple(R @ np.array(c.g)), c.mu, c.cap)
             for c in contacts], R @ com
+
+
+def hand_share(deg):
+    """Jaka czesc ciezaru (sily pionowej) niosa rece na krawadkach, przy dobrych stopniach."""
+    f, _ = solve(*overhang(make(EDGE, EDGE), np.array([0, 1.0, .30]), deg))
+    return float(f[0, 1] + f[1, 1])
 
 
 def main():
@@ -163,7 +190,11 @@ if __name__ == "__main__":
         "barn door rosnie z przewieszeniem (L > F)": o["L"][1] > .05 + o["F"][1],
         "w przewieszeniu przekatna lepsza niz ta sama strona (M < L)": o["M"][1] < o["L"][1],
         "zwis na krawadkach puszcza (K)": o["K"][1] > .05,
+        "im bardziej stromo, tym wiecej niosa rece": hand_share(0) < hand_share(10) < hand_share(30),
     }
+    print("\nUdzial rak w ciezarze: model "
+          + ", ".join(f"{d} st. = {hand_share(d):.0%}" for d in (0, 10, 30))
+          + " | pomiar (Noe i in. 2001): 0 st. = 43%, 10 st. = 62%\n")
     for n, ok in checks.items():
         print("OK  " if ok else "FAIL", n)
     raise SystemExit(0 if all(checks.values()) else 1)

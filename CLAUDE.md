@@ -3,6 +3,10 @@
 Gra na PC, sterowana padami, w Unity. Dwie osoby spotykają się przy ściankach na siłowni i ścigają się na
 **podzielonym ekranie** (jak w It Takes Two): każdy ma swoją kamerę i swoją, identyczną ściankę. Kto pierwszy na górze, wygrywa.
 Wspinaczka wzorowana na **Cairn**: gracz przełącza się między kończynami i steruje każdą ręką i nogą osobno.
+Gracze nie mogą sobie przeszkadzać. Postać będzie realistyczna.
+
+**Etap: research fizyki.** Dalej kolejno: Unity z planszami testowymi i szkieletem postaci → wyścig → grafika na samym końcu.
+Długością ścianki i liczbą rund na razie się nie zajmujemy.
 
 Z użytkownikiem rozmawiamy po polsku. Dokumenty po polsku, nazwy w kodzie po angielsku.
 
@@ -18,9 +22,10 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
 ## Struktura
 
 - `docs/analiza/`: research i decyzje projektowe, spis w `docs/analiza/README.md`. Nowe analizy trafiają tutaj.
-- `docs/analiza/modele/`: modele obliczeniowe w Pythonie, wzorce do portu na C#.
-- Projekt Unity **jeszcze nie istnieje**. Powstanie w katalogu głównym repo (`Assets/`, `Packages/`,
-  `ProjectSettings/`), bo do tego jest dopasowany `.gitignore`. Do utworzenia służy skill `new-unity-project`.
+- `docs/analiza/modele/`: modele fizyki w Pythonie z testami, wzorce do portu na C#. Po każdej zmianie uruchom wszystkie trzy.
+- Projekt Unity **jeszcze nie istnieje**, użytkownik zainstaluje Unity po zakończeniu researchu. Powstanie w katalogu
+  głównym repo (`Assets/`, `Packages/`, `ProjectSettings/`), bo do tego jest dopasowany `.gitignore`. Do utworzenia
+  służy skill `new-unity-project`.
 
 ## Zasady pracy
 
