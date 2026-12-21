@@ -5,7 +5,7 @@ Gra na PC, sterowana padami, w Unity. Dwie osoby spotykają się przy ściankach
 Wspinaczka wzorowana na **Cairn**: gracz przełącza się między kończynami i steruje każdą ręką i nogą osobno.
 Gracze nie mogą sobie przeszkadzać. Postać będzie realistyczna.
 
-**Etap: research fizyki.** Dalej kolejno: Unity z planszami testowymi i szkieletem postaci → wyścig → grafika na samym końcu.
+**Etap: Unity z planszami testowymi i szkieletem postaci** (research fizyki zamknięty). Dalej: wyścig → grafika na samym końcu.
 Długością ścianki i liczbą rund na razie się nie zajmujemy.
 
 Z użytkownikiem rozmawiamy po polsku. Dokumenty po polsku, nazwy w kodzie po angielsku.
@@ -27,7 +27,7 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
 - `docs/ROADMAP.md`: etapy projektu, stan prac i decyzje właściciela.
 - `docs/analiza/`: research i decyzje projektowe, spis w `docs/analiza/README.md`. Nowe analizy trafiają tutaj.
 - `docs/analiza/modele/`: modele fizyki w Pythonie z testami, wzorce do portu na C#. Po każdej zmianie uruchom wszystkie trzy.
-- Projekt Unity **jeszcze nie istnieje**, użytkownik zainstaluje Unity po zakończeniu researchu. Powstanie w katalogu
+- Projekt Unity **jeszcze nie istnieje**, trzeba zainstalować Unity na komputerze użytkownika. Projekt powstanie w katalogu
   głównym repo (`Assets/`, `Packages/`, `ProjectSettings/`), bo do tego jest dopasowany `.gitignore`. Do utworzenia
   służy skill `new-unity-project`.
 

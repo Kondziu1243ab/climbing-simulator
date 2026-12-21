@@ -4,16 +4,16 @@
 
 ## Teraz
 
-**Etap 0: research fizyki.** Dokumenty i modele są gotowe. Projekt Unity jeszcze nie istnieje.
+**Etap 1: Unity, szkielet i ruch kończyn.** Research jest zamknięty. Projekt Unity jeszcze nie istnieje.
 
-**Następny krok:** właściciel projektu zamyka research i instaluje Unity. Wtedy zaczynamy etap 1.
+**Następny krok:** instalacja Unity na komputerze właściciela i utworzenie projektu.
 
 ## Etapy
 
 | # | Etap | Status |
 |---|---|---|
-| 0 | Research i model fizyki | 🔵 w toku, czeka na zamknięcie przez właściciela |
-| 1 | Unity, szkielet i ruch kończyn | ⚪ |
+| 0 | Research i model fizyki | ✅ |
+| 1 | Unity, szkielet i ruch kończyn | 🔵 |
 | 2 | Siły i stabilność | ⚪ |
 | 3 | Zmęczenie, tempo i upadek | ⚪ |
 | 4 | Wyścig na podzielonym ekranie | ⚪ |
@@ -32,7 +32,7 @@ Plansze P1–P11 opisuje [dokument 04](analiza/04-plansze-testowe-i-szkielet.md)
 - [x] Pomiary prawdziwych wspinaczy ([03](analiza/03-biomechanika.md))
 - [x] Szkielet i plansze testowe ([04](analiza/04-plansze-testowe-i-szkielet.md))
 - [x] Modele sił, zmęczenia i plansz w Pythonie (`analiza/modele/`)
-- [ ] Właściciel potwierdza koniec researchu
+- [x] Właściciel potwierdza koniec researchu (2026-12-21)
 
 **Gotowe, gdy:** właściciel to potwierdzi.
 
@@ -95,6 +95,7 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 | 2026-12-21 | Postać jest realistyczna. Grafikę robimy na końcu. |
 | 2026-12-21 | Zaczynamy od plansz z chwytami i szkieletu, żeby skupić się na fizyce. |
 | 2026-12-21 | Unity instalujemy po zakończeniu researchu. |
+| 2026-12-21 | Research zamknięty, zaczynamy pracę z Unity. Zmiany można wrzucać na `main`. |
 | 2026-12-21 | Po odpadnięciu gracza zatrzymuje lina. |
 | 2026-12-21 | Magnezja: na start 3 użycia. Szczegóły później. |
 | 2026-12-21 | Długość ścianki i liczba rund: odłożone. |
