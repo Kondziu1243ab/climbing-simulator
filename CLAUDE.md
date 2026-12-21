@@ -1,0 +1,29 @@
+# Climbing Simulator
+
+Gra na PC, sterowana padami, w Unity. Dwie osoby spotykają się przy ściankach na siłowni i ścigają się na
+**podzielonym ekranie** (jak w It Takes Two): każdy ma swoją kamerę i swoją, identyczną ściankę. Kto pierwszy na górze, wygrywa.
+Wspinaczka wzorowana na **Cairn**: gracz przełącza się między kończynami i steruje każdą ręką i nogą osobno.
+
+Z użytkownikiem rozmawiamy po polsku. Dokumenty po polsku, nazwy w kodzie po angielsku.
+
+## Skille
+
+- **`climbing-physics`** (`.claude/skills/climbing-physics/`): jak ma działać fizyka. **Załaduj go przed każdą pracą** nad
+  kończynami, IK, chwytami, siłami, zmęczeniem, upadkiem, sterowaniem wspinaczką lub budową ścianki.
+- **`unity:using-unity`** (plugin Unity): indeks skilli Unity. Użyj go przed każdym zadaniem w Unity. Przy rozgrywce,
+  odczuciach, dźwięku i menu sięgnij w nim po `craft-game-floors`.
+
+Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o technikaliach Unity skill Unity.
+
+## Struktura
+
+- `docs/analiza/`: research i decyzje projektowe, spis w `docs/analiza/README.md`. Nowe analizy trafiają tutaj.
+- `docs/analiza/modele/`: modele obliczeniowe w Pythonie, wzorce do portu na C#.
+- Projekt Unity **jeszcze nie istnieje**. Powstanie w katalogu głównym repo (`Assets/`, `Packages/`,
+  `ProjectSettings/`), bo do tego jest dopasowany `.gitignore`. Do utworzenia służy skill `new-unity-project`.
+
+## Zasady pracy
+
+- Pliki `.meta` zawsze commitujemy razem z zasobem.
+- Sesja w chmurze nie ma edytora Unity. Bez niego nie twierdź, że kod się kompiluje ani że działa. Powiedz, co trzeba sprawdzić na komputerze użytkownika.
+- Otwarte pytania projektowe są w `docs/analiza/02-fizyka-w-naszej-grze.md`, sekcja 10. Nie rozstrzygaj ich po cichu.
