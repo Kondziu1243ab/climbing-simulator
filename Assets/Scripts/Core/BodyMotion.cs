@@ -34,7 +34,11 @@ namespace ClimbingSim.Core
         {
             body.Hips = HipsTarget = planner.Plan;
             foreach (LimbData limb in body.Limbs)
-                if (limb.State == LimbState.Free) limb.Tip = body.HangPoint(limb);
+                if (limb.State == LimbState.Free)
+                {
+                    limb.Tip = body.HangPoint(limb);
+                    limb.HangLength = ClimberBody.HangReach(limb);
+                }
             BuildSkeleton(body.Rotation);
             body.ComOffset = body.Pose.CenterOfMass - body.Hips;
         }
@@ -158,8 +162,18 @@ namespace ClimbingSim.Core
                 amount = s == 7 ? 0f : amount * 0.7f;
                 torso = Quaternion.Euler(torsoAngles * amount) * body.Rotation;
             }
+            foreach (LimbData limb in body.Limbs)
+                if (limb.State == LimbState.Free) KeepLength(limb, torso, dt);
             BuildSkeleton(torso);
             body.ComOffset = Vector3.Lerp(body.ComOffset, body.Pose.CenterOfMass - body.Hips, 1f - Mathf.Exp(-5f * dt));
+        }
+
+        /// <summary>A free limb swings like a pendulum. If its length changed on the way, the elbow would bend and straighten all the time.</summary>
+        void KeepLength(LimbData limb, Quaternion torso, float dt)
+        {
+            Vector3 root = body.Hips + torso * BodyModel.Root(limb.Id), before = limb.Tip;
+            limb.Tip = root + (before - root).normalized * limb.HangLength;
+            limb.HangVelocity += (limb.Tip - before) / dt;
         }
 
         void BuildSkeleton(Quaternion torso)
@@ -171,7 +185,7 @@ namespace ClimbingSim.Core
         bool AllReach(Quaternion torso)
         {
             foreach (LimbData limb in body.Limbs)
-                if ((body.Hips + torso * BodyModel.Root(limb.Id) - limb.Tip).magnitude > limb.Reach - 1e-4f) return false;
+                if (limb.State != LimbState.Free && (body.Hips + torso * BodyModel.Root(limb.Id) - limb.Tip).magnitude > limb.Reach - 1e-4f) return false;
             return true;
         }
     }

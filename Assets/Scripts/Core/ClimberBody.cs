@@ -11,6 +11,8 @@ namespace ClimbingSim.Core
         /// <summary>Hold that is taken or was taken last, or -1.</summary>
         public int Hold;
         public Vector3 Tip, HangVelocity;
+        /// <summary>Distance from the shoulder or the hip to the tip of a free limb.</summary>
+        public float HangLength;
         /// <summary>Time spent on the way to a chosen hold.</summary>
         public float PlaceTime;
 
@@ -79,10 +81,12 @@ namespace ClimbingSim.Core
         /// <summary>Where a limb that is not free belongs: at the aim or on its hold.</summary>
         public Vector3 Target(LimbData limb) => limb.State == LimbState.Moving ? Aim : Holds[limb.Hold].Position;
 
+        public static float HangReach(LimbData limb) => limb.Reach * HangLength;
+
         /// <summary>Where a limb without a hold hangs still.</summary>
         public Vector3 HangPoint(LimbData limb)
         {
-            Vector3 point = Hips + Root(limb) - Up * (limb.Reach * HangLength);
+            Vector3 point = Hips + Root(limb) - Up * HangReach(limb);
             point.z = Mathf.Max(point.z, Hover);
             return point;
         }

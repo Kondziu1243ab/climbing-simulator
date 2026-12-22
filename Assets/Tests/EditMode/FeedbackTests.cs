@@ -72,6 +72,7 @@ namespace ClimbingSim.Core.Tests
             Assert.That(footholds.Tremble(Limb.LeftHand), Is.Zero);
             // The picture also shows the reason: the feet cannot help.
             Assert.That(Mathf.Max(smears.Slip(Limb.LeftFoot), smears.Slip(Limb.RightFoot)), Is.GreaterThan(0.8f));
+            Assert.That(smears.Slip(Limb.LeftHand), Is.LessThan(0.2f), "the hand only suffers");
             Assert.That(Mathf.Max(footholds.Slip(Limb.LeftFoot), footholds.Slip(Limb.RightFoot)), Is.Zero);
         }
 
@@ -97,24 +98,98 @@ namespace ClimbingSim.Core.Tests
             Assert.That(climber.Simulation.Quality(Limb.LeftHand), Is.LessThan(0.5f));
             Assert.That(climber.Simulation.Slip(Limb.LeftFoot), Is.GreaterThan(0.95f), "the foot is at the edge as well");
             Assert.That(climber.Feedback.Slip(Limb.LeftFoot), Is.Zero);
+            Assert.That(climber.Feedback.Slip(Limb.LeftHand), Is.GreaterThan(0.8f), "the hand itself is the reason");
         }
 
         [Test]
-        public void SlippingFootMovesOnlyItself()
+        public void SlippingFootGoesDownFromItsHoldAndMovesNothingElse()
         {
             var climber = new Player("P3").Step(default, 200).Step(LiftRightHand, 150);
-            ClimberSimulation simulation = climber.Simulation;
+            Limb foot = climber.Feedback.Slip(Limb.LeftFoot) > 0.5f ? Limb.LeftFoot : Limb.RightFoot;
             var shown = new SkeletonPose();
-            float lowest = 0f;
-            for (float time = 0f; time < 2f; time += 0.013f)
+            float furthest = 0f, nearest = 1f, lowest = 0f;
+            for (int i = 0; i < 200; i++)
             {
-                shown.CopyFrom(simulation.Pose);
-                FeedbackMotion.Slip(shown, climber.Feedback, time);
-                Assert.That(shown.Tip[0], Is.EqualTo(simulation.Pose.Tip[0]));
-                Assert.That(shown.Hips, Is.EqualTo(simulation.Pose.Hips));
-                for (int i = 2; i < 4; i++) lowest = Mathf.Min(lowest, shown.Tip[i].y - simulation.Pose.Tip[i].y);
+                climber.Step(LiftRightHand);
+                SkeletonPose still = climber.Simulation.Pose;
+                shown.CopyFrom(still);
+                FeedbackMotion.Slip(shown, climber.Feedback);
+                Assert.That(shown.Tip[0], Is.EqualTo(still.Tip[0]), "the hand only suffers");
+                Assert.That(shown.Hips, Is.EqualTo(still.Hips));
+                Vector3 slide = shown.Tip[(int)foot] - still.Tip[(int)foot];
+                furthest = Mathf.Max(furthest, slide.magnitude);
+                nearest = Mathf.Min(nearest, slide.magnitude);
+                lowest = Mathf.Min(lowest, slide.y);
             }
-            Assert.That(lowest, Is.InRange(-FeedbackMotion.FootSlip - 1e-4f, -0.02f));
+            Assert.That(furthest, Is.InRange(0.06f, FeedbackMotion.FootSlide + 1e-3f));
+            Assert.That(nearest, Is.LessThan(0.01f), "it comes back to the hold");
+            Assert.That(lowest, Is.LessThan(-0.03f), "the load pushes it down, and to the side as well");
+        }
+
+        /// <summary>The owner saw the right arm tremble while only the left side was holding (puzzle 3).</summary>
+        [Test]
+        public void LimbThatHangsGoesWithTheSwayingBody()
+        {
+            var climber = new Player("P10").Step(default, 200).Step(new ClimberInput { Move = Vector2.right }, 150);
+            SkeletonPose still = climber.Simulation.Pose;
+            var shown = new SkeletonPose();
+            Assert.That(climber.Feedback.Sway, Is.GreaterThan(0.5f));
+            int hanging = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                if (climber.Simulation.State((Limb)i) != LimbState.Free) continue;
+                hanging++;
+                for (float time = 0f; time < 2f; time += 0.05f)
+                {
+                    shown.CopyFrom(still);
+                    FeedbackMotion.Sway(shown, climber.Feedback, time);
+                    Vector3 shift = shown.Root[i] - still.Root[i];
+                    Assert.That(Vector3.Distance(shown.Middle[i] - still.Middle[i], shift), Is.LessThan(1e-4f), $"joint of {(Limb)i}");
+                    Assert.That(Vector3.Distance(shown.Tip[i] - still.Tip[i], shift), Is.LessThan(1e-4f), $"tip of {(Limb)i}");
+                }
+            }
+            Assert.That(hanging, Is.EqualTo(2));
+        }
+
+        /// <summary>Nothing pulls a hanging arm, so its elbow must not bend and straighten while the body swings.</summary>
+        [Test]
+        public void HangingLimbSwingsWithoutChangingItsLength()
+        {
+            var climber = new Player("P10").Step(default, 200);
+            for (int step = 0; step < 300; step++)
+            {
+                climber.Step(new ClimberInput { Move = Vector2.right });
+                SkeletonPose pose = climber.Simulation.Pose;
+                for (int i = 0; i < 4; i++)
+                    if (climber.Simulation.State((Limb)i) == LimbState.Free)
+                        Assert.That(Vector3.Distance(pose.Tip[i], pose.Root[i]) / BodyModel.Reach((Limb)i), Is.EqualTo(0.93f).Within(1e-3f), $"{(Limb)i} in step {step}");
+            }
+        }
+
+        /// <summary>The wrist and the heel used to straighten in ten steps, and every step threw the elbow by centimetres.</summary>
+        [Test]
+        public void JointMovesSmoothlyWhenTheLimbStraightens()
+        {
+            var pose = new SkeletonPose();
+            var hips = new Vector3(0f, 1f, 0.25f);
+            var last = new Vector3[4];
+            for (int step = 0; step <= 400; step++)
+            {
+                // From bent to straight, 1 mm at a time.
+                float part = Mathf.Lerp(0.75f, 1f, step / 400f);
+                var tips = new Vector3[4];
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 way = new Vector3(((Limb)i).Side() * 0.2f, i < 2 ? 1f : -1f, -0.15f).normalized;
+                    tips[i] = hips + BodyModel.Root((Limb)i) + way * (BodyModel.Reach((Limb)i) * part);
+                }
+                pose.Build(hips, Quaternion.identity, Quaternion.identity, tips);
+                for (int i = 0; i < 4; i++)
+                {
+                    if (step > 0) Assert.That(Vector3.Distance(pose.Middle[i], last[i]), Is.LessThan(0.012f), $"{(Limb)i} at {part:F3} of its reach");
+                    last[i] = pose.Middle[i];
+                }
+            }
         }
 
         [Test]
@@ -166,7 +241,7 @@ namespace ClimbingSim.Core.Tests
                 elbow = Mathf.Max(elbow, Vector3.Distance(shown.Middle[0], still.Middle[0]));
                 Assert.That(shown.Hips, Is.EqualTo(still.Hips), "trembling is not swaying");
             }
-            Assert.That(elbow, Is.InRange(0.015f, 0.04f));
+            Assert.That(elbow, Is.InRange(0.006f, 0.018f));
             Assert.That(hips, Is.InRange(0.02f, 0.05f));
         }
     }

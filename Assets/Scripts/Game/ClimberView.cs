@@ -67,7 +67,7 @@ namespace ClimbingSim.Game
             // The camera and the simulation keep the pose without these movements.
             pose.CopyFrom(climber.SmoothPose);
             if (climber.FeedbackSettings.Sway) FeedbackMotion.Sway(pose, climber.Feedback, Time.time);
-            if (climber.FeedbackSettings.Slip) FeedbackMotion.Slip(pose, climber.Feedback, Time.time);
+            if (climber.FeedbackSettings.Slip) FeedbackMotion.Slip(pose, climber.Feedback);
             if (climber.FeedbackSettings.Tremble) FeedbackMotion.Tremble(pose, climber.Feedback, Time.time);
             Board board = climber.Board;
             Vector3 facing = board.DirectionToWorld(pose.Facing);

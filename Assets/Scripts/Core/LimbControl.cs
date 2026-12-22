@@ -6,7 +6,7 @@ namespace ClimbingSim.Core
     sealed class LimbControl
     {
         // A free limb swings like a pendulum of its length.
-        const float HangFrequency = 5f, HangDamping = 0.25f;
+        const float HangFrequency = 5f, HangDamping = 0.25f, DropSpeed = 3f;
         // A hold that the limb cannot reach for this long is lost, because the body has dropped too far.
         const float PlaceLimit = 1f;
         // A fully stretched limb is exactly at its limit. Rounding must not decide whether it reaches its own hold.
@@ -54,6 +54,7 @@ namespace ClimbingSim.Core
             limb.Hold = -1;
             limb.State = LimbState.Free;
             limb.HangVelocity = body.Velocity;
+            limb.HangLength = Vector3.Distance(limb.Tip, body.Pose.Root[(int)limb.Id]);
         }
 
         public void Move(Vector2 stick, float dt)
@@ -68,11 +69,13 @@ namespace ClimbingSim.Core
             }
         }
 
+        /// <summary>BodyMotion then keeps the limb at its length, once it knows where the shoulder is.</summary>
         void Hang(LimbData limb, float dt)
         {
             limb.HangVelocity += (HangFrequency * HangFrequency * (body.HangPoint(limb) - limb.Tip)
                 - 2f * HangDamping * HangFrequency * (limb.HangVelocity - body.Velocity)) * dt;
             limb.Tip += limb.HangVelocity * dt;
+            limb.HangLength = Mathf.MoveTowards(limb.HangLength, ClimberBody.HangReach(limb), DropSpeed * dt);
         }
 
         void Steer(LimbData limb, Vector3 root, float reach, Vector2 stick, float dt)

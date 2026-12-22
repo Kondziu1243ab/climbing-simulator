@@ -81,11 +81,12 @@ namespace ClimbingSim.Game
         {
             float tremble = climber.Feedback.Tremble(limb), slip = climber.Feedback.Slip(limb), strength = Mathf.Max(tremble, slip);
             LineRenderer line = trouble[(int)limb];
-            line.enabled = climber.FeedbackSettings.Outline && strength > 0.05f && sim.State(limb) == LimbState.Planted;
+            // A weak signal has no outline: pale circles everywhere would hide the one that matters.
+            float visible = Mathf.InverseLerp(0.25f, 0.6f, strength);
+            line.enabled = climber.FeedbackSettings.Outline && visible > 0f && sim.State(limb) == LimbState.Planted;
             if (!line.enabled) return;
-            float reason = Mathf.Max(slip, Mathf.InverseLerp(0.8f, 0.5f, sim.Quality(limb)));
-            Color color = Color.Lerp(Strained, Bad, reason);
-            color.a = strength;
+            Color color = Color.Lerp(Strained, Bad, slip / strength);
+            color.a = visible;
             Outline(line, board, board.Holds[sim.HoldOf(limb)], color, OutlineRadius * (1f + 0.08f * tremble * Mathf.Sin(Time.time * 55f)));
         }
 

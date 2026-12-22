@@ -12,8 +12,8 @@ dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa
 
 **Kolejność:** refaktor → główny tryb → zmęczenie i upadek → chwyty na pionową ścianę → grafika → dźwięk, ściany i menu → drugi gracz → faza 2.
 
-**Następny krok:** etap 3, od [3.1 Zmęczenie](plans/etap-3/3.1-zmeczenie.md). [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) jest zrobione i czeka na
-odpowiedzi właściciela na sześć zagadek. Podpunkty 2.1–2.6, 2.10 i 2.11 zamknięte 2026-12-22. **W główny tryb da się już grać:** scena `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
+**Następny krok:** etap 3, od [3.1 Zmęczenie](plans/etap-3/3.1-zmeczenie.md). [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) jest poprawione po
+pierwszych zagadkach właściciela i czeka na drugą próbę. Podpunkty 2.1–2.6, 2.10 i 2.11 zamknięte 2026-12-22. **W główny tryb da się już grać:** scena `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
 Obok jest 13 plansz testowych i 7 typów chwytów, a automatyczny gracz przechodzi je i główną ścianę w testach.
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
@@ -79,7 +79,7 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 - [x] [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) P11 Komin: test solvera (ściana z kilku płaszczyzn przeszła do 8.3)
 - [x] [2.11](plans/etap-2/2.11-porzadki-w-kodzie.md) Porządki w kodzie (przed 2.10)
 - [x] [2.10](plans/etap-2/2.10-glowny-tryb.md) Główny tryb: ściana na czas (przed 2.7)
-- [ ] [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) Widać, czemu pozycja jest zła (zrobione, czeka na zagadki właściciela)
+- [ ] [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) Widać, czemu pozycja jest zła (poprawione, czeka na drugie zagadki właściciela)
 - [ ] [2.8](plans/etap-2/2.8-automatyczny-wybor-konczyny.md) Drugi tryb sterowania: automatyczny wybór kończyny
 - [ ] [2.9](plans/etap-2/2.9-test-na-padzie.md) Pierwszy test na padzie
 

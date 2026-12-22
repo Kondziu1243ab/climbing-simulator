@@ -131,7 +131,7 @@ odwrócony do góry nogami trzyma jak prosty.
 | Miara | Znaczenie | Skutek w grze |
 |---|---|---|
 | `load_i / cap_i` | Jak blisko granicy jest chwyt **teraz** | Drżenie, zużycie energii |
-| kąt siły / kąt tarcia | Jak blisko poślizgu jest kończyna | Tylko obraz: stopa ślizga się, gdy przez nią drżą ręce |
+| kąt siły / kąt tarcia | Jak blisko poślizgu jest kończyna | Tylko obraz: stopa zjeżdża z chwytu, gdy przez nią drżą ręce |
 | `residual` | Ile równowagi brakuje | Kończy się zapas łaski, potem upadek |
 | `wobble` | Najgorszy residual przy pchnięciu 0,1 BW | Brak zapasu, ciało się kołysze |
 

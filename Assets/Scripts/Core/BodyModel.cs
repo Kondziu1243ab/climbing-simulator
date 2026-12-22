@@ -26,6 +26,8 @@ namespace ClimbingSim.Core
         public const float ArmReach = UpperArm + Forearm + Hand, LegReach = Thigh + Shank + Foot;
         public const float ArmFold = 0.15f, LegFold = 0.30f;
         /// <summary>Smallest angle inside the elbow and the knee, in degrees.</summary>
+        /// <summary>Part of the full length at which an arm or a leg counts as straight.</summary>
+        public const float Straight = 0.995f;
         public const float MinElbowAngle = 35f, MinKneeAngle = 30f;
         /// <summary>Elbows and knees do not enter the wall.</summary>
         public const float JointClearance = 0.05f;
@@ -103,27 +105,38 @@ namespace ClimbingSim.Core
             }
         }
 
-        /// <summary>For the picture only: moves the hips and the shoulders, while hands and feet stay where they are.</summary>
-        public void ShiftBody(Vector3 hips, Vector3 shoulders)
+        /// <summary>For the picture only: moves the hips and the shoulders. Hands and feet stay where they are, but a limb that hangs goes with the body.</summary>
+        public void ShiftBody(Vector3 hips, Vector3 shoulders, System.Func<Limb, bool> hangs)
         {
             Hips += hips;
             Neck += shoulders;
             HeadTop += shoulders;
             for (int i = 0; i < 4; i++)
             {
-                float upper = Vector3.Distance(Root[i], Middle[i]), lower = Vector3.Distance(Middle[i], End[i]);
-                Vector3 bend = Middle[i] - Root[i];
-                Root[i] += i < 2 ? shoulders : hips;
-                Vector3 axis = End[i] - Root[i];
-                float distance = axis.magnitude;
-                // A straight limb gives a few millimetres instead of stopping the movement.
-                if (distance >= upper + lower) Middle[i] = Root[i] + axis * (upper / (upper + lower));
-                else
-                {
-                    float along = (upper * upper - lower * lower + distance * distance) / (2f * distance);
-                    Middle[i] = Root[i] + axis / distance * along
-                        + Vector3.ProjectOnPlane(bend, axis).normalized * Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
-                }
+                Vector3 shift = i < 2 ? shoulders : hips;
+                MoveEnds(i, shift, hangs((Limb)i) ? shift : Vector3.zero);
+            }
+        }
+
+        /// <summary>For the picture only: moves a hand or a foot, and the elbow or the knee follows.</summary>
+        public void ShiftTip(Limb limb, Vector3 shift) => MoveEnds((int)limb, Vector3.zero, shift);
+
+        void MoveEnds(int i, Vector3 root, Vector3 tip)
+        {
+            float upper = Vector3.Distance(Root[i], Middle[i]), lower = Vector3.Distance(Middle[i], End[i]);
+            Vector3 bend = Middle[i] - Root[i];
+            Root[i] += root;
+            End[i] += tip;
+            Tip[i] += tip;
+            Vector3 axis = End[i] - Root[i];
+            float distance = axis.magnitude;
+            // A straight limb gives a little instead of stopping the movement.
+            if (distance >= upper + lower) Middle[i] = Root[i] + axis * (upper / (upper + lower));
+            else
+            {
+                float along = (upper * upper - lower * lower + distance * distance) / (2f * distance);
+                Middle[i] = Root[i] + axis / distance * along
+                    + Vector3.ProjectOnPlane(bend, axis).normalized * Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
             }
         }
 
@@ -149,12 +162,13 @@ namespace ClimbingSim.Core
             // The wrist hangs below the hold and the heel sits off the wall. Near full reach both line up with the limb.
             Vector3 toRoot = (root - tip).normalized;
             Vector3 rest = (hand ? new Vector3(0f, -0.8f, 0.6f) : new Vector3(0f, 0.35f, 0.95f)).normalized;
-            float straight = 0f;
             Vector3 end = tip + rest * tipLength;
-            for (int s = 1; s <= 10 && (root - end).magnitude > (upper + lower) * 0.995f; s++)
+            float reach = (upper + lower) * BodyModel.Straight, whole = (root - tip).magnitude;
+            if ((root - end).magnitude > reach)
             {
-                straight = s / 10f;
-                end = tip + Vector3.Slerp(rest, toRoot, straight) * tipLength;
+                // Exactly as far as needed. In steps, the elbow of an almost straight arm would jump by centimetres.
+                float needed = Mathf.Acos(Mathf.Clamp((whole * whole + tipLength * tipLength - reach * reach) / (2f * whole * tipLength), -1f, 1f));
+                end = tip + Vector3.RotateTowards(toRoot, rest, needed, 0f) * tipLength;
             }
 
             // A joint bends only so far. Then the wrist or the heel has to turn away from the body, along the wall.
@@ -162,8 +176,20 @@ namespace ClimbingSim.Core
             float closest = Mathf.Sqrt(upper * upper + lower * lower - 2f * upper * lower * Mathf.Cos(angle));
             Vector3 away = new Vector3(-toRoot.x, -toRoot.y - 0.01f, 0f).normalized;
             away.z = 0.1f;
-            for (int s = 1; s <= 20 && (root - end).magnitude < closest; s++)
-                end = tip + Vector3.Slerp(rest, away.normalized, s / 20f) * tipLength;
+            if ((root - end).magnitude < closest)
+            {
+                Vector3 Turned(float part) => tip + Vector3.Slerp(rest, away.normalized, part) * tipLength;
+                const float step = 0.05f;
+                float high = step;
+                while (high < 1f && (root - Turned(high)).magnitude < closest) high += step;
+                float low = high - step;
+                for (int s = 0; s < 8; s++)
+                {
+                    float middle = (low + high) / 2f;
+                    if ((root - Turned(middle)).magnitude < closest) low = middle; else high = middle;
+                }
+                end = Turned(Mathf.Min(high, 1f));
+            }
 
             Vector3 hint = body * (hand ? new Vector3(limb.Side() * 0.6f, -0.7f, 0.5f) : new Vector3(limb.Side() * 0.8f, 0.3f, 1f));
             Root[i] = root;
@@ -217,14 +243,16 @@ namespace ClimbingSim.Core
         public static Vector3 TwoBone(Vector3 root, Vector3 end, float upper, float lower, Vector3 hint)
         {
             Vector3 line = end - root;
-            float distance = Mathf.Clamp(line.magnitude, Mathf.Abs(upper - lower) + 1e-3f, upper + lower);
+            // Close to full length 1 mm of the limb moves the joint by 2 cm. A straight limb therefore keeps its last bend and its bones give a little.
+            float distance = Mathf.Clamp(line.magnitude, Mathf.Abs(upper - lower) + 1e-3f, (upper + lower) * BodyModel.Straight);
             Vector3 dir = line.sqrMagnitude > 1e-10f ? line.normalized : Vector3.down;
             float along = (upper * upper - lower * lower + distance * distance) / (2f * distance);
             float height = Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
             Vector3 bend = hint - dir * Vector3.Dot(hint, dir);
             if (bend.sqrMagnitude < 1e-6f) bend = Vector3.forward - dir * dir.z;
             bend.Normalize();
-            Vector3 center = root + dir * along;
+            // Both bones share what a fully straight limb is longer.
+            Vector3 center = root + dir * (along * Mathf.Max(1f, line.magnitude / distance));
             // Turn the joint around the line of the limb only as much as needed to stay in front of the wall.
             float need = height > 1e-4f ? (BodyModel.JointClearance - center.z) / height : -1f;
             if (bend.z < need)

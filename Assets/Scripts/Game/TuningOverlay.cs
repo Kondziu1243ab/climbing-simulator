@@ -145,7 +145,7 @@ namespace ClimbingSim.Game
             Header("Sygnały dla gracza");
             FeedbackSettings signals = climber.FeedbackSettings;
             signals.Tremble = GUILayout.Toggle(signals.Tremble, " Drżenie kończyny blisko granicy");
-            signals.Slip = GUILayout.Toggle(signals.Slip, " Ślizganie się stopy, która nie odciąża rąk");
+            signals.Slip = GUILayout.Toggle(signals.Slip, " Ślizganie się kończyny, która jest powodem");
             signals.Sway = GUILayout.Toggle(signals.Sway, " Kołysanie bez zapasu równowagi");
             signals.Flash = GUILayout.Toggle(signals.Flash, " Błysk złapanego chwytu");
             signals.Outline = GUILayout.Toggle(signals.Outline, " Obrys następnego i zagrożonego chwytu");
