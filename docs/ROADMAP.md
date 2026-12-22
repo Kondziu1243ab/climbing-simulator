@@ -105,5 +105,4 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 ## Jak aktualizować
 
 - Zadanie skończone: zaznacz je w tym samym commicie co pracę.
-- Zmiana etapu: popraw sekcję „Teraz", tabelę i linię „Etap" w `CLAUDE.md`. Etap zamyka właściciel, nie agent.
 - Nowa decyzja właściciela: dopisz wiersz z datą i popraw dokument, którego dotyczy.
