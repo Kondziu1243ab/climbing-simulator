@@ -7,7 +7,10 @@ są w [docs/analiza](analiza/README.md).
 
 **Etap 2: siły i stabilność.** Etap 1 zamknięty 2026-12-22 na podstawie pomiarów w symulacji. Zostajemy przy IK i solverze.
 
-**Następny krok:** [2.7 Widać, czemu pozycja jest zła](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md). Podpunkty 2.1–2.6 zamknięte 2026-12-22:
+**Główny tryb** (decyzja właściciela z 2026-12-22): pionowa ściana na czas, jak na zawodach. Zawodnik pnie się prosto w górę, a zegar zatrzymuje
+dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa 2–5 minut. Trasy techniczne, nie na szybkość, to faza 2 (etap 8).
+
+**Następny krok:** [2.10 Główny tryb: ściana na czas](plans/etap-2/2.10-glowny-tryb.md), potem 2.7. Podpunkty 2.1–2.6 zamknięte 2026-12-22:
 w grze jest 13 plansz i 7 typów chwytów, automatyczny gracz sprawdza każdą planszę w testach, a kolor chwytu pokazuje jego jakość przed złapaniem.
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
@@ -25,11 +28,12 @@ sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSA
 | 5 | Odczucia i trasy | ⚪ |
 | 6 | Grafika | ⚪ |
 | 7 | Drugi gracz i wyścig | ⚪ |
+| 8 | Faza 2: trasy techniczne | ⚪ |
 
 ⚪ nie zaczęty · 🔵 w toku · ✅ gotowy
 
 Etap jest gotowy, gdy spełnia warunek „Gotowe, gdy". Etapy 1–5 i 7 ocenia właściciel projektu z padem w ręku.
-Podpunkty robimy po kolei, chyba że plan mówi inaczej w „Zależy od". Etapy 2 i 3 są zaplanowane do końca. Plany etapów 4–7 to w większości
+Podpunkty robimy po kolei, chyba że plan mówi inaczej w „Zależy od". Etapy 2 i 3 są zaplanowane do końca. Plany etapów 4–8 to w większości
 szkice, które uzupełniamy tuż przed rozpoczęciem.
 
 **Do końca etapu 6 robimy grę dla jednego gracza.** Wszystko, co dotyczy drugiego, jest w etapie 7.
@@ -69,29 +73,29 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 - [x] [2.3](plans/etap-2/2.3-p4-zegar.md) P4 Zegar: orientacja chwytu decyduje
 - [x] [2.4](plans/etap-2/2.4-p3-stopy-na-tarcie.md) P3 Klamy, a stopy na gładkiej ścianie
 - [x] [2.5](plans/etap-2/2.5-p10-drzwi-od-stodoly.md) P10 Drzwi od stodoły, wolna kończyna i obrót bioder
-- [x] [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) P11 Komin: test solvera (ściana z kilku płaszczyzn przeszła do 5.5)
+- [x] [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) P11 Komin: test solvera (ściana z kilku płaszczyzn przeszła do 8.3)
+- [ ] [2.10](plans/etap-2/2.10-glowny-tryb.md) Główny tryb: ściana na czas (przed 2.7)
 - [ ] [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) Widać, czemu pozycja jest zła
 - [ ] [2.8](plans/etap-2/2.8-automatyczny-wybor-konczyny.md) Drugi tryb sterowania: automatyczny wybór kończyny
 - [ ] [2.9](plans/etap-2/2.9-test-na-padzie.md) Pierwszy test na padzie
 
 Podpunkt 2.9 czeka na pada i nie blokuje etapu 3.
 
-**Gotowe, gdy:** testy C# dają wyniki modelu, a gracz bez tłumaczenia widzi, czemu pozycja jest zła.
+**Gotowe, gdy:** testy C# dają wyniki modelu, główny tryb da się przejść od startu do mety, a gracz bez tłumaczenia widzi, czemu pozycja jest zła.
 
 ### 3. Zmęczenie, tempo i upadek
 
 - [ ] [3.1](plans/etap-3/3.1-zmeczenie.md) Zmęczenie kończyn
 - [ ] [3.2](plans/etap-3/3.2-drzenie.md) Drżenie i sygnały zmęczenia
-- [ ] [3.3](plans/etap-3/3.3-strzepywanie.md) Strzepywanie rąk i odpoczynek
 - [ ] [3.4](plans/etap-3/3.4-tempo-i-zapas-laski.md) Tempo: świeży chwyt i zapas łaski
 - [ ] [3.5](plans/etap-3/3.5-odpadniecie.md) Odpadnięcie: trzyma, drży, puszcza, spada
 - [ ] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku
 - [ ] [3.7](plans/etap-3/3.7-lina-i-powrot.md) Lina: zatrzymanie i powrót na ścianę
-- [ ] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze P2, P5, P6, P7, P8 i strojenie całości
+- [ ] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze w pionie i strojenie całości
 - [ ] [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) Pełne przejście dla jednego gracza
 
-**Gotowe, gdy:** wszystkie plansze zachowują się jak w dokumencie 04, upadek wydaje się sprawiedliwy, a jeden gracz może przejść
-trasę od startu do mety.
+**Gotowe, gdy:** plansze w pionie zachowują się jak w dokumencie 04, upadek wydaje się sprawiedliwy, a jeden gracz może przejść
+główną ścianę od startu do mety w 2–5 minut.
 
 ### 4. Chwyty: katalog, fizyka i testy z postacią
 
@@ -110,9 +114,8 @@ Research (4.1) nie zależy od kodu, więc można go zrobić wcześniej, równole
 - [ ] [5.1](plans/etap-5/5.1-dzwiek.md) Dźwięk i oddech
 - [ ] [5.2](plans/etap-5/5.2-wibracje.md) Wibracje
 - [ ] [5.3](plans/etap-5/5.3-palce-glowa-i-zycie.md) Palce, głowa i życie w ciele
-- [ ] [5.4](plans/etap-5/5.4-magnezja.md) Magnezja
-- [ ] [5.5](plans/etap-5/5.5-scianka-i-narzedzie-do-tras.md) Ściana z kilku płaszczyzn i narzędzie do układania tras
-- [ ] [5.6](plans/etap-5/5.6-trasy-i-dlugosc.md) Trasy i długość ścianki
+- [ ] [5.5](plans/etap-5/5.5-scianka-i-narzedzie-do-tras.md) Ścianka i narzędzie do układania tras
+- [ ] [5.6](plans/etap-5/5.6-trasy-i-dlugosc.md) Ściany głównego trybu
 - [ ] [5.7](plans/etap-5/5.7-nauka-i-czytelnosc.md) Nauka gry i test „bez pasków i liczb"
 
 **Gotowe, gdy:** stan postaci da się odczytać bez pasków i liczb.
@@ -141,24 +144,36 @@ Research (4.1) nie zależy od kodu, więc można go zrobić wcześniej, równole
 
 **Gotowe, gdy:** dwie osoby rozgrywają cały wyścig na podzielonym ekranie i chcą rewanżu.
 
+### 8. Faza 2: trasy techniczne
+
+Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończeniu głównego trybu.
+
+- [ ] [8.1](plans/etap-8/8.1-strzepywanie.md) Strzepywanie rąk i odpoczynek
+- [ ] [8.2](plans/etap-8/8.2-przewieszenia.md) Przewieszenia: P5p, P6, P7, P8
+- [ ] [8.3](plans/etap-8/8.3-sciana-z-kilku-plaszczyzn.md) Ściana z kilku płaszczyzn
+- [ ] [8.4](plans/etap-8/8.4-magnezja.md) Magnezja
+- [ ] [8.5](plans/etap-8/8.5-trasy-techniczne.md) Tryb techniczny i jego trasy
+
+**Gotowe, gdy:** właściciel wraca do trasy, z której spadł, bo ma pomysł, jak przejść ją inaczej.
+
 ## Pytania czekające na właściciela
 
 Żadne nie blokuje najbliższej pracy. Zadamy je ponownie, gdy podpunkt się zacznie.
 
 | Pytanie | Nasza propozycja | Potrzebne przed |
 |---|---|---|
+| Wysokość ściany głównego trybu | 30 m, wtedy przejście trwa 2–4 min | [2.10](plans/etap-2/2.10-glowny-tryb.md) |
 | Czy zostają biodra pod gałką? | Rozstrzyga test na padzie. W symulacji nie pomagają, bo automat robi to sam | [2.9](plans/etap-2/2.9-test-na-padzie.md) |
 | Dokąd cofa upadek? | Na ostatni dobry komplet chwytów, 1–2 m niżej | [3.7](plans/etap-3/3.7-lina-i-powrot.md) |
 | Nazwa gry i firmy | – | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |
-| Ile rąk na mecie? | Wystarczy jedna | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |
 | Które chwyty wchodzą do gry? | Zaproponujemy listę po researchu | [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) |
-| Magnezja: na liczbę chwytów czy na czas? | 8 chwytów, obie ręce naraz | [5.4](plans/etap-5/5.4-magnezja.md) |
-| Czy na trasach ma być komin? | Nie, chyba że trasa go potrzebuje | [5.5](plans/etap-5/5.5-scianka-i-narzedzie-do-tras.md) |
-| Długość ścianki | 10 m | [5.6](plans/etap-5/5.6-trasy-i-dlugosc.md) |
 | Budżet na postać | – | [6.2](plans/etap-6/6.2-wybor-postaci.md) |
 | Języki gry | – | [6.6](plans/etap-6/6.6-menu-i-ustawienia.md) |
 | Najsłabszy komputer docelowy i plan wydania | – | [6.7](plans/etap-6/6.7-wydajnosc-i-wersja-koncowa.md) |
 | Co po mecie pierwszego gracza i ile rund? | Drugi ma 10 s, gramy do dwóch zwycięstw | [7.4](plans/etap-7/7.4-przebieg-wyscigu.md) |
+| Czy na trasach technicznych ma być komin? | Nie, chyba że trasa go potrzebuje | [8.3](plans/etap-8/8.3-sciana-z-kilku-plaszczyzn.md) |
+| Magnezja: na liczbę chwytów czy na czas? | 8 chwytów, obie ręce naraz | [8.4](plans/etap-8/8.4-magnezja.md) |
+| Co decyduje o wygranej w trybie technicznym? | Zaproponujemy zasady po głównym trybie | [8.5](plans/etap-8/8.5-trasy-techniczne.md) |
 
 ## Decyzje właściciela
 
@@ -179,7 +194,10 @@ Research (4.1) nie zależy od kodu, więc można go zrobić wcześniej, równole
 | 2026-12-22 | Drugi gracz na samym końcu. Najpierw cała gra działa dla jednego. |
 | 2026-12-22 | Stopę stawiamy tylko na oznaczonych polach i stopniach. Wracamy do tego przy trasach (5.6). |
 | 2026-12-22 | Plansza P4 dostaje klamy między obróconymi krawądkami, żeby człowiek mógł ją przejść. |
-| 2026-12-22 | Komin w etapie 2 tylko jako test solvera. Ściana z kilku płaszczyzn powstanie na początku 5.5. |
+| 2026-12-22 | Komin w etapie 2 tylko jako test solvera. Ściana z kilku płaszczyzn później (dziś 8.3). |
+| 2026-12-22 | Główny i domyślny tryb: pionowa ściana na czas, jak na zawodach. Wygrywa najlepszy czas, zatrzymany dotknięciem ostatniego elementu. |
+| 2026-12-22 | To przede wszystkim gra dla zabawy. Jedno przejście ma trwać 2–5 minut. |
+| 2026-12-22 | Najpierw powstaje główny tryb (2.10). Trasy techniczne, przewieszenia, odpoczynek, magnezja i ściana z kilku płaszczyzn to faza 2. |
 
 ## Jak aktualizować
 

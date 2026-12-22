@@ -11,6 +11,7 @@ Plan mówi **jak**: pliki, kroki, testy i liczby. Analizy (`docs/analiza/`) mów
 | [etap-5](etap-5/) | Odczucia i trasy |
 | [etap-6](etap-6/) | Grafika |
 | [etap-7](etap-7/) | Drugi gracz i wyścig |
+| [etap-8](etap-8/) | Faza 2: trasy techniczne |
 
 ## Jak pracujemy nad podpunktem
 
@@ -31,7 +32,7 @@ Plan mówi **jak**: pliki, kroki, testy i liczby. Analizy (`docs/analiza/`) mów
 - **gotowy:** można zacząć pracę.
 - **zamknięty:** zrobione, sekcja „Wynik" zawiera datę i liczby.
 
-Etapy 4–7 to w większości szkice, celowo. Ich szczegóły zależą od tego, co wyjdzie wcześniej.
+Etapy 4–8 to w większości szkice, celowo. Ich szczegóły zależą od tego, co wyjdzie wcześniej.
 
 ## Najpierw jeden gracz
 
@@ -66,4 +67,5 @@ unity command test run --mode editor --filter-type assembly --filter ClimbingSim
 ## Nowy plan
 
 Skopiuj [szablon](szablon.md). Numer to etap i kolejny podpunkt, np. `2.10`. Dopisz go w roadmapie w tym samym commicie.
+Przeniesiony plan dostaje nowy numer, a stary zostaje pusty, żeby pozostałe się nie przesuwały (tak zniknęły 3.3 i 5.4).
 Plan ma mieścić się na jednym ekranie lub dwóch. Jeśli jest dłuższy, to są dwa podpunkty.

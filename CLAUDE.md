@@ -2,6 +2,8 @@
 
 Gra na PC, sterowana padami, w Unity. Dwie osoby spotykają się przy ściankach na siłowni i ścigają się na
 **podzielonym ekranie** (jak w It Takes Two): każdy ma swoją kamerę i swoją, identyczną ściankę. Kto pierwszy na górze, wygrywa.
+**Główny tryb: pionowa ściana na czas**, jak na zawodach. Zegar zatrzymuje dotknięcie ostatniego elementu, a przejście trwa 2–5 minut.
+Trasy techniczne to faza 2 (etap 8).
 Wspinaczka wzorowana na **Cairn**: gracz przełącza się między kończynami i steruje każdą ręką i nogą osobno.
 Gracze nie mogą sobie przeszkadzać. Postać będzie realistyczna.
 
