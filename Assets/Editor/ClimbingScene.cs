@@ -16,7 +16,7 @@ namespace ClimbingSim.Editor
     {
         public const string SpeedWallPath = "Assets/Scenes/SpeedWall.unity", TestBoardsPath = "Assets/Scenes/TestBoards.unity";
 
-        public readonly Material Body, Wall, Ground, Finish, Line, Point;
+        public readonly Material Body, Wall, Ground, Finish, Line, Point, Aim, Outline;
         public readonly Dictionary<HoldKind, GameObject> Holds;
         readonly string path;
         readonly Scene scene;
@@ -35,6 +35,8 @@ namespace ClimbingSim.Editor
             Finish = MaterialAsset("Finish", unlit, Color.white);
             Line = MaterialAsset("Line", "Universal Render Pipeline/Particles/Unlit", Color.white);
             Point = MaterialAsset("Point", unlit, Color.magenta);
+            Aim = MaterialAsset("Aim", "Climbing/Always Visible", Color.magenta);
+            Outline = MaterialAsset("Outline", "Climbing/Always Visible", Color.white);
             Holds = HoldPrefabs.BuildAll(Body, MaterialAsset("Grip", lit, new Color(0.95f, 0.95f, 0.92f)));
 
             scene = File.Exists(path)
@@ -60,7 +62,8 @@ namespace ClimbingSim.Editor
             Set(view, "material", Body);
             var highlight = GetOrAdd<HoldHighlight>(Node("HoldHighlight", null));
             Set(highlight, "climber", climber);
-            Set(highlight, "pointMaterial", Point);
+            Set(highlight, "aimMaterial", Aim);
+            Set(highlight, "outlineMaterial", Outline);
             return climber;
         }
 

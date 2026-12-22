@@ -17,6 +17,8 @@ namespace ClimbingSim.Core
         // Result of the last force solution.
         public Vector3 Force;
         public float Quality, Use;
+        /// <summary>How close the force is to the edge of friction. At 1 the limb is about to slip.</summary>
+        public float Slip;
 
         public LimbData(Limb id) => Id = id;
 

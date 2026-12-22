@@ -8,6 +8,9 @@ namespace ClimbingSim.Core
         static readonly Vector3[] Pushes =
             { new Vector3(0.1f, 0, 0), new Vector3(-0.1f, 0, 0), new Vector3(0, 0, 0.1f), new Vector3(0, 0, -0.1f) };
 
+        // Less than this (BW) is a limb that only touches its hold.
+        const float UnloadedForce = 0.02f;
+
         readonly ClimberBody body;
         readonly EffortSolver moving = new EffortSolver(), probe = new EffortSolver();
         readonly Contact[] contacts = new Contact[4];
@@ -37,7 +40,7 @@ namespace ClimbingSim.Core
             foreach (LimbData limb in body.Limbs)
             {
                 limb.Force = Vector3.zero;
-                limb.Use = 0f;
+                limb.Use = limb.Slip = 0f;
                 if (limb.State != LimbState.Planted) continue;
                 contacts[count] = body.ContactOf(limb, body.Hips);
                 limb.Quality = contacts[count].Capacity / body.Holds[limb.Hold].Capacity;
@@ -54,6 +57,9 @@ namespace ClimbingSim.Core
             {
                 holding[c].Force = moving.Forces[c];
                 holding[c].Use = moving.Forces[c].magnitude / contacts[c].Capacity;
+                HoldData hold = body.Holds[holding[c].Hold];
+                if (moving.Forces[c].magnitude > UnloadedForce)
+                    holding[c].Slip = Vector3.Angle(moving.Forces[c], hold.Direction) * Mathf.Deg2Rad / Mathf.Atan(hold.Friction);
             }
 
             StillResidual = Still.Solve(contacts, count, com, body.Up, outer, inner, warm);

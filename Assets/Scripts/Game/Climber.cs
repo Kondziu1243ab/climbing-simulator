@@ -26,7 +26,9 @@ namespace ClimbingSim.Game
         public Board Board => boards[boardIndex];
         /// <summary>Pose between the last two physics steps, in wall space.</summary>
         public SkeletonPose SmoothPose { get; } = new SkeletonPose();
-        public float LastGrabTime { get; private set; } = -10f;
+        /// <summary>What the player should notice: trembling, swaying, a fresh grip.</summary>
+        public ClimberFeedback Feedback { get; private set; }
+        public FeedbackSettings FeedbackSettings { get; } = new FeedbackSettings();
         /// <summary>Increases on every restart, so that others know the simulation is a new one.</summary>
         public int Attempt { get; private set; }
         /// <summary>Referee of the main mode, which then also decides about restarts. Null on the test boards.</summary>
@@ -44,6 +46,7 @@ namespace ClimbingSim.Game
         {
             var holds = Board.ReadHolds();
             Simulation = new ClimberSimulation(holds, Board.StartIndices(), Board.Up, tuning);
+            Feedback = new ClimberFeedback();
             seenGrabs = 0;
             previous.CopyFrom(Simulation.Pose);
             current.CopyFrom(Simulation.Pose);
@@ -72,11 +75,11 @@ namespace ClimbingSim.Game
             previous.CopyFrom(Simulation.Pose);
             ClimberInput input = Controls.Read();
             Simulation.Step(Run?.Filter(input) ?? input, Time.fixedDeltaTime);
+            Feedback.Step(Simulation, Time.fixedDeltaTime);
             Run?.Step(Simulation, Time.fixedDeltaTime);
             current.CopyFrom(Simulation.Pose);
             if (Simulation.GrabCount == seenGrabs) return;
             seenGrabs = Simulation.GrabCount;
-            LastGrabTime = Time.time;
             Controls.Rumble(0.07f);
         }
 

@@ -142,6 +142,13 @@ namespace ClimbingSim.Game
             Slider("Waga zasięgu", ref t.reachWeight, 0f, 3000f);
             Slider("Waga wysokości bioder", ref t.heightWeight, 0f, 4f);
             Slider("Tolerancja równowagi", ref t.residualTolerance, 0f, 0.3f);
+            Header("Sygnały dla gracza");
+            FeedbackSettings signals = climber.FeedbackSettings;
+            signals.Tremble = GUILayout.Toggle(signals.Tremble, " Drżenie kończyny blisko granicy");
+            signals.Slip = GUILayout.Toggle(signals.Slip, " Ślizganie się stopy, która nie odciąża rąk");
+            signals.Sway = GUILayout.Toggle(signals.Sway, " Kołysanie bez zapasu równowagi");
+            signals.Flash = GUILayout.Toggle(signals.Flash, " Błysk złapanego chwytu");
+            signals.Outline = GUILayout.Toggle(signals.Outline, " Obrys następnego i zagrożonego chwytu");
             if (GUILayout.Button("Przywróć wartości startowe")) JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new ClimberTuning()), t);
             if (GUILayout.Button("Skopiuj wartości do schowka")) GUIUtility.systemCopyBuffer = JsonUtility.ToJson(t, true);
             GUILayout.EndScrollView();

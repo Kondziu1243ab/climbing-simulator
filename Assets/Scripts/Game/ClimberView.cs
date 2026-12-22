@@ -20,6 +20,7 @@ namespace ClimbingSim.Game
 
         Bone hips, spine, chest, neck, head, pelvis, shoulders;
         readonly Bone[] upper = new Bone[4], lower = new Bone[4], end = new Bone[4];
+        readonly SkeletonPose pose = new SkeletonPose();
         MaterialPropertyBlock block;
 
         void Awake()
@@ -63,7 +64,11 @@ namespace ClimbingSim.Game
 
         void LateUpdate()
         {
-            SkeletonPose pose = climber.SmoothPose;
+            // The camera and the simulation keep the pose without these movements.
+            pose.CopyFrom(climber.SmoothPose);
+            if (climber.FeedbackSettings.Sway) FeedbackMotion.Sway(pose, climber.Feedback, Time.time);
+            if (climber.FeedbackSettings.Slip) FeedbackMotion.Slip(pose, climber.Feedback, Time.time);
+            if (climber.FeedbackSettings.Tremble) FeedbackMotion.Tremble(pose, climber.Feedback, Time.time);
             Board board = climber.Board;
             Vector3 facing = board.DirectionToWorld(pose.Facing);
             Vector3 hipsPoint = board.ToWorld(pose.Hips), neckPoint = board.ToWorld(pose.Neck), top = board.ToWorld(pose.HeadTop);

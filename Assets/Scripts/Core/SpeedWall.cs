@@ -4,12 +4,12 @@ using UnityEngine;
 namespace ClimbingSim.Core
 {
     /// <summary>
-    /// The wall of the main mode: vertical, straight up, 30 m to a button. Eight parts, each with its own kind of move,
-    /// so that the ascent is not one move repeated 240 times. No randomness: everybody climbs the same wall.
+    /// The wall of the main mode: vertical, straight up, 25 m to a button. Eight parts, each with its own kind of move,
+    /// so that the ascent is not one move repeated 200 times. No randomness: everybody climbs the same wall.
     /// </summary>
     public static class SpeedWall
     {
-        public const float Height = 30f;
+        public const float Height = 25f;
         const float FirstHands = 1.5f, HandsToFeet = 1.4f, ButtonRadius = 0.15f, ButtonAboveHands = 0.5f, FootHalfWidth = 0.2f;
 
         public static readonly BoardLayout Layout = Build();
@@ -18,18 +18,17 @@ namespace ClimbingSim.Core
         {
             var route = new Route();
             // Warm-up on jugs.
-            for (int i = 0; i < 6; i++) route.Row(HoldKind.Jug, 0.45f);
-            // Zigzag: the whole body travels from side to side.
-            for (int i = 0; i < 9; i++) route.Row(i % 3 == 2 ? HoldKind.Jug : HoldKind.Edge, 0.4f, i / 3 % 2 == 0 ? 0.2f : -0.2f);
-            route.Center(HoldKind.Jug, 0.4f);
+            for (int i = 0; i < 5; i++) route.Row(HoldKind.Jug, 0.45f);
+            // Zigzag: the whole body travels 40 cm to the right, to the left and back to the middle.
+            for (int i = 0; i < 8; i++) route.Row(i % 3 == 2 ? HoldKind.Jug : HoldKind.Edge, 0.4f, (i + 2) / 4 % 2 == 0 ? 0.2f : -0.2f);
             // Side pulls: arms wide, the holds pull inwards.
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 6; i++)
                 if (i % 2 == 0) route.Row(HoldKind.Side, 0.4f, halfWidth: 0.5f, turn: 180f);
                 else route.Row(HoldKind.Jug, 0.4f);
             // Smooth wall: nothing for the feet but friction.
-            for (int i = 0; i < 10; i++) route.Row(HoldKind.Jug, 0.35f, foot: HoldKind.Smear);
+            for (int i = 0; i < 8; i++) route.Row(HoldKind.Jug, 0.35f, foot: HoldKind.Smear);
             // Far reaches: first both feet, then a long pull.
-            for (int i = 0; i < 6; i++) route.FarRow(HoldKind.Jug, 0.6f);
+            for (int i = 0; i < 5; i++) route.FarRow(HoldKind.Jug, 0.6f);
             // Small edges, with a jug to breathe on.
             for (int i = 0; i < 9; i++) route.Row(i % 3 == 2 ? HoldKind.Jug : HoldKind.SmallEdge, 0.4f, halfWidth: 0.2f);
             // Slanted edges, wide and narrow in turns.
@@ -53,8 +52,6 @@ namespace ClimbingSim.Core
             public float Hands { get; private set; } = FirstHands;
 
             public Route() => Add(HoldKind.Jug, HoldKind.Foothold, 0.25f, 0f, HandsToFeet);
-
-            public void Center(HoldKind hand, float rise) => Row(hand, rise, -center);
 
             /// <param name="shift">How far the row moves sideways.</param>
             /// <param name="turn">Turns both hands outwards, degrees.</param>

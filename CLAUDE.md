@@ -32,6 +32,7 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
   - `Assets/Scripts/Core/`: solver sił, szkielet, symulacja wspinacza, plansze i `AutoClimber`, bez `MonoBehaviour`. Testy w `Assets/Tests/EditMode/`.
     `ClimberSimulation` ustala tylko kolejność kroku. Praca jest w częściach: `LimbControl` (kończyny i chwytanie), `HipPlanner` (plan bioder),
     `BodyMotion` (ciężar i poza), `Balance` (siły). Wspólny stan trzyma `ClimberBody`. Nową rzecz dodaj do właściwej części.
+    `ClimberFeedback` liczy sygnały dla gracza (drżenie, ślizganie, kołysanie). Obraz, dźwięk i wibracje tylko je czytają.
     Główny tryb: `SpeedWall` (układ ściany) i `Run` (odliczanie, zegar, meta), jedyny właściciel stanu biegu.
   - `Assets/Scripts/Game/`: pad, chwyty, widok z kapsuł, kamera, główny tryb (`SpeedRun`, `RunHud`), podgląd do strojenia.
   - `Assets/Scenes/`: `SpeedWall` to gra (główny tryb), a `TestBoards` służy do strojenia.

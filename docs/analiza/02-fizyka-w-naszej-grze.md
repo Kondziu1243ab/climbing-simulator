@@ -131,6 +131,7 @@ odwrócony do góry nogami trzyma jak prosty.
 | Miara | Znaczenie | Skutek w grze |
 |---|---|---|
 | `load_i / cap_i` | Jak blisko granicy jest chwyt **teraz** | Drżenie, zużycie energii |
+| kąt siły / kąt tarcia | Jak blisko poślizgu jest kończyna | Tylko obraz: stopa ślizga się, gdy przez nią drżą ręce |
 | `residual` | Ile równowagi brakuje | Kończy się zapas łaski, potem upadek |
 | `wobble` | Najgorszy residual przy pchnięciu 0,1 BW | Brak zapasu, ciało się kołysze |
 
@@ -205,7 +206,8 @@ siła_zmęczonej_kończyny = CF + (1 − CF) · E
   Nie dopisujemy osobnych progów puszczania.
 - **Zapas łaski** 0,8 s ubywa, gdy `residual` > 0,08 (tym szybciej, im więcej brakuje), i wraca 4 razy wolniej.
   Po wyczerpaniu puszcza najbardziej obciążona kończyna, a jeśli to nie pomoże, spada cała postać.
-- Drżenie = `smoothstep(0,6; 1,0; load/cap)`. Sygnał bez opóźnienia, bo w Cairn opóźnienie myliło graczy.
+- Drżenie = `smoothstep(0,6; 1,0; load/cap)`. Sygnał bez opóźnienia w obie strony, bo w Cairn opóźnienie myliło graczy.
+  Wszystkie sygnały liczy `ClimberFeedback`, a co znaczą dla gracza, opisuje [plan 2.7](../plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md).
 
 **Tempo.** W wyścigu każdy będzie próbował spamować ruchy. Cairn też z tym walczył. U nas pilnują tego:
 
@@ -241,7 +243,8 @@ początkujący może tego nie używać. Gałka tylko odchyla biodra od pozycji w
 Pomiar na P10: automat sam zamyka „drzwi od stodoły" w ok. 0,6 s, a gałka głównie przeszkadza. Bez automatu gałka działa, ale spada się
 na 6 z 10 plansz, więc automat zostaje ([plan 2.5](../plans/etap-2/2.5-p10-drzwi-od-stodoly.md)).
 
-Dobry chwyt daje od razu dźwięk, krótką wibrację i błysk. Gracze Cairn skarżyli się, że ciało zasłania chwyt.
+Dobry chwyt daje od razu dźwięk, krótką wibrację i błysk. Gracze Cairn skarżyli się, że ciało zasłania chwyt,
+więc następny i zagrożony chwyt mają u nas obrys widoczny przez ciało.
 
 Niezależnie od trybu: przypisanie do **części ciała**, nigdy do położenia na ekranie. Celowanie ma magnes
 (najlepszy chwyt w promieniu ok. 12 cm od celu albo od samej dłoni, bo przy dalekim sięgu cel ją wyprzedza), bo dokładność co do piksela Cairn uznał za niesprawiedliwą.

@@ -6,7 +6,8 @@ namespace ClimbingSim.Core
     sealed class BodyMotion
     {
         const float Gravity = 9.81f, JoltTime = 0.05f;
-        const float TurnFrequency = 6f, MaxTurn = 60f;
+        const float TurnFrequency = 6f;
+        public const float MaxTurn = 60f;
 
         readonly ClimberBody body;
         readonly HipPlanner planner;

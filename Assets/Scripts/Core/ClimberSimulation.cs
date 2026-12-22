@@ -70,6 +70,8 @@ namespace ClimbingSim.Core
         public float Quality(Limb limb) => body.Limbs[(int)limb].Quality;
         /// <summary>load / cap: how close this grip is to its limit right now.</summary>
         public float Use(Limb limb) => body.Limbs[(int)limb].Use;
+        /// <summary>How close the force is to the edge of friction. At 1 the limb is about to slip.</summary>
+        public float Slip(Limb limb) => body.Limbs[(int)limb].Slip;
 
         /// <param name="startHolds">Left hand, right hand, left foot, right foot. -1 for a limb that holds nothing.</param>
         public ClimberSimulation(IReadOnlyList<HoldData> holds, int[] startHolds, Vector3 up, ClimberTuning tuning)

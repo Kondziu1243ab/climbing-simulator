@@ -17750,7 +17750,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ClimbingSim.Game::ClimbingSim.Game.HoldHighlight
   climber: {fileID: 794467183}
-  pointMaterial: {fileID: 2100000, guid: 966736ba82e19df4a8627df6262885a9, type: 2}
+  aimMaterial: {fileID: 2100000, guid: 9176e350cdb405940899da7cabd2f832, type: 2}
+  outlineMaterial: {fileID: 2100000, guid: 640d2e68d17920241bd05cb490cb4cc9, type: 2}
 --- !u!4 &1443153241
 Transform:
   m_ObjectHideFlags: 0

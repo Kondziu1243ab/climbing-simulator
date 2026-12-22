@@ -103,6 +103,30 @@ namespace ClimbingSim.Core
             }
         }
 
+        /// <summary>For the picture only: moves the hips and the shoulders, while hands and feet stay where they are.</summary>
+        public void ShiftBody(Vector3 hips, Vector3 shoulders)
+        {
+            Hips += hips;
+            Neck += shoulders;
+            HeadTop += shoulders;
+            for (int i = 0; i < 4; i++)
+            {
+                float upper = Vector3.Distance(Root[i], Middle[i]), lower = Vector3.Distance(Middle[i], End[i]);
+                Vector3 bend = Middle[i] - Root[i];
+                Root[i] += i < 2 ? shoulders : hips;
+                Vector3 axis = End[i] - Root[i];
+                float distance = axis.magnitude;
+                // A straight limb gives a few millimetres instead of stopping the movement.
+                if (distance >= upper + lower) Middle[i] = Root[i] + axis * (upper / (upper + lower));
+                else
+                {
+                    float along = (upper * upper - lower * lower + distance * distance) / (2f * distance);
+                    Middle[i] = Root[i] + axis / distance * along
+                        + Vector3.ProjectOnPlane(bend, axis).normalized * Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
+                }
+            }
+        }
+
         /// <summary>Solves both arms and legs and the centre of mass from the hips, their turn, torso rotation and limb tips.</summary>
         public void Build(Vector3 hips, Quaternion body, Quaternion torso, Vector3[] tips)
         {
