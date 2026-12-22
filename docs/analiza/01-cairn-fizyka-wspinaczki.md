@@ -184,9 +184,14 @@ opisali technikę krok po kroku [NH1][NH2]. Wniosek mieli **odwrotny niż my**, 
 1. Zaczęli od IK i animacji. Postać była „snappy and responsive", ale „felt like it was floating instead of
    climbing. The character lacked 'weight'" i nigdy nie traciła równowagi.
 2. Przeszli na **aktywny ragdoll**. IK liczy pozę wzorcową, a siły fizyczne dociągają do niej ragdoll.
-3. 🟡 Tułów niosą cztery cele, po jednym na bark i biodro, każdy z budżetem energii w dżulach. Pierwsza część
-   budżetu gasi obecną prędkość, reszta porusza ciałem. Grawitacja jest kasowana co klatkę [NH3].
-4. 🟢 W 2026 roku i tak przebudowali cały system, żeby był „much more consistent, flexible, realistic, performant
+3. 🟢 Tułów niosą cztery cele, po jednym na bark i biodro, każdy z budżetem energii w dżulach. Część budżetu (w przykładzie
+   20%) gasi obecną prędkość, reszta porusza ciałem. Wcześniejsza wersja zerowała prędkość co klatkę, ale wtedy postać
+   ignorowała grawitację i wyglądało to nienaturalnie [NH3].
+4. 🟢 **Oparcie** kończyny od 0 do 1 to zgodność kierunku chwytu z siłą, której potrzebuje ciało (ruch plus grawitacja). Premię
+   dają chwyty naprzeciw siebie (ściskanie, komin), a karę dźwignia, czyli odległość barku lub biodra od linii siły [NH4b].
+5. 🟢 **Puszczanie pojedynczych kończyn myliło graczy.** Najpierw każda kończyna ślizgała się osobno, gdy nacisk przekraczał oparcie.
+   Po testach zastąpili to jednym progiem dla całego ciała: poniżej niego ubywa staminy, a po jej wyczerpaniu postać spada [NH4b].
+6. 🟢 W 2026 roku i tak przebudowali cały system, żeby był „much more consistent, flexible, realistic, performant
    and user friendly" [NH4].
 
 🟡 Gracze obu gier: New Heights daje więcej kontroli nad ciałem, ale częściej się psuje, a chwyty w Cairn łatwiej
@@ -235,11 +240,8 @@ Przeczytane w całości:
 - Wątki graczy: **[F4]** [automatyczny wybór](https://steamcommunity.com/app/1588550/discussions/0/568179710393177391/) · **[F6]** [Cairn a New Heights](https://steamcommunity.com/app/1588550/discussions/0/765183962306890722/) · **[F7]** [ściany treningowe](https://steamcommunity.com/app/1588550/discussions/0/737035830380665443/)
 - Aktualności Cairn na Steam: **[N1]** 1.1.627 (13.11.2026) · **[N2]** „Explore Kami freely" (30.10.2026) · **[N3]** zapowiedź DLC (20.09.2026) · **[N4]** „Demo Ghost Update" (30.09.2025)
 - New Heights na Steam: **[NH1]** [część 1](https://store.steampowered.com/news/app/2179440/view/3658659836551228237) · **[NH2]** [część 2](https://store.steampowered.com/news/app/2179440/view/3650779172084924817) · **[NH4]** „Full Release" (2026)
+- Blog New Heights: **[NH3]** [część 3, mięśnie ragdolla](https://newheightsgame.com/blog/how-we-created-our-climber-3-how-we-gave-muscles-to-our-ragdoll) · **[NH4b]** [część 4, liczenie oparcia](https://newheightsgame.com/blog/how-we-created-our-climber-4-calculating-support) (przeczytane 2026-12-22)
 
 Przeczytany w części (założenia i metoda, bez wyników):
 
 - **[AA]** [Naderi i in., A Reinforcement Learning Approach To Synthesizing Climbing Movements (PDF)](https://acris.aalto.fi/ws/portalfiles/portal/38172752/SCI_Naderi_A_Reinforcement.2019.pdf)
-
-Tylko streszczenie z wyszukiwarki, warto otworzyć samemu w przeglądarce:
-
-- **[NH3]** [New Heights, część 3: How we gave muscles to our Ragdoll](https://newheightsgame.com/blog/how-we-created-our-climber-3-how-we-gave-muscles-to-our-ragdoll)

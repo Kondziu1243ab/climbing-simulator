@@ -1,12 +1,15 @@
 # Roadmapa projektu
 
-**Tu sprawdzasz, na jakim etapie jesteśmy.** Szczegóły techniczne są w [docs/analiza](analiza/README.md).
+**Tu sprawdzasz, na jakim etapie jesteśmy.** Każdy podpunkt ma szczegółowy plan w [docs/plans](plans/README.md), a uzasadnienia
+są w [docs/analiza](analiza/README.md).
 
 ## Teraz
 
 **Etap 2: siły i stabilność.** Etap 1 zamknięty 2026-12-22 na podstawie pomiarów w symulacji. Zostajemy przy IK i solverze.
 
-**Następny krok:** plansze P3, P4, P10 i P11. Scena: `Assets/Scenes/TestBoards.unity`.
+**Następny krok:** [2.1 Ciało nadąża za modelem na trudnych planszach](plans/etap-2/2.1-cialo-nadaza-za-modelem.md). Pomiar z 2026-12-22
+pokazał, że na małych krawądkach, na oblakach i w dużym przewieszeniu postać nie sięga chwytów, które model bierze bez problemu.
+Trzeba to naprawić przed nowymi planszami.
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
 sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSAD).
@@ -26,6 +29,8 @@ sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSA
 ⚪ nie zaczęty · 🔵 w toku · ✅ gotowy
 
 Etap jest gotowy, gdy spełnia warunek „Gotowe, gdy". Etapy 1–5 ocenia właściciel projektu z padem w ręku.
+Podpunkty robimy po kolei, chyba że plan mówi inaczej w „Zależy od". Etapy 2 i 3 są zaplanowane do końca. Plany etapów 4–6 to szkice,
+które uzupełniamy tuż przed rozpoczęciem.
 Plansze P1–P11 opisuje [dokument 04](analiza/04-plansze-testowe-i-szkielet.md).
 
 ### 0. Research i model fizyki
@@ -56,43 +61,85 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 
 ### 2. Siły i stabilność
 
-- [ ] Plansze P3, P4, P10, P11
-- [ ] Gdy będzie pad: ocena frajdy i ciężaru na P1 i P9 oraz decyzja, czy biodra zostają pod gałką
+- [ ] [2.1](plans/etap-2/2.1-cialo-nadaza-za-modelem.md) Ciało nadąża za modelem na trudnych planszach
+- [ ] [2.2](plans/etap-2/2.2-chwyty-i-automat-plansz.md) Komplet chwytów i automat do plansz
+- [ ] [2.3](plans/etap-2/2.3-p4-zegar.md) P4 Zegar: orientacja chwytu decyduje
+- [ ] [2.4](plans/etap-2/2.4-p3-stopy-na-tarcie.md) P3 Klamy, a stopy na gładkiej ścianie
+- [ ] [2.5](plans/etap-2/2.5-p10-drzwi-od-stodoly.md) P10 Drzwi od stodoły, wolna kończyna i obrót bioder
+- [ ] [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) P11 Komin i ściana z kilku płaszczyzn
+- [ ] [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) Widać, czemu pozycja jest zła
+- [ ] [2.8](plans/etap-2/2.8-automatyczny-wybor-konczyny.md) Drugi tryb sterowania: automatyczny wybór kończyny
+- [ ] [2.9](plans/etap-2/2.9-test-na-padzie.md) Pierwszy test na padzie
+
+Podpunkt 2.9 czeka na pada i nie blokuje etapu 3.
 
 **Gotowe, gdy:** testy C# dają wyniki modelu, a gracz bez tłumaczenia widzi, czemu pozycja jest zła.
 
 ### 3. Zmęczenie, tempo i upadek
 
-- [ ] Port `fatigue_model.py`, drżenie, strzepywanie rąk
-- [ ] Zabezpieczenia przed spamowaniem ruchów
-- [ ] Ragdoll i lina, która zatrzymuje spadającego gracza
-- [ ] Plansze P2, P5, P6, P7, P8
-- [ ] P6 na klamach w 45°: w Unity ręce brakuje ok. 1 cm do chwytu. Środek ciężkości szkieletu leży ok. 14 cm nad biodrami,
-      a model w Pythonie zakłada 8 cm. W 30° trasa przechodzi.
+- [ ] [3.1](plans/etap-3/3.1-zmeczenie.md) Zmęczenie kończyn
+- [ ] [3.2](plans/etap-3/3.2-drzenie.md) Drżenie i sygnały zmęczenia
+- [ ] [3.3](plans/etap-3/3.3-strzepywanie.md) Strzepywanie rąk i odpoczynek
+- [ ] [3.4](plans/etap-3/3.4-tempo-i-zapas-laski.md) Tempo: świeży chwyt i zapas łaski
+- [ ] [3.5](plans/etap-3/3.5-odpadniecie.md) Odpadnięcie: trzyma, drży, puszcza, spada
+- [ ] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku
+- [ ] [3.7](plans/etap-3/3.7-lina-i-powrot.md) Lina: zatrzymanie i powrót na ścianę
+- [ ] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze P2, P5, P6, P7, P8 i strojenie całości
 
 **Gotowe, gdy:** wszystkie plansze zachowują się jak w dokumencie 04, a upadek wydaje się sprawiedliwy.
 
 ### 4. Wyścig na podzielonym ekranie
 
-- [ ] Drugi gracz i pad, dwie kamery, dwie identyczne ścianki
-- [ ] Start, meta, wynik, rewanż
+- [ ] [4.1](plans/etap-4/4.1-dwoch-graczy-i-pady.md) Dwóch graczy i dwa pady
+- [ ] [4.2](plans/etap-4/4.2-podzielony-ekran.md) Podzielony ekran
+- [ ] [4.3](plans/etap-4/4.3-rowne-szanse.md) Dwie identyczne ścianki i równe szanse
+- [ ] [4.4](plans/etap-4/4.4-przebieg-wyscigu.md) Przebieg wyścigu: start, meta, wynik, rewanż
+- [ ] [4.5](plans/etap-4/4.5-interfejs-wyscigu.md) Interfejs wyścigu
+- [ ] [4.6](plans/etap-4/4.6-gra-na-windows-i-test-we-dwoje.md) Gra jako program i test we dwoje
 
 **Gotowe, gdy:** dwie osoby rozgrywają cały wyścig i chcą rewanżu.
 
 ### 5. Odczucia i trasy
 
-- [ ] Oddech, dźwięki chwytów, wibracje, palce
-- [ ] Magnezja (na start 3 użycia)
-- [ ] Długość ścianki, liczba rund, więcej tras
+- [ ] [5.1](plans/etap-5/5.1-dzwiek.md) Dźwięk i oddech
+- [ ] [5.2](plans/etap-5/5.2-wibracje.md) Wibracje
+- [ ] [5.3](plans/etap-5/5.3-palce-glowa-i-zycie.md) Palce, głowa i życie w ciele
+- [ ] [5.4](plans/etap-5/5.4-magnezja.md) Magnezja
+- [ ] [5.5](plans/etap-5/5.5-scianka-i-narzedzie-do-tras.md) Ścianka i narzędzie do układania tras
+- [ ] [5.6](plans/etap-5/5.6-trasy-wyscigowe.md) Trasy wyścigowe, długość i rundy
+- [ ] [5.7](plans/etap-5/5.7-nauka-i-czytelnosc.md) Nauka gry i test „bez pasków i liczb"
 
 **Gotowe, gdy:** stan postaci da się odczytać bez pasków i liczb.
 
 ### 6. Grafika
 
-- [ ] Realistyczna postać na tym samym układzie kości
-- [ ] Siłownia, oświetlenie, menu
+- [ ] [6.1](plans/etap-6/6.1-kierunek-artystyczny.md) Kierunek artystyczny
+- [ ] [6.2](plans/etap-6/6.2-wybor-postaci.md) Wybór modelu postaci
+- [ ] [6.3](plans/etap-6/6.3-podpiecie-postaci.md) Podpięcie postaci do szkieletu
+- [ ] [6.4](plans/etap-6/6.4-chwyty-i-scianka.md) Chwyty i ścianka
+- [ ] [6.5](plans/etap-6/6.5-silownia-swiatlo-efekty.md) Siłownia, światło i efekty
+- [ ] [6.6](plans/etap-6/6.6-menu-i-ustawienia.md) Menu i ustawienia
+- [ ] [6.7](plans/etap-6/6.7-wydajnosc-i-wersja-koncowa.md) Wydajność i wersja końcowa
 
 **Gotowe, gdy:** gra wygląda na skończoną, a fizyka działa tak samo jak przed zmianą grafiki.
+
+## Pytania czekające na właściciela
+
+Żadne nie blokuje najbliższej pracy. Zadamy je ponownie, gdy podpunkt się zacznie.
+
+| Pytanie | Nasza propozycja | Potrzebne przed |
+|---|---|---|
+| Czy komin ma być grywalny, czy wystarczy test solvera? | Na razie test, grywalny razem z panelami | [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) |
+| Czy stopę można oprzeć w dowolnym miejscu ściany? | Nie, tylko na oznaczonych polach | [2.4](plans/etap-2/2.4-p3-stopy-na-tarcie.md) |
+| Czy zostają biodra pod gałką? | Rozstrzyga test na padzie | [2.9](plans/etap-2/2.9-test-na-padzie.md) |
+| Dokąd cofa upadek? | Na ostatni dobry komplet chwytów, 1–2 m niżej | [3.7](plans/etap-3/3.7-lina-i-powrot.md) |
+| Co po mecie pierwszego gracza i ile rąk na mecie? | Drugi ma 10 s, wystarczy jedna ręka | [4.4](plans/etap-4/4.4-przebieg-wyscigu.md) |
+| Nazwa gry i firmy | – | [4.6](plans/etap-4/4.6-gra-na-windows-i-test-we-dwoje.md) |
+| Magnezja: na liczbę chwytów czy na czas? | 8 chwytów, obie ręce naraz | [5.4](plans/etap-5/5.4-magnezja.md) |
+| Długość ścianki i liczba rund | 10 m, do dwóch zwycięstw | [5.6](plans/etap-5/5.6-trasy-wyscigowe.md) |
+| Budżet na postać | – | [6.2](plans/etap-6/6.2-wybor-postaci.md) |
+| Języki gry | – | [6.6](plans/etap-6/6.6-menu-i-ustawienia.md) |
+| Najsłabszy komputer docelowy i plan wydania | – | [6.7](plans/etap-6/6.7-wydajnosc-i-wersja-koncowa.md) |
 
 ## Decyzje właściciela
 
@@ -108,8 +155,10 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 | 2026-12-21 | Długość ścianki i liczba rund: odłożone. |
 | 2026-12-22 | Port solvera sił przeniesiony z etapu 2 do etapu 1. |
 | 2026-12-22 | Nie ma teraz pada, więc opieramy się na symulacji. Weryfikację i zamknięcie etapu 1 właściciel zlecił agentowi. |
+| 2026-12-22 | Każdy punkt roadmapy dzielimy na podpunkty, a każdy podpunkt ma szczegółowy plan w `docs/plans/`. |
 
 ## Jak aktualizować
 
-- Zadanie skończone: zaznacz je w tym samym commicie co pracę.
+- Podpunkt skończony: zaznacz go tutaj i zamknij jego plan w tym samym commicie co pracę ([zasady](plans/README.md)).
+- Postęp wewnątrz podpunktu odhaczamy w planie, nie tutaj.
 - Nowa decyzja właściciela: dopisz wiersz z datą i popraw dokument, którego dotyczy.

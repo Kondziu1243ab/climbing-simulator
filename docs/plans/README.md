@@ -1,0 +1,62 @@
+# Plany pracy
+
+Każdy podpunkt [roadmapy](../ROADMAP.md) ma tu swój plan. Roadmapa mówi **co i w jakiej kolejności** oraz co jest zrobione.
+Plan mówi **jak**: pliki, kroki, testy i liczby. Analizy (`docs/analiza/`) mówią **dlaczego**.
+
+| Katalog | Etap |
+|---|---|
+| [etap-2](etap-2/) | Siły i stabilność |
+| [etap-3](etap-3/) | Zmęczenie, tempo i upadek |
+| [etap-4](etap-4/) | Wyścig na podzielonym ekranie |
+| [etap-5](etap-5/) | Odczucia i trasy |
+| [etap-6](etap-6/) | Grafika |
+
+## Jak pracujemy nad podpunktem
+
+1. **Wybierz** pierwszy niezrobiony podpunkt z roadmapy, którego zależności są zamknięte.
+2. **Odśwież plan.** Porównaj „Co już wiemy" z kodem i zmierz ponownie to, co mogło się zmienić. Plan w stanie *szkic*
+   doprowadź do stanu *gotowy*, zanim powstanie kod. Pytania do właściciela zadaj teraz, nie w połowie pracy.
+3. **Załaduj skille:** `climbing-physics` i to, co plan wymienia z `unity:using-unity`.
+4. **Zmienia się wzór?** Najpierw Python (`docs/analiza/modele/`, wszystkie trzy skrypty), potem C#.
+5. **Najpierw test z liczbą** z sekcji „Testy", potem kod. Test musi umieć się nie udać: popsuj kod na próbę i sprawdź.
+6. **Sprawdź w edytorze** (niżej). Nie piszemy, że coś działa, jeśli tego nie zmierzono.
+7. **Zamknij jednym commitem:** kod, testy, odhaczony plan z sekcją „Wynik", roadmapa i poprawione dokumenty.
+
+**Gdy pomiar przeczy planowi, zmieniamy plan** i zapisujemy dlaczego. Zmiana, która dotyka innego podpunktu, trafia też do jego planu.
+
+## Stany planu
+
+- **szkic:** kierunek jest jasny, szczegóły zależą od wcześniejszych wyników. Nie zaczynamy kodu.
+- **gotowy:** można zacząć pracę.
+- **zamknięty:** zrobione, sekcja „Wynik" zawiera datę i liczby.
+
+Etapy 4–6 są szkicami celowo. Ich szczegóły zależą od tego, co wyjdzie w etapach 2 i 3.
+
+## Stałe sprawdziany
+
+Przy każdej zmianie w `Assets/Scripts/Core`:
+
+| Co | Warunek |
+|---|---|
+| Testy EditMode | wszystkie przechodzą |
+| Miara lewitacji na P1 ([dokument 02](../analiza/02-fizyka-w-naszej-grze.md), sekcja 3) | RMS poniżej 0,05 BW |
+| Spokojne ciało na czterech chwytach | nie porusza się, w pionie i w 30° |
+| Losowe wejście | żadnej popsutej pozy, żadnej zablokowanej kończyny |
+| Tabela plansz (powstaje w 2.2) | nic się nie pogorszyło względem poprzedniego commita |
+| Koszt kroku | średnio poniżej 1 ms na gracza w edytorze (2026-12-22: 0,41 ms, najgorszy 0,93 ms) |
+
+Przy zmianie w scenie, sterowaniu lub widoku dodatkowo: Play Mode przejechany wirtualnym padem albo klawiaturą, zero błędów
+w konsoli i obejrzane klatki z ruchu, nie tylko z postoju.
+
+```
+python docs/analiza/modele/effort_solver.py
+python docs/analiza/modele/fatigue_model.py
+python docs/analiza/modele/test_boards.py
+unity command script recompile
+unity command test run --mode editor --filter-type assembly --filter ClimbingSim.Core.Tests
+```
+
+## Nowy plan
+
+Skopiuj [szablon](szablon.md). Numer to etap i kolejny podpunkt, np. `2.10`. Dopisz go w roadmapie w tym samym commicie.
+Plan ma mieścić się na jednym ekranie lub dwóch. Jeśli jest dłuższy, to są dwa podpunkty.

@@ -22,6 +22,8 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
 ## Struktura
 
 - `docs/ROADMAP.md`: etapy projektu, stan prac i decyzje właściciela.
+- `docs/plans/`: szczegółowy plan każdego podpunktu roadmapy. **Przeczytaj plan, zanim zaczniesz podpunkt.** Sposób pracy opisuje
+  `docs/plans/README.md`.
 - `docs/analiza/`: research i decyzje projektowe, spis w `docs/analiza/README.md`. Nowe analizy trafiają tutaj.
 - `docs/analiza/modele/`: modele fizyki w Pythonie z testami, wzorce do portu na C#. Po każdej zmianie uruchom wszystkie trzy.
 - Projekt Unity 6000.7.1f1 (URP) leży w katalogu głównym repo:
