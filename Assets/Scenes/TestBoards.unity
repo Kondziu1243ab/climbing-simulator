@@ -1472,24 +1472,6 @@ MonoBehaviour:
   boards:
   - {fileID: 371667134}
   - {fileID: 1764859125}
-  tuning:
-    limbSpeed: 1.3
-    magnetRadius: 0.12
-    aimLead: 0.25
-    placeSpeed: 4
-    bodyResponse: 7
-    strainedResponse: 4
-    damping: 0.9
-    unstableDamping: 0.3
-    maxAcceleration: 7
-    reactionTime: 0.12
-    sag: 0.1
-    torsoSwing: 1
-    hipStick: 1
-    hipRange: 0.2
-    residualWeight: 20
-    reachWeight: 1000
-    residualTolerance: 0.08
 --- !u!114 &794467184
 MonoBehaviour:
   m_ObjectHideFlags: 0

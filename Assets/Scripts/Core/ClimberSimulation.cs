@@ -50,7 +50,7 @@ namespace ClimbingSim.Core
         readonly int[] hold = new int[4];
 
         Vector3 velocity, plan, comOffset, missingForce, push, jolt, aim, torsoAngles, torsoVelocity;
-        float stillResidual;
+        float stillStrain, stillResidual;
         int activeLimb = -1, plantedMask, solvedMask, searchStep, wobbleIndex;
 
         public ClimberTuning Tuning { get; }
@@ -251,7 +251,7 @@ namespace ClimbingSim.Core
         float PoseCost(Vector3 hips)
         {
             int count = 0;
-            float cost = 0f;
+            float cost = -Tuning.heightWeight * Mathf.InverseLerp(0.4f, 1f, stillStrain) * hips.y;
             for (int i = 0; i < 4; i++)
             {
                 var limb = (Limb)i;
@@ -313,7 +313,7 @@ namespace ClimbingSim.Core
             strain = Mathf.Clamp01(strain);
             float instability = Mathf.Clamp01(Mathf.Max(stillResidual, Wobble) / 0.1f);
 
-            Vector3 target = plan - Up * (Tuning.sag * strain * strain);
+            Vector3 target = plan - Up * Mathf.Min(Tuning.sag * strain * strain, SpareReach());
             if (activeLimb < 0 && Tuning.hipStick)
                 target += new Vector3(input.Move.x, input.Move.y, 0f) * Tuning.hipRange;
             HipsTarget = ClampToReach(target);
@@ -322,8 +322,10 @@ namespace ClimbingSim.Core
             float damping = Mathf.Lerp(Tuning.damping, Tuning.unstableDamping, instability);
             Vector3 muscles = Vector3.ClampMagnitude(
                 response * response * (HipsTarget - Hips) - 2f * damping * response * velocity, Tuning.maxAcceleration);
-            // Whatever the holds do not provide pulls the body away.
-            Vector3 acceleration = muscles - (missingForce + solver.ForceDeficit) * Gravity;
+            // Whatever the holds do not provide pulls the body away, once it is more than the tolerance.
+            Vector3 deficit = solver.ForceDeficit;
+            deficit -= Vector3.ClampMagnitude(deficit, Tuning.residualTolerance);
+            Vector3 acceleration = muscles - (missingForce + deficit) * Gravity;
             velocity += acceleration * dt;
             Vector3 free = Hips + velocity * dt;
             Vector3 next = ClampToReach(free);
@@ -349,6 +351,20 @@ namespace ClimbingSim.Core
             float torsoDamping = Mathf.Lerp(0.8f, 0.35f, instability);
             torsoVelocity += (64f * (torsoTarget - torsoAngles) - 2f * torsoDamping * 8f * torsoVelocity) * dt;
             torsoAngles += torsoVelocity * dt;
+        }
+
+        /// <summary>How far the hips may sink from the plan before the moving limb loses its target.</summary>
+        float SpareReach()
+        {
+            float spare = float.MaxValue;
+            for (int i = 0; i < 4; i++)
+            {
+                if (states[i] == LimbState.Planted) continue;
+                Vector3 target = states[i] == LimbState.Moving ? aim : holds[hold[i]].Position;
+                float distance = (target - plan - BodyModel.Root((Limb)i)).magnitude;
+                spare = Mathf.Min(spare, Mathf.Max(0f, BodyModel.Reach((Limb)i) * 0.97f - distance));
+            }
+            return spare;
         }
 
         void BuildPose(float dt)
@@ -391,7 +407,7 @@ namespace ClimbingSim.Core
                 contactLimb[count++] = i;
                 mask |= 1 << i;
             }
-            if (count == 0) { Residual = Wobble = 1f; return; }
+            if (count == 0) { Residual = Wobble = 1f; stillStrain = 0f; return; }
 
             // A solution for other limbs is a bad starting point.
             bool warm = warmStart && mask == solvedMask;
@@ -405,6 +421,9 @@ namespace ClimbingSim.Core
             }
 
             stillResidual = still.Solve(contacts, count, Pose.CenterOfMass, Up, warm ? 3 : 10, warm ? 20 : 50, warm);
+            stillStrain = 0f;
+            for (int c = 0; c < count; c++)
+                stillStrain = Mathf.Max(stillStrain, still.Forces[c].magnitude / contacts[c].Capacity);
             probe.CopyStateFrom(still);
             wobbleSamples[wobbleIndex] = probe.Solve(contacts, count, Pose.CenterOfMass, Up - Pushes[wobbleIndex], 5, 25, true);
             wobbleIndex = (wobbleIndex + 1) % 4;

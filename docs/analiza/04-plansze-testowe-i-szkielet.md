@@ -25,7 +25,8 @@ Masy i środki mas: de Leva 1996, mężczyźni ([tabela](http://oregonstate.edu/
 Długości zaokrągliliśmy sami do wzrostu 1,75 m.
 
 - **Zasięg:** bark–chwyt 0,65 m, biodro–czubek buta 0,94 m. Rozstaw barków 0,38 m, bioder 0,18 m.
-- **Środek ciężkości** liczymy co krok ze wszystkich segmentów. Model w Pythonie upraszcza go do punktu 8 cm nad biodrami.
+- **Środek ciężkości** liczymy co krok ze wszystkich segmentów. Model w Pythonie upraszcza go do punktu
+  16 cm nad biodrami. To średnia z symulacji w Unity (P1: 19 cm, P6: 13 cm), wyżej niż w staniu, bo ręce są w górze.
 - **Kości:** układ Humanoid w Unity (minimum 15 kości), żeby później podmienić szkielet na realistyczny model
   bez zmian w kodzie. Na start kapsuły w kolorach: lewa strona niebieska, prawa pomarańczowa, wybrana kończyna jaśniejsza.
 - **Ragdoll:** tułów dzielimy na miednicę, brzuch i klatkę. Inaczej ma 30 kg przy 1,9 kg ramienia, a Unity
@@ -42,17 +43,17 @@ Chwyty co 0,35 m w pionie, ręce ±0,25 m, stopnie ±0,20 m od osi. Ruch 1 s i 0
 | **P1** Drabinka z klam, pion | Samo poruszanie. Ma być przyjemne i prawie bez zmęczenia | Góra, energia 0,99 |
 | **P2** Krawądki 20 mm / małe | Mniejszy chwyt męczy szybciej | Góra, 0,95 / 0,86 |
 | **P3** Klamy, stopy na gładkiej ścianie | Nogi są ważniejsze od rąk | Spada w 6. ruchu |
-| **P4** Zegar: ten sam chwyt obrócony co 45° | **Orientacja decyduje** | Wykorzystanie 0,24 prosto, 0,45–0,57 od 90° w górę |
-| **P5** Oblaki, pion / 15° | Trzymają, dopóki ciało jest pod nimi | Spada na końcu / od razu |
-| **P6** Przewieszenie: klamy 45°, krawądki 30° | Przewieszenie obciąża ręce | Góra, 0,77 / 0,62 |
-| **P7** Małe krawądki 19°, bez / z odpoczynkiem | Po co szukać klam i strzepywać ręce | Spada w 22. z 28 / góra |
+| **P4** Zegar: ten sam chwyt obrócony co 45° | **Orientacja decyduje** | Wykorzystanie 0,24 prosto, 0,41–0,67 od 90° w górę |
+| **P5** Oblaki, pion / 15° | Trzymają, dopóki ciało jest pod nimi | Góra resztką sił, 0,36 / spada od razu |
+| **P6** Przewieszenie: klamy 45°, krawądki 30° | Przewieszenie obciąża ręce | Góra, 0,82 / 0,62 |
+| **P7** Małe krawądki 16°, bez / z odpoczynkiem | Po co szukać klam i strzepywać ręce | Spada w 22. z 28 / góra |
 | **P8** To samo co P6 w różnym tempie | Za wolno męczy, za szybko zrywa | 2 s: 0,48 · 1 s: 0,62 · 0,4 s: spada |
 | **P9** Daleki chwyt | Najpierw nogi wyżej, potem ręka | Nie sięga / sięga |
 | **P10** Drzwi od stodoły, 30° | Przesunięcie bioder ratuje równowagę | Brak równowagi 0,11 → 0 |
 | **P11** Komin | Rozpieranie między ścianami | Trzyma bez specjalnego kodu |
 
 Kolejność budowy: P1 → P9 → P4 → P3 → P2 → P6 → P10 → P7 → P8 → P5 → P11. Najpierw ruch i zasięg, potem siły, na końcu tempo.
-P7 rozróżnia oba warianty tylko w zakresie ok. 19–21°. Niżej przechodzą oba, wyżej spadają oba.
+P7 rozróżnia oba warianty tylko w zakresie ok. 16–17,5°. Niżej przechodzą oba, wyżej spadają oba.
 
 ## 3. Co symulacja już znalazła
 
@@ -63,7 +64,7 @@ P7 rozróżnia oba warianty tylko w zakresie ok. 19–21°. Niżej przechodzą o
    Potrzebne są trzy rzeczy: bezwładność ciała, świeży chwyt, który łapie pełną siłę po 0,3 s, i zapas łaski, który
    wraca 4 razy wolniej, niż znika. Zmiana `ANTI_SPAM = False` w skrypcie pokazuje, co się dzieje bez dwóch ostatnich.
 3. **Tempo ma złoty środek**, i to zależny od trudności. Na klamach w pionie opłaca się pędzić. Na krawądkach w 30°
-   najlepiej ruszać się co ok. 0,7 s, a przy 0,5 s już się odpada. To gotowe napięcie wyścigu.
+   najlepiej ruszać się co ok. 0,5 s, a przy 0,4 s już się odpada. To gotowe napięcie wyścigu.
 4. **Oblak z pierwszej wersji był nie do utrzymania** nawet w pionie. Preset poprawiony.
 
 ## 4. Czego symulacja nie powie

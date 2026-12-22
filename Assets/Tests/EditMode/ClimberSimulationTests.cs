@@ -15,7 +15,7 @@ namespace ClimbingSim.Core.Tests
         static readonly Limb[] LadderOrder = { Limb.RightFoot, Limb.RightHand, Limb.LeftFoot, Limb.LeftHand };
 
         /// <summary>Plays like a person: hold the button, steer to the hold, let go, wait a moment.</summary>
-        static bool MoveTo(ClimberSimulation sim, List<HoldData> holds, Limb limb, int target, Action check = null, float limit = 3f)
+        static bool MoveTo(ClimberSimulation sim, List<HoldData> holds, Limb limb, int target, Action check = null, float limit = 3f, float settle = 0.5f)
         {
             for (float t = 0; t < limit; t += Dt)
             {
@@ -25,7 +25,7 @@ namespace ClimbingSim.Core.Tests
                 check?.Invoke();
                 if (t > 0 && sim.Candidate == target) break;
             }
-            Wait(sim, 0.5f, check);
+            Wait(sim, settle, check);
             return sim.HoldOf(limb) == target && sim.State(limb) == LimbState.Planted;
         }
 
@@ -107,11 +107,74 @@ namespace ClimbingSim.Core.Tests
             Assert.That(sim.Pose.Tip[1].x - before.x, Is.GreaterThan(0.04f));
         }
 
+        static List<HoldData> Board(string hands) => hands switch
+        {
+            "edge" => BoardLayouts.Ladder(HoldPresets.Edge, HoldPresets.Foothold),
+            "small edge" => BoardLayouts.Ladder(HoldPresets.SmallEdge, HoldPresets.Foothold),
+            "sloper" => BoardLayouts.Ladder(HoldPresets.Sloper, HoldPresets.Foothold),
+            "jug, smears" => BoardLayouts.Ladder(HoldPresets.Jug, HoldPresets.Smear),
+            _ => BoardLayouts.P1()
+        };
+
+        /// <summary>Climbs a ladder at one second per move. Returns the moves done and the most grace used, in seconds.</summary>
+        static (int moves, float grace) Climb(string hands, float overhang, int extraSteps)
+        {
+            var holds = Board(hands);
+            var sim = Create(holds, null, overhang);
+            // An odd number of steps must not change the outcome.
+            for (int i = 0; i < 150 + extraSteps; i++) sim.Step(default, Dt);
+            int moves = 0;
+            float used = 0f, grace = 0f;
+            for (int target = 4; target < holds.Count; target += 4)
+                foreach (Limb limb in LadderOrder)
+                {
+                    int steps = 0;
+                    // Same rule as in test_boards.py: grace runs out faster than it comes back.
+                    void Count()
+                    {
+                        float over = sim.Residual / sim.Tuning.residualTolerance;
+                        used = over > 1f ? used + Dt * over : Mathf.Max(0f, used - 0.25f * Dt);
+                        grace = Mathf.Max(grace, used);
+                        steps++;
+                    }
+                    MoveTo(sim, holds, limb, target + (int)limb, Count, 2f, 0.2f);
+                    while (steps < 100)
+                    {
+                        sim.Step(default, Dt);
+                        Count();
+                    }
+                    if (sim.HoldOf(limb) == target + (int)limb && sim.State(limb) == LimbState.Planted) moves++;
+                }
+            return (moves, grace);
+        }
+
+        const float Grace = 0.8f;
+
+        [TestCase("jug", 0f), TestCase("edge", 0f), TestCase("small edge", 0f), TestCase("jug, smears", 0f)]
+        [TestCase("sloper", 0f), TestCase("edge", 30f), TestCase("jug", 45f)]
+        public void HardBoardsCanBeClimbedWithoutLosingBalance(string hands, float overhang)
+        {
+            for (int extra = 0; extra < 2; extra++)
+            {
+                var (moves, grace) = Climb(hands, overhang, extra);
+                Assert.That(moves, Is.EqualTo(20), "moves done");
+                Assert.That(grace, Is.LessThan(Grace), "grace used");
+            }
+        }
+
         [Test]
-        public void LiftingAFootDropsTheBodyAndItRecovers()
+        public void SlopersInAnOverhangCannotBeClimbed()
+        {
+            var (moves, grace) = Climb("sloper", 15f, 0);
+            Assert.That(moves, Is.LessThan(20));
+            Assert.That(grace, Is.GreaterThan(Grace));
+        }
+
+        [TestCase(100), TestCase(101)]
+        public void LiftingAFootDropsTheBodyAndItRecovers(int waitSteps)
         {
             var sim = Create(BoardLayouts.P1());
-            Wait(sim, 1f);
+            for (int i = 0; i < waitSteps; i++) sim.Step(default, Dt);
             float start = sim.Hips.y, lowest = start;
             var input = new ClimberInput { Selected = Limb.RightFoot };
             for (int i = 0; i < 200; i++)
@@ -119,7 +182,7 @@ namespace ClimbingSim.Core.Tests
                 sim.Step(input, Dt);
                 lowest = Mathf.Min(lowest, sim.Hips.y);
             }
-            Assert.That(start - lowest, Is.InRange(0.01f, 0.15f), "weight must be visible");
+            Assert.That(start - lowest, Is.InRange(0.02f, 0.04f), "weight must be visible");
             Assert.That(sim.Velocity.magnitude, Is.LessThan(0.05f), "body must settle");
         }
 
@@ -204,7 +267,8 @@ namespace ClimbingSim.Core.Tests
                 sim.Step(new ClimberInput { Selected = Limb.RightHand, Move = Vector2.up }, Dt);
                 Vector2 hand = sim.Pose.Tip[1];
                 if (((Vector2)sim.Aim - hand).magnitude > 1.5f * sim.Tuning.magnetRadius)
-                    next = holds.FindIndex(4, h => h.ForHands && Vector2.Distance(h.Position, hand) < 0.05f);
+                    next = holds.FindIndex(4, h => h.ForHands && Vector2.Distance(h.Position, hand) < 0.05f
+                        && Vector3.Distance(h.Position, sim.Hips + BodyModel.Root(Limb.RightHand)) < BodyModel.ArmReach - 0.01f);
             }
             Assert.That(next, Is.GreaterThan(0), "the hand should pass next to a hold with the aim ahead");
             Wait(sim, 0.5f);

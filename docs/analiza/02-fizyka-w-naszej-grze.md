@@ -81,9 +81,14 @@ Gdy chwyt jest bardzo blisko, odwraca się nadgarstek albo pięta. Chwytu nie bl
    ciało nie przyspieszy, tylko opada.
 2. **Oderwana kończyna zostawia dziurę.** Pozostałe przejmują jej siłę przez ok. 0,12 s i w tym czasie ciało opada.
 3. **Obciążone ciało** rusza się wolniej i wisi niżej, a bez zapasu równowagi się buja.
+4. **Opadanie nie zabiera zasięgu.** Biodra obniżają się najwyżej o tyle, żeby ruszająca się kończyna dalej sięgała celu.
+5. **Ciało przyspiesza łagodnie** (do 3 m/s²). Przy 7 m/s² samo zrywało się ze słabych chwytów.
+6. **Jedna tolerancja dla ruchu i upadku.** Brak równowagi do 0,08 BW nie zużywa zapasu łaski i nie ściąga ciała ze ściany.
+7. **Na trudnych chwytach biodra nie wiszą niżej, niż muszą,** bo jedna ręka by ich potem nie podniosła. Decydują siły
+   w spoczynku. Liczone z sił w ruchu sprawiało, że po oderwaniu stopy ciało podjeżdżało o 15 cm zamiast opaść.
 
 **Miara lewitacji:** `|a/g + góra − Σf|`, czyli siła, która porusza ciałem, a nie pochodzi z chwytów. Test pilnuje, żeby na P1
-średnio (RMS) była poniżej 0,05 BW. Przed rewizją wynosiła 0,20, teraz 0,02.
+średnio (RMS) była poniżej 0,05 BW. Przed rewizją etapu 1 wynosiła 0,20, po niej 0,02.
 Planowanie bioder i ocena stabilności liczą siły w spoczynku. Liczone z przyspieszeniem wprawiały ciało w drgania.
 
 ### Zgodność z Cairn (rewizja etapu 1, 2026-12-22)

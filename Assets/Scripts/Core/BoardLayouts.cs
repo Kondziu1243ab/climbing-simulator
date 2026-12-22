@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,6 +10,26 @@ namespace ClimbingSim.Core
         public static HoldData Jug(float x, float y) => new HoldData
         {
             Position = new Vector3(x, y, 0f), Direction = new Vector3(0f, 1f, -0.5f), Friction = 0.9f, Capacity = 1f, ForHands = true
+        };
+
+        public static HoldData Edge(float x, float y) => new HoldData
+        {
+            Position = new Vector3(x, y, 0f), Direction = new Vector3(0f, 1f, -0.2f), Friction = 0.6f, Capacity = 0.74f, ForHands = true
+        };
+
+        public static HoldData SmallEdge(float x, float y) => new HoldData
+        {
+            Position = new Vector3(x, y, 0f), Direction = new Vector3(0f, 1f, -0.2f), Friction = 0.45f, Capacity = 0.45f, ForHands = true
+        };
+
+        public static HoldData Sloper(float x, float y) => new HoldData
+        {
+            Position = new Vector3(x, y, 0f), Direction = new Vector3(0f, 0.82f, 0.57f), Friction = 1f, Capacity = 0.6f, ForHands = true
+        };
+
+        public static HoldData Smear(float x, float y) => new HoldData
+        {
+            Position = new Vector3(x, y, 0f), Direction = Vector3.forward, Friction = 0.7f, Capacity = 0.8f, ForHands = false
         };
 
         public static HoldData Foothold(float x, float y) => new HoldData
@@ -27,15 +48,18 @@ namespace ClimbingSim.Core
         const float FirstHand = 1.5f, FirstFoot = 0.1f, Spacing = 0.35f;
 
         /// <summary>P1: ladder of jugs on a vertical wall.</summary>
-        public static List<HoldData> P1(int rows = 5)
+        public static List<HoldData> P1(int rows = 5) => Ladder(HoldPresets.Jug, HoldPresets.Foothold, rows);
+
+        /// <summary>The same ladder with any holds. Boards P2, P3, P5, P6 and P7 differ only in holds and overhang.</summary>
+        public static List<HoldData> Ladder(Func<float, float, HoldData> hand, Func<float, float, HoldData> foot, int rows = 5)
         {
             var holds = new List<HoldData>();
             for (int k = 0; k <= rows; k++)
             {
-                holds.Add(HoldPresets.Jug(-0.25f, FirstHand + k * Spacing));
-                holds.Add(HoldPresets.Jug(0.25f, FirstHand + k * Spacing));
-                holds.Add(HoldPresets.Foothold(-0.2f, FirstFoot + k * Spacing));
-                holds.Add(HoldPresets.Foothold(0.2f, FirstFoot + k * Spacing));
+                holds.Add(hand(-0.25f, FirstHand + k * Spacing));
+                holds.Add(hand(0.25f, FirstHand + k * Spacing));
+                holds.Add(foot(-0.2f, FirstFoot + k * Spacing));
+                holds.Add(foot(0.2f, FirstFoot + k * Spacing));
             }
             return holds;
         }

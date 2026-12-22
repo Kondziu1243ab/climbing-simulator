@@ -7,9 +7,8 @@ są w [docs/analiza](analiza/README.md).
 
 **Etap 2: siły i stabilność.** Etap 1 zamknięty 2026-12-22 na podstawie pomiarów w symulacji. Zostajemy przy IK i solverze.
 
-**Następny krok:** [2.1 Ciało nadąża za modelem na trudnych planszach](plans/etap-2/2.1-cialo-nadaza-za-modelem.md). Pomiar z 2026-12-22
-pokazał, że na małych krawądkach, na oblakach i w dużym przewieszeniu postać nie sięga chwytów, które model bierze bez problemu.
-Trzeba to naprawić przed nowymi planszami.
+**Następny krok:** [2.2 Komplet chwytów i automat do plansz](plans/etap-2/2.2-chwyty-i-automat-plansz.md). Podpunkt 2.1 zamknięty 2026-12-22:
+postać wchodzi na górę także na małych krawądkach, na oblakach i w przewieszeniu 45°.
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
 sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSAD).
@@ -65,7 +64,7 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 
 ### 2. Siły i stabilność
 
-- [ ] [2.1](plans/etap-2/2.1-cialo-nadaza-za-modelem.md) Ciało nadąża za modelem na trudnych planszach
+- [x] [2.1](plans/etap-2/2.1-cialo-nadaza-za-modelem.md) Ciało nadąża za modelem na trudnych planszach
 - [ ] [2.2](plans/etap-2/2.2-chwyty-i-automat-plansz.md) Komplet chwytów i automat do plansz
 - [ ] [2.3](plans/etap-2/2.3-p4-zegar.md) P4 Zegar: orientacja chwytu decyduje
 - [ ] [2.4](plans/etap-2/2.4-p3-stopy-na-tarcie.md) P3 Klamy, a stopy na gładkiej ścianie

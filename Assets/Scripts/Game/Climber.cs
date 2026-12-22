@@ -8,7 +8,8 @@ namespace ClimbingSim.Game
     public sealed class Climber : MonoBehaviour
     {
         [SerializeField] Board[] boards;
-        [SerializeField] ClimberTuning tuning = new ClimberTuning();
+        // Not saved in the scene: old values there would silently override the ones in code.
+        readonly ClimberTuning tuning = new ClimberTuning();
 
         readonly SkeletonPose previous = new SkeletonPose(), current = new SkeletonPose();
         int boardIndex, seenGrabs;

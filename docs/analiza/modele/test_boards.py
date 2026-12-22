@@ -20,8 +20,9 @@ import fatigue_model as fm
 es.OUTER, es.INNER = 5, 40  # 200 krokow: blad sily do ok. 0.01 BW, wystarcza do prob pozy
 
 # Szkielet 1,75 m (docs/analiza/04-plansze-testowe-i-szkielet.md). Punkty wzgledem srodka ciezkosci.
-SHOULDER = {"LH": (-.19, .42, 0), "RH": (.19, .42, 0)}
-HIP = {"LF": (-.09, -.08, 0), "RF": (.09, -.08, 0)}
+COM = .16                    # srodek ciezkosci nad biodrami: srednia z symulacji w Unity (P1 19 cm, P6 13 cm)
+SHOULDER = {"LH": (-.19, .50 - COM, 0), "RH": (.19, .50 - COM, 0)}
+HIP = {"LF": (-.09, -COM, 0), "RF": (.09, -COM, 0)}
 ROOT = {n: np.array(v) for n, v in {**SHOULDER, **HIP}.items()}
 REACH = {"LH": .65, "RH": .65, "LF": .94, "RF": .94}     # bark-palce, biodro-czubek buta
 FOLD = {"LH": .15, "RH": .15, "LF": .30, "RF": .30}      # najmocniejsze zgiecie
@@ -240,8 +241,8 @@ BOARDS = {
     "P6k krawadki 20 mm, 30 st.": (*L("edge", "foot", 5), 30),
     "P8w jak P6k, ruch trwa 2 s zamiast 1 s": (*L("edge", "foot", 5), 30, 2),
     "P8s jak P6k, ruch trwa 0,4 s": (*L("edge", "foot", 5), 30, .4),
-    "P7  male krawadki 19 st., bez odpoczynku": (*CRUX, 19),
-    "P7o jak P7, klamy i 10 s postoju w 3. rzedzie": (CRUX[0], rest_row(CRUX[1], 2, "jug", 10), 19),
+    "P7  male krawadki 16 st., bez odpoczynku": (*CRUX, 16),
+    "P7o jak P7, klamy i 10 s postoju w 3. rzedzie": (CRUX[0], rest_row(CRUX[1], 2, "jug", 10), 16),
     "P8x spam na malych krawadkach 30 st.": (*L("crimp", "foot", 4), 30, .3),
     "P9  daleki chwyt, stopy nisko": (L("jug", "foot", 0)[0], [("RH", Hold("jug", .25, 2.15))]),
     "P9w daleki chwyt, najpierw stopy wyzej": (L("jug", "foot", 0)[0], [

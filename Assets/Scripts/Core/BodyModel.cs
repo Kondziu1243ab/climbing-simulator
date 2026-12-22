@@ -32,7 +32,7 @@ namespace ClimbingSim.Core
         /// <summary>Hips stay this far from the wall.</summary>
         public const float MinWallDistance = 0.20f, MaxWallDistance = 0.55f;
         /// <summary>Centre of mass above the hips in the simplified Python model.</summary>
-        public const float SimpleComHeight = 0.08f;
+        public const float SimpleComHeight = 0.16f;
 
         public static float Reach(Limb limb) => limb.IsHand() ? ArmReach : LegReach;
         public static float Fold(Limb limb) => limb.IsHand() ? ArmFold : LegFold;
