@@ -38,11 +38,11 @@ namespace ClimbingSim.Core
             this.airTime = airTime;
             Report = new AutoClimberReport();
             foreach (ClimbMove move in moves)
-                if (move.Hold >= 0) Report.Moves++;
+                if (move.Hold >= 0 || move.Touched.HasValue) Report.Moves++;
             Begin();
         }
 
-        /// <summary>Climbs a whole board at once.</summary>
+        /// <summary>Climbs a whole board at once. A board with a finish is climbed as a run: countdown, clock, touch.</summary>
         /// <param name="extraSteps">Later start. The result must not depend on it.</param>
         public static AutoClimberReport Climb(BoardLayout board, ClimberTuning tuning = null, float pace = 1f, int extraSteps = 0,
             float dt = 0.01f, float airTime = 0f)
@@ -51,7 +51,23 @@ namespace ClimbingSim.Core
             var sim = new ClimberSimulation(holds, board.Start, board.Up, tuning ?? new ClimberTuning());
             for (int i = Mathf.RoundToInt(WarmUp / dt) + extraSteps; i > 0; i--) sim.Step(default, dt);
             var climber = new AutoClimber(holds, board.Moves, pace, airTime: airTime);
-            while (!climber.Done) climber.Step(sim, dt);
+            Run run = board.Finish.HasValue ? new Run(board.Finish.Value) : null;
+            run?.Begin();
+            while (run?.State == RunState.Countdown)
+            {
+                sim.Step(default, dt);
+                run.Step(sim, dt);
+            }
+            while (!climber.Done && run?.State != RunState.Finished)
+            {
+                climber.Step(sim, dt);
+                run?.Step(sim, dt);
+            }
+            if (run?.State == RunState.Finished)
+            {
+                climber.Report.Done++;
+                climber.Report.RunSeconds = run.Seconds;
+            }
             return climber.Report;
         }
 
@@ -67,14 +83,14 @@ namespace ClimbingSim.Core
         {
             moveTime = settleTime = 0f;
             moveSteps = 0;
-            steering = !Done && moves[index].Hold >= 0;
+            steering = !Done && (moves[index].Hold >= 0 || moves[index].Touched.HasValue);
         }
 
         ClimberInput Input(ClimberSimulation sim)
         {
             if (!steering) return default;
             ClimbMove move = moves[index];
-            Vector2 offset = holds[move.Hold].Position - sim.Aim;
+            Vector2 offset = (move.Touched ?? (Vector2)holds[move.Hold].Position) - (Vector2)sim.Aim;
             // The aim starts at the limb only after the button is pressed.
             Vector2 stick = moveSteps == 0 ? Vector2.zero : Vector2.ClampMagnitude(offset * SteerGain, 1f);
             return new ClimberInput { Selected = move.Limb, Move = stick };
@@ -87,7 +103,7 @@ namespace ClimbingSim.Core
             moveTime += dt;
             if (steering)
             {
-                if (moveSteps > 1 && moveTime >= airTime && (sim.Candidate == move.Hold || moveTime >= limit)) steering = false;
+                if (moveSteps > 1 && moveTime >= airTime && (move.Hold >= 0 && sim.Candidate == move.Hold || moveTime >= limit)) steering = false;
                 return;
             }
             settleTime += dt;
@@ -98,6 +114,7 @@ namespace ClimbingSim.Core
                 if (sim.HoldOf(move.Limb) == move.Hold && sim.State(move.Limb) == LimbState.Planted) Report.Done++;
                 else if (Report.FirstMiss < 0) Report.FirstMiss = index;
             }
+            else if (move.Touched.HasValue && Report.FirstMiss < 0) Report.FirstMiss = index;   // a touch ends the run before this
             index++;
             Begin();
         }
@@ -124,6 +141,8 @@ namespace ClimbingSim.Core
         /// <summary>Move in which the grace ran out, or -1.</summary>
         public int FallMove = -1;
         public float Seconds, MaxUse, MaxResidual, GraceUsed;
+        /// <summary>Official time from the start to the touch, or -1.</summary>
+        public float RunSeconds = -1f;
 
         public bool ReachedTop => Done == Moves && FallMove < 0;
 

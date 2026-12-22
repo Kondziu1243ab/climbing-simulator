@@ -64,6 +64,8 @@ namespace ClimbingSim.Core
 
         public LimbState State(Limb limb) => body.Limbs[(int)limb].State;
         public int HoldOf(Limb limb) => body.Limbs[(int)limb].Hold;
+        /// <summary>Palm or toes in wall space.</summary>
+        public Vector3 Tip(Limb limb) => body.Limbs[(int)limb].Tip;
         public Vector3 Force(Limb limb) => body.Limbs[(int)limb].Force;
         public float Quality(Limb limb) => body.Limbs[(int)limb].Quality;
         /// <summary>load / cap: how close this grip is to its limit right now.</summary>

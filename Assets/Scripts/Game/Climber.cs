@@ -29,6 +29,8 @@ namespace ClimbingSim.Game
         public float LastGrabTime { get; private set; } = -10f;
         /// <summary>Increases on every restart, so that others know the simulation is a new one.</summary>
         public int Attempt { get; private set; }
+        /// <summary>Referee of the main mode, which then also decides about restarts. Null on the test boards.</summary>
+        public Run Run { get; set; }
 
         void OnEnable()
         {
@@ -59,6 +61,7 @@ namespace ClimbingSim.Game
         void Update()
         {
             Controls.Update();
+            if (Run != null) return;
             if (Controls.NextBoardPressed) SelectBoard(boardIndex + 1);
             else if (Controls.PreviousBoardPressed) SelectBoard(boardIndex - 1);
             else if (Controls.RestartPressed) Restart();
@@ -67,7 +70,9 @@ namespace ClimbingSim.Game
         void FixedUpdate()
         {
             previous.CopyFrom(Simulation.Pose);
-            Simulation.Step(Controls.Read(), Time.fixedDeltaTime);
+            ClimberInput input = Controls.Read();
+            Simulation.Step(Run?.Filter(input) ?? input, Time.fixedDeltaTime);
+            Run?.Step(Simulation, Time.fixedDeltaTime);
             current.CopyFrom(Simulation.Pose);
             if (Simulation.GrabCount == seenGrabs) return;
             seenGrabs = Simulation.GrabCount;

@@ -4,21 +4,25 @@ using UnityEngine;
 
 namespace ClimbingSim.Core
 {
-    /// <summary>One step of a model ascent: a limb takes a hold, or the climber rests.</summary>
+    /// <summary>One step of a model ascent: a limb takes a hold, a hand touches a point, or the climber rests.</summary>
     public readonly struct ClimbMove
     {
         public readonly Limb Limb;
-        /// <summary>Index of the hold, or -1 for a rest.</summary>
+        /// <summary>Index of the hold, or -1 when nothing is taken.</summary>
         public readonly int Hold;
+        /// <summary>Point to touch, or null.</summary>
+        public readonly Vector2? Touched;
         public readonly float RestSeconds;
 
-        public ClimbMove(Limb limb, int hold) : this(limb, hold, 0f) { }
-        public static ClimbMove Rest(float seconds) => new ClimbMove(default, -1, seconds);
+        public ClimbMove(Limb limb, int hold) : this(limb, hold, null, 0f) { }
+        public static ClimbMove Rest(float seconds) => new ClimbMove(default, -1, null, seconds);
+        public static ClimbMove Touch(Limb hand, Vector2 point) => new ClimbMove(hand, -1, point, 0f);
 
-        ClimbMove(Limb limb, int hold, float restSeconds)
+        ClimbMove(Limb limb, int hold, Vector2? touched, float restSeconds)
         {
             Limb = limb;
             Hold = hold;
+            Touched = touched;
             RestSeconds = restSeconds;
         }
     }
@@ -42,12 +46,15 @@ namespace ClimbingSim.Core
         /// <summary>Holds of the left hand, right hand, left foot and right foot. -1 for a limb that starts without a hold.</summary>
         public int[] Start { get; }
         public IReadOnlyList<ClimbMove> Moves { get; }
+        /// <summary>Only on walls climbed against the clock.</summary>
+        public FinishButton? Finish { get; }
 
         public Vector3 Up => Quaternion.Euler(-Overhang, 0f, 0f) * Vector3.up;
 
         public BoardLayout(string name, string title, float overhang, IReadOnlyList<HoldPlacement> holds,
-            IReadOnlyList<ClimbMove> moves, bool impossible = false, float width = 2.4f, int[] start = null)
+            IReadOnlyList<ClimbMove> moves, bool impossible = false, float width = 2.4f, int[] start = null, FinishButton? finish = null)
         {
+            Finish = finish;
             Start = start ?? new[] { 0, 1, 2, 3 };
             Name = name;
             Title = title;

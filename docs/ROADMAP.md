@@ -12,8 +12,9 @@ dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa
 
 **Kolejność:** refaktor → główny tryb → zmęczenie i upadek → chwyty na pionową ścianę → grafika → dźwięk, ściany i menu → drugi gracz → faza 2.
 
-**Następny krok:** [2.10 Główny tryb: ściana na czas](plans/etap-2/2.10-glowny-tryb.md), potem 2.7. Podpunkty 2.1–2.6 i 2.11 zamknięte 2026-12-22:
-w grze jest 13 plansz i 7 typów chwytów, automatyczny gracz sprawdza każdą planszę w testach, a kolor chwytu pokazuje jego jakość przed złapaniem.
+**Następny krok:** [2.7 Widać, czemu pozycja jest zła](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md), potem etap 3. Podpunkty 2.1–2.6, 2.10 i 2.11
+zamknięte 2026-12-22. **W główny tryb da się już grać:** scena `SpeedWall`, ściana 30 m, odliczanie, zegar, przycisk na szczycie i rekord.
+Obok jest 13 plansz testowych i 7 typów chwytów, a automatyczny gracz przechodzi je i główną ścianę w testach.
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
 sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSAD).
@@ -77,7 +78,7 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 - [x] [2.5](plans/etap-2/2.5-p10-drzwi-od-stodoly.md) P10 Drzwi od stodoły, wolna kończyna i obrót bioder
 - [x] [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) P11 Komin: test solvera (ściana z kilku płaszczyzn przeszła do 8.3)
 - [x] [2.11](plans/etap-2/2.11-porzadki-w-kodzie.md) Porządki w kodzie (przed 2.10)
-- [ ] [2.10](plans/etap-2/2.10-glowny-tryb.md) Główny tryb: ściana na czas (przed 2.7)
+- [x] [2.10](plans/etap-2/2.10-glowny-tryb.md) Główny tryb: ściana na czas (przed 2.7)
 - [ ] [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) Widać, czemu pozycja jest zła
 - [ ] [2.8](plans/etap-2/2.8-automatyczny-wybor-konczyny.md) Drugi tryb sterowania: automatyczny wybór kończyny
 - [ ] [2.9](plans/etap-2/2.9-test-na-padzie.md) Pierwszy test na padzie
@@ -168,7 +169,7 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 
 | Pytanie | Nasza propozycja | Potrzebne przed |
 |---|---|---|
-| Wysokość ściany głównego trybu | 30 m, wtedy przejście trwa 2–4 min | [2.10](plans/etap-2/2.10-glowny-tryb.md) |
+| Wysokość ściany głównego trybu (dziś 30 m) | 25 m: przejście trwa 2:01–4:28 zależnie od tempa. Przy 30 m 2:24–5:16 | [2.10](plans/etap-2/2.10-glowny-tryb.md) |
 | Czy zostają biodra pod gałką? | Rozstrzyga test na padzie. W symulacji nie pomagają, bo automat robi to sam | [2.9](plans/etap-2/2.9-test-na-padzie.md) |
 | Dokąd cofa upadek? | Na ostatni dobry komplet chwytów, 1–2 m niżej | [3.7](plans/etap-3/3.7-lina-i-powrot.md) |
 | Nazwa gry i firmy | – | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |

@@ -1,7 +1,7 @@
 {
     "name": "ClimbingSim.Editor",
     "rootNamespace": "ClimbingSim.Editor",
-    "references": ["ClimbingSim.Core", "ClimbingSim.Game"],
+    "references": ["ClimbingSim.Core", "ClimbingSim.Game", "Unity.TextMeshPro", "UnityEngine.UI"],
     "includePlatforms": ["Editor"],
     "autoReferenced": true
 }

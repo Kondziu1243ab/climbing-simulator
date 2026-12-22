@@ -4,14 +4,13 @@ using UnityEngine;
 
 namespace ClimbingSim.Game
 {
-    /// <summary>Developer view: forces, centre of mass, grip quality and sliders for every tuning value.</summary>
+    /// <summary>Developer view: forces, centre of mass and sliders for every tuning value.</summary>
     [DefaultExecutionOrder(20)]
     public sealed class TuningOverlay : MonoBehaviour
     {
         const float ForceScale = 0.8f;
         static readonly string[] LimbNames = { "Lewa ręka", "Prawa ręka", "Lewa noga", "Prawa noga" };
         static readonly Color Good = new Color(0.2f, 0.85f, 0.35f), Bad = new Color(0.9f, 0.15f, 0.1f);
-        static readonly Color TooFar = new Color(0.08f, 0.08f, 0.09f);
 
         [SerializeField] Climber climber;
         [SerializeField] Material lineMaterial;
@@ -20,8 +19,7 @@ namespace ClimbingSim.Game
 
         readonly LineRenderer[] arrows = new LineRenderer[4];
         LineRenderer plumb;
-        Transform centerOfMass, aim;
-        Hold[] coloredHolds;
+        Transform centerOfMass;
         Vector2 scroll;
         string[] boardNames;
 
@@ -37,7 +35,6 @@ namespace ClimbingSim.Game
             plumb.widthMultiplier = 0.01f;
             plumb.startColor = plumb.endColor = Color.magenta;
             centerOfMass = Point("CenterOfMass", 0.09f);
-            aim = Point("Aim", 0.05f);
         }
 
         static Keyframe Flat(float time, float value) => new Keyframe(time, value, 0f, 0f, 0f, 0f);
@@ -69,10 +66,6 @@ namespace ClimbingSim.Game
             ClimberSimulation sim = climber.Simulation;
             Board board = climber.Board;
 
-            ColorHolds(sim, board);
-            aim.gameObject.SetActive(sim.ActiveLimb.HasValue);
-            aim.position = board.ToWorld(sim.Aim + Vector3.forward * 0.03f);
-
             centerOfMass.gameObject.SetActive(visible);
             plumb.enabled = visible;
             Vector3 com = board.ToWorld(climber.SmoothPose.CenterOfMass);
@@ -92,29 +85,6 @@ namespace ClimbingSim.Game
                 arrows[i].startColor = arrows[i].endColor = Color.Lerp(Good, Bad, sim.Use((Limb)i));
             }
         }
-
-        void ColorHolds(ClimberSimulation sim, Board board)
-        {
-            if (coloredHolds != null && coloredHolds != board.Holds)
-                foreach (Hold hold in coloredHolds) hold.SetColor(hold.Type.color);
-            coloredHolds = board.Holds;
-            foreach (Hold hold in coloredHolds) hold.SetColor(hold.Type.color);
-            for (int i = 0; i < 4; i++)
-            {
-                var limb = (Limb)i;
-                if (sim.State(limb) != LimbState.Planted) continue;
-                Color color = QualityColor(sim.Quality(limb));
-                if (sim.GrabCount > 0 && sim.LastGrabbed == limb)
-                    color = Color.Lerp(Color.white, color, (Time.time - climber.LastGrabTime) / 0.25f);
-                coloredHolds[sim.HoldOf(limb)].SetColor(color);
-            }
-            // The candidate shows its quality before the grab. The blinking tells it from the holds already taken.
-            if (sim.Candidate >= 0)
-                coloredHolds[sim.Candidate].SetColor(Color.Lerp(QualityColor(sim.CandidateQuality), Color.white, Mathf.PingPong(Time.time * 2.5f, 0.5f)));
-            if (sim.OutOfReach >= 0) coloredHolds[sim.OutOfReach].SetColor(TooFar);
-        }
-
-        static Color QualityColor(float quality) => Color.Lerp(Bad, Good, Mathf.InverseLerp(GripQuality.Min, 1f, quality));
 
         void OnGUI()
         {

@@ -3330,6 +3330,8 @@ MonoBehaviour:
   - {fileID: 652494837}
   - {fileID: 76516604}
   - {fileID: 361872815}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &264644686
 Transform:
   m_ObjectHideFlags: 0
@@ -3792,6 +3794,8 @@ MonoBehaviour:
   - {fileID: 1850274163}
   - {fileID: 472704508}
   - {fileID: 245861812}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &301924519
 Transform:
   m_ObjectHideFlags: 0
@@ -4995,6 +4999,8 @@ MonoBehaviour:
   - {fileID: 727433002}
   - {fileID: 695497918}
   - {fileID: 481272980}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &371667135
 Transform:
   m_ObjectHideFlags: 0
@@ -5184,6 +5190,8 @@ MonoBehaviour:
   - {fileID: 860508024}
   - {fileID: 2112799748}
   - {fileID: 1004591983}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &377437828
 Transform:
   m_ObjectHideFlags: 0
@@ -7938,6 +7946,8 @@ MonoBehaviour:
   - {fileID: 185067054}
   - {fileID: 1427487834}
   - {fileID: 1709389419}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &617960604
 Transform:
   m_ObjectHideFlags: 0
@@ -11766,6 +11776,8 @@ MonoBehaviour:
   - {fileID: 1589646692}
   - {fileID: 371196301}
   - {fileID: 1824211585}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &923472397
 Transform:
   m_ObjectHideFlags: 0
@@ -14268,6 +14280,8 @@ MonoBehaviour:
   - {fileID: 1669104186}
   - {fileID: 931551726}
   - {fileID: 2114776080}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &1155028630
 Transform:
   m_ObjectHideFlags: 0
@@ -14499,6 +14513,8 @@ MonoBehaviour:
   - {fileID: 1432756037}
   - {fileID: 409135883}
   - {fileID: 222613669}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &1176963844
 Transform:
   m_ObjectHideFlags: 0
@@ -16223,6 +16239,8 @@ MonoBehaviour:
   - {fileID: 1975613007}
   - {fileID: 1587937928}
   - {fileID: 2080141470}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &1319649836
 Transform:
   m_ObjectHideFlags: 0
@@ -16702,6 +16720,8 @@ MonoBehaviour:
   - {fileID: 1447580137}
   - {fileID: 976444148}
   - {fileID: 2085227844}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &1370237213
 Transform:
   m_ObjectHideFlags: 0
@@ -17700,6 +17720,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8034136650657646586, guid: e561075505f85c24886f9e59b3e624d2, type: 3}
   m_PrefabInstance: {fileID: 1434016048}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1443153239
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1443153241}
+  - component: {fileID: 1443153240}
+  m_Layer: 0
+  m_Name: HoldHighlight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1443153240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1443153239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aabf63201adcc23488cd1908eb2e5996, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ClimbingSim.Game::ClimbingSim.Game.HoldHighlight
+  climber: {fileID: 794467183}
+  pointMaterial: {fileID: 2100000, guid: 966736ba82e19df4a8627df6262885a9, type: 2}
+--- !u!4 &1443153241
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1443153239}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1447580136
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21631,6 +21697,8 @@ MonoBehaviour:
   - {fileID: 358385204}
   - {fileID: 276862760}
   - {fileID: 1821303270}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &1764859126
 Transform:
   m_ObjectHideFlags: 0
@@ -23630,6 +23698,8 @@ MonoBehaviour:
   - {fileID: 872259432}
   - {fileID: 341074666}
   - {fileID: 1691493115}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &1946960115
 Transform:
   m_ObjectHideFlags: 0
@@ -23833,6 +23903,8 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 866908253}
   - {fileID: 0}
+  finishPosition: {x: 0, y: 0}
+  finishRadius: 0
 --- !u!4 &1969186917
 Transform:
   m_ObjectHideFlags: 0
@@ -26198,3 +26270,4 @@ SceneRoots:
   - {fileID: 923472397}
   - {fileID: 301924519}
   - {fileID: 1969186917}
+  - {fileID: 1443153241}

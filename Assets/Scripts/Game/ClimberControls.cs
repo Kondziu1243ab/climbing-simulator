@@ -13,7 +13,7 @@ namespace ClimbingSim.Game
         readonly InputActionMap map = new InputActionMap("Climber");
         readonly InputAction[] limbs = new InputAction[4];
         readonly bool[] held = new bool[4];
-        readonly InputAction move, look, restart, nextBoard, previousBoard, panel;
+        readonly InputAction move, look, confirm, restart, nextBoard, previousBoard, panel;
         Limb? selected;
         Gamepad rumbling;
         float rumbleEnd;
@@ -26,6 +26,7 @@ namespace ClimbingSim.Game
             limbs[3] = Button("RightFoot", "<Gamepad>/rightShoulder", "<Keyboard>/k");
             move = Stick("Move", "<Gamepad>/leftStick", "w", "s", "a", "d");
             look = Stick("Look", "<Gamepad>/rightStick", "upArrow", "downArrow", "leftArrow", "rightArrow");
+            confirm = Button("Confirm", "<Gamepad>/buttonSouth", "<Keyboard>/enter", "<Keyboard>/numpadEnter", "<Keyboard>/space");
             restart = Button("Restart", "<Gamepad>/start", "<Keyboard>/r");
             nextBoard = Button("NextBoard", "<Gamepad>/dpad/right", "<Keyboard>/n");
             previousBoard = Button("PreviousBoard", "<Gamepad>/dpad/left", "<Keyboard>/b");
@@ -34,6 +35,7 @@ namespace ClimbingSim.Game
         }
 
         public Vector2 Look => look.ReadValue<Vector2>();
+        public bool ConfirmPressed => confirm.WasPressedThisFrame();
         public bool RestartPressed => restart.WasPressedThisFrame();
         public bool NextBoardPressed => nextBoard.WasPressedThisFrame();
         public bool PreviousBoardPressed => previousBoard.WasPressedThisFrame();

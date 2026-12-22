@@ -1,6 +1,6 @@
 {
     "name": "ClimbingSim.Game",
     "rootNamespace": "ClimbingSim.Game",
-    "references": ["ClimbingSim.Core", "Unity.InputSystem"],
+    "references": ["ClimbingSim.Core", "Unity.InputSystem", "Unity.TextMeshPro"],
     "autoReferenced": true
 }

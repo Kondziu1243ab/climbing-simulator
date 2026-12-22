@@ -13,10 +13,14 @@ namespace ClimbingSim.Game
         [SerializeField] string title;
         [Tooltip("Left hand, right hand, left foot, right foot.")]
         [SerializeField] Hold[] start = new Hold[4];
+        [Tooltip("Button at the top of a wall climbed against the clock. Radius 0: no button.")]
+        [SerializeField] Vector2 finishPosition;
+        [SerializeField] float finishRadius;
 
         public string Title => title;
         public Vector3 Up => DirectionToWall(Vector3.up);
         public Hold[] Holds { get; private set; }
+        public FinishButton? Finish => finishRadius > 0f ? new FinishButton(finishPosition, finishRadius) : (FinishButton?)null;
 
         public Vector3 ToWall(Vector3 world) => Flip(transform.InverseTransformPoint(world));
         public Vector3 ToWorld(Vector3 wall) => transform.TransformPoint(Flip(wall));

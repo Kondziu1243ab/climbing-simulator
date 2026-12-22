@@ -9,6 +9,8 @@ namespace ClimbingSim.Core
         const float HangFrequency = 5f, HangDamping = 0.25f;
         // A hold that the limb cannot reach for this long is lost, because the body has dropped too far.
         const float PlaceLimit = 1f;
+        // A fully stretched limb is exactly at its limit. Rounding must not decide whether it reaches its own hold.
+        const float ReachRounding = 1e-4f;
 
         readonly ClimberBody body;
 
@@ -119,7 +121,7 @@ namespace ClimbingSim.Core
                 if (hold.ForHands != hand || IsTaken(h, limb)) continue;
                 float distance = (hold.Position - body.Aim).magnitude;
                 Vector3 axis = hold.Position - root;
-                bool inReach = axis.magnitude <= limb.Reach - ClimberBody.ReachMargin;
+                bool inReach = axis.magnitude <= limb.Reach - ClimberBody.ReachMargin + ReachRounding;
                 if (inReach) distance = Mathf.Min(distance, (hold.Position - reachable).magnitude);
                 if (distance > magnet) continue;
                 float grip = GripQuality.Evaluate(hold.Direction, hold.Friction, hand ? axis : -axis);

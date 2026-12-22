@@ -9,25 +9,29 @@ using UnityEngine.SceneManagement;
 
 namespace ClimbingSim.Core.Tests
 {
-    /// <summary>The scene is a built copy of BoardLayouts. An old copy would play differently from the tested boards.</summary>
+    /// <summary>The scenes are built copies of BoardLayouts and SpeedWall. An old copy would play differently from the tested boards.</summary>
     public class SceneTests
     {
-        const string ScenePath = "Assets/Scenes/TestBoards.unity";
+        [Test]
+        public void TestBoardsSceneMatchesTheLayouts() => AssertBoards("TestBoards", BoardLayouts.All);
 
         [Test]
-        public void SceneContainsEveryBoardFromTheLayouts()
+        public void SpeedWallSceneMatchesTheLayout() => AssertBoards("SpeedWall", new[] { SpeedWall.Layout });
+
+        static void AssertBoards(string name, IReadOnlyList<BoardLayout> layouts)
         {
-            Scene scene = SceneManager.GetSceneByPath(ScenePath);
+            string path = $"Assets/Scenes/{name}.unity";
+            Scene scene = SceneManager.GetSceneByPath(path);
             bool opened = !scene.isLoaded;
-            if (opened) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
             try
             {
                 Board[] boards = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Board>()).ToArray();
                 Climber climber = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Climber>()).Single();
-                Assert.That(climber.Boards.Select(board => board.name), Is.EqualTo(BoardLayouts.All.Select(layout => layout.Name)),
-                    "run Climbing > Rebuild Test Boards");
-                Assert.That(boards.Length, Is.EqualTo(BoardLayouts.All.Count));
-                foreach (BoardLayout layout in BoardLayouts.All)
+                Assert.That(climber.Boards.Select(board => board.name), Is.EqualTo(layouts.Select(layout => layout.Name)),
+                    "run Climbing > Rebuild");
+                Assert.That(boards.Length, Is.EqualTo(layouts.Count));
+                foreach (BoardLayout layout in layouts)
                 {
                     Board board = boards.Single(candidate => candidate.name == layout.Name);
                     Assert.That(board.Title, Is.EqualTo(layout.Title));
@@ -36,6 +40,7 @@ namespace ClimbingSim.Core.Tests
                     Assert.That(actual.Count, Is.EqualTo(expected.Count), layout.Name);
                     for (int i = 0; i < expected.Count; i++) AssertSame(actual[i], expected[i], $"{layout.Name}, hold {i}");
                     Assert.That(board.StartIndices(), Is.EqualTo(layout.Start), layout.Name);
+                    Assert.That(board.Finish, Is.EqualTo(layout.Finish), layout.Name);
                 }
             }
             finally
