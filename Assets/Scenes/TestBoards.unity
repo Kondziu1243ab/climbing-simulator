@@ -1489,7 +1489,6 @@ MonoBehaviour:
     hipRange: 0.2
     residualWeight: 20
     reachWeight: 1000
-    comfortWeight: 0.08
     residualTolerance: 0.08
 --- !u!114 &794467184
 MonoBehaviour:

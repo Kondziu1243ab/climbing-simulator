@@ -4,18 +4,20 @@
 
 ## Teraz
 
-**Etap 1: Unity, szkielet i ruch kończyn.** Plansze P1 i P9 działają w edytorze (testy i przejście symulowanym padem).
+**Etap 2: siły i stabilność.** Etap 1 zamknięty 2026-12-22 na podstawie pomiarów w symulacji. Zostajemy przy IK i solverze.
 
-**Następny krok:** właściciel ocenia ruch z padem w ręku: czy sprawia frajdę i czy czuć ciężar. Scena: `Assets/Scenes/TestBoards.unity`.
-Od tej oceny zależy, czy zostajemy przy obecnej architekturze.
+**Następny krok:** plansze P3, P4, P10 i P11. Scena: `Assets/Scenes/TestBoards.unity`.
+
+**Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
+sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSAD).
 
 ## Etapy
 
 | # | Etap | Status |
 |---|---|---|
 | 0 | Research i model fizyki | ✅ |
-| 1 | Unity, szkielet i ruch kończyn | 🔵 |
-| 2 | Siły i stabilność | ⚪ |
+| 1 | Unity, szkielet i ruch kończyn | ✅ |
+| 2 | Siły i stabilność | 🔵 |
 | 3 | Zmęczenie, tempo i upadek | ⚪ |
 | 4 | Wyścig na podzielonym ekranie | ⚪ |
 | 5 | Odczucia i trasy | ⚪ |
@@ -46,7 +48,8 @@ Plansze P1–P11 opisuje [dokument 04](analiza/04-plansze-testowe-i-szkielet.md)
 - [x] Mózg 1: biodra i IK
 - [x] Podgląd do strojenia: strzałki sił, środek ciężkości, kolor jakości chwytu, suwaki
 - [x] Plansza P1 (klamy w pionie) i P9 (daleki chwyt)
-- [ ] Ocena właściciela na padzie
+- [x] Rewizja zgodności z dokumentacją i Cairn ([02](analiza/02-fizyka-w-naszej-grze.md), sekcja 3)
+- [x] Pomiar ciężaru zamiast oceny na padzie (właściciel nie ma teraz pada)
 
 **Gotowe, gdy:** samo ruszanie kończynami sprawia frajdę i czuć ciężar ciała. Jeśli postać „lewituje",
 wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
@@ -54,6 +57,7 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 ### 2. Siły i stabilność
 
 - [ ] Plansze P3, P4, P10, P11
+- [ ] Gdy będzie pad: ocena frajdy i ciężaru na P1 i P9 oraz decyzja, czy biodra zostają pod gałką
 
 **Gotowe, gdy:** testy C# dają wyniki modelu, a gracz bez tłumaczenia widzi, czemu pozycja jest zła.
 
@@ -63,6 +67,8 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 - [ ] Zabezpieczenia przed spamowaniem ruchów
 - [ ] Ragdoll i lina, która zatrzymuje spadającego gracza
 - [ ] Plansze P2, P5, P6, P7, P8
+- [ ] P6 na klamach w 45°: w Unity ręce brakuje ok. 1 cm do chwytu. Środek ciężkości szkieletu leży ok. 14 cm nad biodrami,
+      a model w Pythonie zakłada 8 cm. W 30° trasa przechodzi.
 
 **Gotowe, gdy:** wszystkie plansze zachowują się jak w dokumencie 04, a upadek wydaje się sprawiedliwy.
 
@@ -101,6 +107,7 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 | 2026-12-21 | Magnezja: na start 3 użycia. Szczegóły później. |
 | 2026-12-21 | Długość ścianki i liczba rund: odłożone. |
 | 2026-12-22 | Port solvera sił przeniesiony z etapu 2 do etapu 1. |
+| 2026-12-22 | Nie ma teraz pada, więc opieramy się na symulacji. Weryfikację i zamknięcie etapu 1 właściciel zlecił agentowi. |
 
 ## Jak aktualizować
 

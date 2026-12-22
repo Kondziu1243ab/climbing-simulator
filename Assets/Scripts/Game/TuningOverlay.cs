@@ -156,7 +156,6 @@ namespace ClimbingSim.Game
             Slider("Zakres gałki [m]", ref t.hipRange, 0f, 0.4f);
             Slider("Waga równowagi", ref t.residualWeight, 0f, 60f);
             Slider("Waga zasięgu", ref t.reachWeight, 0f, 3000f);
-            Slider("Wygoda pozy", ref t.comfortWeight, 0f, 0.5f);
             Slider("Tolerancja równowagi", ref t.residualTolerance, 0f, 0.3f);
             if (GUILayout.Button("Przywróć wartości startowe")) JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new ClimberTuning()), t);
             if (GUILayout.Button("Skopiuj wartości do schowka")) GUIUtility.systemCopyBuffer = JsonUtility.ToJson(t, true);

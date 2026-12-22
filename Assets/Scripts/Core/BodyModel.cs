@@ -25,6 +25,10 @@ namespace ClimbingSim.Core
         public const float ShoulderHalfWidth = 0.19f, HipHalfWidth = 0.09f;
         public const float ArmReach = UpperArm + Forearm + Hand, LegReach = Thigh + Shank + Foot;
         public const float ArmFold = 0.15f, LegFold = 0.30f;
+        /// <summary>Smallest angle inside the elbow and the knee, in degrees.</summary>
+        public const float MinElbowAngle = 35f, MinKneeAngle = 30f;
+        /// <summary>Elbows and knees do not enter the wall.</summary>
+        public const float JointClearance = 0.05f;
         /// <summary>Hips stay this far from the wall.</summary>
         public const float MinWallDistance = 0.20f, MaxWallDistance = 0.55f;
         /// <summary>Centre of mass above the hips in the simplified Python model.</summary>
@@ -95,6 +99,14 @@ namespace ClimbingSim.Core
                 end = tip + Vector3.Slerp(rest, toRoot, straight) * tipLength;
             }
 
+            // A joint bends only so far. Then the wrist or the heel has to turn away from the body, along the wall.
+            float angle = (hand ? BodyModel.MinElbowAngle : BodyModel.MinKneeAngle) * Mathf.Deg2Rad;
+            float closest = Mathf.Sqrt(upper * upper + lower * lower - 2f * upper * lower * Mathf.Cos(angle));
+            Vector3 away = new Vector3(-toRoot.x, -toRoot.y - 0.01f, 0f).normalized;
+            away.z = 0.1f;
+            for (int s = 1; s <= 20 && (root - end).magnitude < closest; s++)
+                end = tip + Vector3.Slerp(rest, away.normalized, s / 20f) * tipLength;
+
             Vector3 hint = hand ? new Vector3(limb.Side() * 0.6f, -0.7f, 0.5f) : new Vector3(limb.Side() * 0.8f, 0.3f, 1f);
             Root[i] = root;
             End[i] = end;
@@ -112,7 +124,22 @@ namespace ClimbingSim.Core
             float height = Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
             Vector3 bend = hint - dir * Vector3.Dot(hint, dir);
             if (bend.sqrMagnitude < 1e-6f) bend = Vector3.forward - dir * dir.z;
-            return root + dir * along + bend.normalized * height;
+            bend.Normalize();
+            Vector3 center = root + dir * along;
+            // Turn the joint around the line of the limb only as much as needed to stay in front of the wall.
+            float need = height > 1e-4f ? (BodyModel.JointClearance - center.z) / height : -1f;
+            if (bend.z < need)
+            {
+                Vector3 away = (Vector3.forward - dir * dir.z).normalized;
+                float turn = Vector3.SignedAngle(bend, away, dir), low = 0f, high = 1f;
+                for (int i = 0; i < 10; i++)
+                {
+                    float middle = (low + high) / 2f;
+                    if ((Quaternion.AngleAxis(turn * middle, dir) * bend).z < need) low = middle; else high = middle;
+                }
+                bend = Quaternion.AngleAxis(turn * high, dir) * bend;
+            }
+            return center + bend * height;
         }
 
         Vector3 ComputeCenterOfMass()

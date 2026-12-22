@@ -72,6 +72,34 @@ Każdy ruch ma trzy fazy, jak u prawdziwych wspinaczy: **przesuń ciężar → p
 Najpierw rusza się sama kończyna. Gdy cel jest za daleko, idą biodra, potem prostują się nogi, a na końcu ruch staje.
 Automatyczne odrywanie stopy zostawiamy na później, bo w wyścigu łatwo odebrać je jako błąd gry.
 
+**Limity stawów:** łokieć zgina się najmocniej do ok. 35°, kolano do ok. 30° (kąt wewnętrzny) i żadne z nich nie wchodzi w ścianę.
+Gdy chwyt jest bardzo blisko, odwraca się nadgarstek albo pięta. Chwytu nie blokujemy, bo to psuło ruch.
+
+### Ciężar ciała, czyli co chroni przed lewitacją
+
+1. **Każdy ruch ciała płacą chwyty.** Przyspieszenie bioder trafia do solvera jako `a/g`. Czego chwyty nie dadzą, o to
+   ciało nie przyspieszy, tylko opada.
+2. **Oderwana kończyna zostawia dziurę.** Pozostałe przejmują jej siłę przez ok. 0,12 s i w tym czasie ciało opada.
+3. **Obciążone ciało** rusza się wolniej i wisi niżej, a bez zapasu równowagi się buja.
+
+**Miara lewitacji:** `|a/g + góra − Σf|`, czyli siła, która porusza ciałem, a nie pochodzi z chwytów. Test pilnuje, żeby na P1
+średnio (RMS) była poniżej 0,05 BW. Przed rewizją wynosiła 0,20, teraz 0,02.
+Planowanie bioder i ocena stabilności liczą siły w spoczynku. Liczone z przyspieszeniem wprawiały ciało w drgania.
+
+### Zgodność z Cairn (rewizja etapu 1, 2026-12-22)
+
+| Cairn ([dokument 01](01-cairn-fizyka-wspinaczki.md)) | U nas |
+|---|---|
+| Najpierw kończyna, ciało dopiero przy końcu zasięgu | Tak: po 0,2 s dłoń przeszła 26 cm, biodra 1 cm |
+| Ruch idzie łańcuchem od dłoni do bioder i nóg | Tak |
+| Siły zależą od orientacji chwytu i kierunku pchania | Tak, te same wyniki co w Pythonie |
+| Szybka reakcja na przycisk kosztem realizmu | Tak: dłoń rusza w tym samym kroku fizyki |
+| Wysoko postawiona noga wydłuża zasięg ręki | Tak: plansza P9 |
+| Biodra obracają się przy dalekim sięgu | **Częściowo:** skręca się tylko tułów, o ok. 10° |
+| Zbyt daleki sięg odrywa stopę | **Nie**, świadomie (wyżej) |
+| Automatyczny wybór kończyny | **Nie**, to drugi tryb (sekcja 6) |
+| Animacje domieszane do ruchu, palce, oddech | **Nie**, etap 5 |
+
 ## 4. Mózg 2: siły i stabilność
 
 Model działa i jest przetestowany: [`modele/effort_solver.py`](modele/effort_solver.py).
@@ -207,7 +235,7 @@ Sprawdzamy na planszach P9 i P10, czy to pomaga, czy przeszkadza.
 Dobry chwyt daje od razu dźwięk, krótką wibrację i błysk. Gracze Cairn skarżyli się, że ciało zasłania chwyt.
 
 Niezależnie od trybu: przypisanie do **części ciała**, nigdy do położenia na ekranie. Celowanie ma magnes
-(najlepszy chwyt w promieniu ok. 12 cm), bo dokładność co do piksela Cairn uznał za niesprawiedliwą.
+(najlepszy chwyt w promieniu ok. 12 cm od celu albo od samej dłoni, bo przy dalekim sięgu cel ją wyprzedza), bo dokładność co do piksela Cairn uznał za niesprawiedliwą.
 
 ## 7. Podzielony ekran w Unity
 

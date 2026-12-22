@@ -29,7 +29,6 @@ namespace ClimbingSim.Core
         // Pose search
         public float residualWeight = 20f;
         public float reachWeight = 1000f;
-        public float comfortWeight = 0.08f;
         public float residualTolerance = 0.08f;
     }
 }

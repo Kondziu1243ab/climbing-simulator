@@ -29,7 +29,7 @@ namespace ClimbingSim.Core
     /// </summary>
     public sealed class ClimberSimulation
     {
-        const float Gravity = 9.81f, Hover = 0.05f, ReachMargin = 0.002f;
+        const float Gravity = 9.81f, Hover = 0.05f, JoltTime = 0.05f, ReachMargin = 0.002f;
         const int ProbeOuter = 4, ProbeInner = 20;
         // Probes stop before full convergence. Without this allowance every step away from the plan looks unbalanced.
         const float ProbeNoise = 0.005f;
@@ -40,7 +40,8 @@ namespace ClimbingSim.Core
             { new Vector3(0.1f, 0, 0), new Vector3(-0.1f, 0, 0), new Vector3(0, 0, 0.1f), new Vector3(0, 0, -0.1f) };
 
         readonly IReadOnlyList<HoldData> holds;
-        readonly EffortSolver solver = new EffortSolver(), probe = new EffortSolver();
+        // solver: the moving body. still: the same limbs at rest, used to plan and to judge stability.
+        readonly EffortSolver solver = new EffortSolver(), still = new EffortSolver(), probe = new EffortSolver();
         readonly Contact[] contacts = new Contact[4], probeContacts = new Contact[4];
         readonly int[] contactLimb = new int[4];
         readonly Vector3[] tips = new Vector3[4], forces = new Vector3[4];
@@ -48,7 +49,8 @@ namespace ClimbingSim.Core
         readonly LimbState[] states = new LimbState[4];
         readonly int[] hold = new int[4];
 
-        Vector3 velocity, plan, comOffset, missingForce, aim, torsoAngles, torsoVelocity;
+        Vector3 velocity, plan, comOffset, missingForce, push, jolt, aim, torsoAngles, torsoVelocity;
+        float stillResidual;
         int activeLimb = -1, plantedMask, solvedMask, searchStep, wobbleIndex;
 
         public ClimberTuning Tuning { get; }
@@ -158,7 +160,7 @@ namespace ClimbingSim.Core
                     // The lead shrinks smoothly once the stick is let go.
                     float allowed = lead > 0f ? lead : Mathf.Max(0f, ahead.magnitude - 1.5f * dt);
                     aim = reachable + Vector3.ClampMagnitude(ahead, allowed);
-                    FindCandidate(i);
+                    FindCandidate(i, reachable);
 
                     Vector3 tip = reachable;
                     if (Candidate >= 0) tip = Vector3.Lerp(reachable, holds[Candidate].Position, 0.35f);
@@ -179,7 +181,8 @@ namespace ClimbingSim.Core
             }
         }
 
-        void FindCandidate(int limb)
+        // The aim may run ahead of a stretched limb, so a hold next to the limb itself counts as well.
+        void FindCandidate(int limb, Vector3 reachable)
         {
             Candidate = OutOfReach = -1;
             bool hand = ((Limb)limb).IsHand();
@@ -189,11 +192,13 @@ namespace ClimbingSim.Core
             {
                 if (holds[h].ForHands != hand || IsTaken(h, limb)) continue;
                 float distance = (holds[h].Position - aim).magnitude;
-                if (distance > Tuning.magnetRadius) continue;
                 Vector3 axis = holds[h].Position - root;
+                bool inReach = axis.magnitude <= BodyModel.Reach((Limb)limb) - ReachMargin;
+                if (inReach) distance = Mathf.Min(distance, (holds[h].Position - reachable).magnitude);
+                if (distance > Tuning.magnetRadius) continue;
                 float grip = GripQuality.Evaluate(holds[h].Direction, holds[h].Friction, hand ? axis : -axis);
                 float score = distance / Tuning.magnetRadius - 0.3f * grip;
-                if (axis.magnitude <= BodyModel.Reach((Limb)limb) - ReachMargin)
+                if (inReach)
                 {
                     if (score < best) { best = score; Candidate = h; }
                 }
@@ -257,13 +262,10 @@ namespace ClimbingSim.Core
                 float tooFar = Mathf.Max(0f, distance - (planted ? reach : reach * 0.95f));
                 float tooClose = Mathf.Max(0f, BodyModel.Fold(limb) - distance);
                 cost += Tuning.reachWeight * (tooFar * tooFar + tooClose * tooClose);
-                // Climbers hang on nearly straight arms and stand on half bent legs.
-                float comfort = distance / reach - (limb.IsHand() ? 0.85f : 0.75f);
-                cost += Tuning.comfortWeight * comfort * comfort;
                 if (planted) probeContacts[count++] = MakeContact(i, hips);
             }
             if (count == 0) return cost;
-            probe.CopyStateFrom(solver);
+            probe.CopyStateFrom(still);
             float residual = probe.Solve(probeContacts, count, hips + comOffset, Up, ProbeOuter, ProbeInner, true);
             for (int c = 0; c < count; c++)
             {
@@ -309,7 +311,7 @@ namespace ClimbingSim.Core
             float strain = 0f;
             for (int i = 0; i < 4; i++) strain = Mathf.Max(strain, use[i]);
             strain = Mathf.Clamp01(strain);
-            float instability = Mathf.Clamp01(Mathf.Max(Residual / 0.1f, Wobble / 0.1f));
+            float instability = Mathf.Clamp01(Mathf.Max(stillResidual, Wobble) / 0.1f);
 
             Vector3 target = plan - Up * (Tuning.sag * strain * strain);
             if (activeLimb < 0 && Tuning.hipStick)
@@ -321,15 +323,21 @@ namespace ClimbingSim.Core
             Vector3 muscles = Vector3.ClampMagnitude(
                 response * response * (HipsTarget - Hips) - 2f * damping * response * velocity, Tuning.maxAcceleration);
             // Whatever the holds do not provide pulls the body away.
-            Vector3 fall = -(missingForce + solver.ForceDeficit) * Gravity;
-            missingForce *= Mathf.Exp(-dt / Mathf.Max(Tuning.reactionTime, 1e-3f));
-
-            Vector3 acceleration = muscles + fall;
+            Vector3 acceleration = muscles - (missingForce + solver.ForceDeficit) * Gravity;
             velocity += acceleration * dt;
             Vector3 free = Hips + velocity * dt;
             Vector3 next = ClampToReach(free);
-            velocity += (next - free) / dt;     // straight limbs stop the body like a taut rope
+            Vector3 stop = (next - free) / dt;  // straight limbs stop the body like a taut rope
+            velocity += stop;
             Hips = next;
+
+            // The holds have to give every push that moves the body, or it would float (document 02, section 4).
+            // The jerk of a straightened limb is spread over a moment, because real limbs give a little.
+            jolt += stop / Gravity;
+            Vector3 joltNow = jolt * (1f - Mathf.Exp(-dt / JoltTime));
+            jolt -= joltNow;
+            push = muscles / Gravity + joltNow - missingForce;
+            missingForce *= Mathf.Exp(-dt / Mathf.Max(Tuning.reactionTime, 1e-3f));
 
             // The torso lags behind the hips and turns when moments are not balanced.
             Vector3 swing = new Vector3(-acceleration.z * 1.2f, 0f, acceleration.x * 1.8f)
@@ -388,7 +396,7 @@ namespace ClimbingSim.Core
             // A solution for other limbs is a bad starting point.
             bool warm = warmStart && mask == solvedMask;
             solvedMask = mask;
-            Residual = solver.Solve(contacts, count, Pose.CenterOfMass, Up, warm ? 3 : 10, warm ? 20 : 50, warm);
+            Residual = solver.Solve(contacts, count, Pose.CenterOfMass, Up + push, warm ? 3 : 10, warm ? 20 : 50, warm);
             for (int c = 0; c < count; c++)
             {
                 int i = contactLimb[c];
@@ -396,7 +404,8 @@ namespace ClimbingSim.Core
                 use[i] = forces[i].magnitude / contacts[c].Capacity;
             }
 
-            probe.CopyStateFrom(solver);
+            stillResidual = still.Solve(contacts, count, Pose.CenterOfMass, Up, warm ? 3 : 10, warm ? 20 : 50, warm);
+            probe.CopyStateFrom(still);
             wobbleSamples[wobbleIndex] = probe.Solve(contacts, count, Pose.CenterOfMass, Up - Pushes[wobbleIndex], 5, 25, true);
             wobbleIndex = (wobbleIndex + 1) % 4;
             Wobble = Mathf.Max(Mathf.Max(wobbleSamples[0], wobbleSamples[1]), Mathf.Max(wobbleSamples[2], wobbleSamples[3]));
