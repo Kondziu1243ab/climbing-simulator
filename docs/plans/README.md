@@ -7,9 +7,9 @@ Plan mówi **jak**: pliki, kroki, testy i liczby. Analizy (`docs/analiza/`) mów
 |---|---|
 | [etap-2](etap-2/) | Siły i stabilność |
 | [etap-3](etap-3/) | Zmęczenie, tempo i upadek |
-| [etap-4](etap-4/) | Chwyty |
-| [etap-5](etap-5/) | Odczucia i trasy |
-| [etap-6](etap-6/) | Grafika |
+| [etap-4](etap-4/) | Chwyty głównego trybu |
+| [etap-5](etap-5/) | Grafika |
+| [etap-6](etap-6/) | Odczucia, ściany i menu |
 | [etap-7](etap-7/) | Drugi gracz i wyścig |
 | [etap-8](etap-8/) | Faza 2: trasy techniczne |
 
@@ -67,5 +67,6 @@ unity command test run --mode editor --filter-type assembly --filter ClimbingSim
 ## Nowy plan
 
 Skopiuj [szablon](szablon.md). Numer to etap i kolejny podpunkt, np. `2.10`. Dopisz go w roadmapie w tym samym commicie.
-Przeniesiony plan dostaje nowy numer, a stary zostaje pusty, żeby pozostałe się nie przesuwały (tak zniknęły 3.3 i 5.4).
+Przeniesiony plan dostaje nowy numer, a stary zostaje pusty, żeby pozostałe się nie przesuwały (tak zniknął 3.3).
+Wyjątek: 2026-12-22 etapy 5 i 6 zamieniły się miejscami i dostały nowe numery. W starszych commitach 5.x to odczucia, a 6.x grafika.
 Plan ma mieścić się na jednym ekranie lub dwóch. Jeśli jest dłuższy, to są dwa podpunkty.

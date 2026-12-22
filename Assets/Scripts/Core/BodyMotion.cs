@@ -1,0 +1,177 @@
+using UnityEngine;
+
+namespace ClimbingSim.Core
+{
+    /// <summary>The weight of the body: how the hips follow the plan, sag and swing, how the torso leans and the body turns.</summary>
+    sealed class BodyMotion
+    {
+        const float Gravity = 9.81f, JoltTime = 0.05f;
+        const float TurnFrequency = 6f, MaxTurn = 60f;
+
+        readonly ClimberBody body;
+        readonly HipPlanner planner;
+        readonly Balance balance;
+        readonly Vector3[] tips = new Vector3[4];
+        Vector3 jolt, torsoAngles, torsoVelocity;
+        float turnVelocity;
+
+        public Vector3 HipsTarget { get; private set; }
+        /// <summary>Degrees around the long axis. Below zero the right side leaves the wall.</summary>
+        public float Turn { get; private set; }
+        /// <summary>What the holds have to give on top of the weight, because the body is being moved.</summary>
+        public Vector3 Push { get; private set; }
+
+        public BodyMotion(ClimberBody body, HipPlanner planner, Balance balance)
+        {
+            this.body = body;
+            this.planner = planner;
+            this.balance = balance;
+        }
+
+        /// <summary>Puts a new body straight into the planned place.</summary>
+        public void Settle()
+        {
+            body.Hips = HipsTarget = planner.Plan;
+            foreach (LimbData limb in body.Limbs)
+                if (limb.State == LimbState.Free) limb.Tip = body.HangPoint(limb);
+            BuildSkeleton(body.Rotation);
+            body.ComOffset = body.Pose.CenterOfMass - body.Hips;
+        }
+
+        public void Move(in ClimberInput input, float dt)
+        {
+            ClimberTuning tuning = body.Tuning;
+            float strain = 0f;
+            foreach (LimbData limb in body.Limbs) strain = Mathf.Max(strain, limb.Use);
+            strain = Mathf.Clamp01(strain);
+            float instability = Mathf.Clamp01(Mathf.Max(balance.StillResidual, balance.Wobble) / 0.1f);
+            TurnBody(instability, dt);
+
+            Vector3 target = planner.Plan - body.Up * Mathf.Min(tuning.sag * strain * strain, SpareReach());
+            if (body.ActiveLimb < 0 && tuning.hipStick)
+                target += new Vector3(input.Move.x, input.Move.y, 0f) * tuning.hipRange;
+            HipsTarget = body.ClampToReach(target);
+
+            float response = Mathf.Lerp(tuning.bodyResponse, tuning.strainedResponse, strain);
+            float damping = Mathf.Lerp(tuning.damping, tuning.unstableDamping, instability);
+            Vector3 muscles = Vector3.ClampMagnitude(
+                response * response * (HipsTarget - body.Hips) - 2f * damping * response * body.Velocity, tuning.maxAcceleration);
+            // Whatever the holds do not provide pulls the body away, once it is more than the tolerance.
+            Vector3 deficit = balance.ForceDeficit;
+            deficit -= Vector3.ClampMagnitude(deficit, tuning.residualTolerance);
+            Vector3 acceleration = muscles - (body.MissingForce + deficit) * Gravity;
+            body.Velocity += acceleration * dt;
+            Vector3 free = body.Hips + body.Velocity * dt;
+            Vector3 next = body.ClampToReach(free);
+            Vector3 stop = (next - free) / dt;  // straight limbs stop the body like a taut rope
+            body.Velocity += stop;
+            body.Hips = next;
+
+            // The holds have to give every push that moves the body, or it would float (document 02, section 4).
+            // The jerk of a straightened limb is spread over a moment, because real limbs give a little.
+            jolt += stop / Gravity;
+            Vector3 joltNow = jolt * (1f - Mathf.Exp(-dt / JoltTime));
+            jolt -= joltNow;
+            Push = muscles / Gravity + joltNow - body.MissingForce;
+            body.MissingForce *= Mathf.Exp(-dt / Mathf.Max(tuning.reactionTime, 1e-3f));
+
+            SwingTorso(acceleration, instability, dt);
+        }
+
+        /// <summary>The torso lags behind the hips and leans when moments are not balanced.</summary>
+        void SwingTorso(Vector3 acceleration, float instability, float dt)
+        {
+            LimbData[] limbs = body.Limbs;
+            Vector3 moment = balance.MomentError * 150f;
+            Vector3 swing = new Vector3(moment.x - acceleration.z * 1.2f, 0f, moment.z + acceleration.x * 1.8f);
+            Vector3 lean = new Vector3(0f, 0f, body.HandsHeld ? (limbs[1].Tip.y - limbs[0].Tip.y) * 12f : 0f);
+            // A hand that reaches far brings its shoulder and hip closer to the wall.
+            if (body.ActiveLimb == 0 || body.ActiveLimb == 1)
+            {
+                LimbData hand = limbs[body.ActiveLimb];
+                lean.y = hand.Id.Side() * body.Tuning.reachTurn
+                    * Mathf.InverseLerp(0.8f, 1f, (body.Aim - body.Hips - body.Root(hand)).magnitude / BodyModel.ArmReach);
+            }
+            Vector3 target = Vector3.ClampMagnitude((swing + lean) * body.Tuning.torsoSwing, 18f);
+            float damping = Mathf.Lerp(0.8f, 0.35f, instability);
+            torsoVelocity += (64f * (target - torsoAngles) - 2f * damping * 8f * torsoVelocity) * dt;
+            torsoAngles += torsoVelocity * dt;
+        }
+
+        /// <summary>
+        /// The barn door: a moment around the long axis that no hold can stop turns the whole body.
+        /// </summary>
+        void TurnBody(float instability, float dt)
+        {
+            // At rest: a jerk of a quick move must not turn the body.
+            float moment = balance.Still.MomentError.y, excess = Mathf.Max(0f, Mathf.Abs(moment) - body.Tuning.residualTolerance);
+            float target = Mathf.Sign(moment) * Mathf.Min(excess * body.Tuning.turnGain, MaxTurn);
+            float damping = Mathf.Lerp(0.9f, 0.4f, instability), before = Turn;
+            turnVelocity += (TurnFrequency * TurnFrequency * (target - Turn) - 2f * damping * TurnFrequency * turnVelocity) * dt;
+            SetTurn(Turn + turnVelocity * dt);
+            // The limbs that hold on may be too short for a bigger turn.
+            Vector3 hips = body.ClampToReach(body.Hips);
+            foreach (LimbData limb in body.Limbs)
+            {
+                if (limb.State != LimbState.Planted) continue;
+                if ((hips + body.Root(limb) - limb.Tip).magnitude <= limb.Reach - ClimberBody.ReachMargin / 2f) continue;
+                SetTurn(before);
+                turnVelocity = 0f;
+                return;
+            }
+        }
+
+        void SetTurn(float degrees)
+        {
+            Turn = degrees;
+            body.Rotation = Quaternion.Euler(0f, degrees, 0f);
+        }
+
+        /// <summary>How far the hips may sink from the plan before the moving limb loses its target.</summary>
+        float SpareReach()
+        {
+            float spare = float.MaxValue;
+            foreach (LimbData limb in body.Limbs)
+            {
+                if (limb.State == LimbState.Planted || limb.State == LimbState.Free) continue;
+                float distance = (body.Target(limb) - planner.Plan - body.Root(limb)).magnitude;
+                spare = Mathf.Min(spare, Mathf.Max(0f, limb.Reach * 0.97f - distance));
+            }
+            return spare;
+        }
+
+        public void BuildPose(float dt)
+        {
+            foreach (LimbData limb in body.Limbs)
+            {
+                if (limb.State == LimbState.Planted) continue;
+                limb.Tip = ClimberBody.ClampToSphere(limb.Tip, body.Hips + body.Root(limb), limb.Reach - ClimberBody.ReachMargin);
+                if (limb.State == LimbState.Free) limb.Tip.z = Mathf.Max(limb.Tip.z, Mathf.Min(ClimberBody.Hover, body.Hips.z));
+            }
+
+            // Lean only as far as all limbs still reach.
+            float amount = 1f;
+            Quaternion torso = Quaternion.Euler(torsoAngles) * body.Rotation;
+            for (int s = 0; s < 8 && !AllReach(torso); s++)
+            {
+                amount = s == 7 ? 0f : amount * 0.7f;
+                torso = Quaternion.Euler(torsoAngles * amount) * body.Rotation;
+            }
+            BuildSkeleton(torso);
+            body.ComOffset = Vector3.Lerp(body.ComOffset, body.Pose.CenterOfMass - body.Hips, 1f - Mathf.Exp(-5f * dt));
+        }
+
+        void BuildSkeleton(Quaternion torso)
+        {
+            for (int i = 0; i < 4; i++) tips[i] = body.Limbs[i].Tip;
+            body.Pose.Build(body.Hips, body.Rotation, torso, tips);
+        }
+
+        bool AllReach(Quaternion torso)
+        {
+            foreach (LimbData limb in body.Limbs)
+                if ((body.Hips + torso * BodyModel.Root(limb.Id) - limb.Tip).magnitude > limb.Reach - 1e-4f) return false;
+            return true;
+        }
+    }
+}

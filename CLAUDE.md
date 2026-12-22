@@ -30,8 +30,10 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
 - `docs/analiza/modele/`: modele fizyki w Pythonie z testami, wzorce do portu na C#. Po każdej zmianie uruchom wszystkie trzy.
 - Projekt Unity 6000.7.1f1 (URP) leży w katalogu głównym repo:
   - `Assets/Scripts/Core/`: solver sił, szkielet, symulacja wspinacza, plansze i `AutoClimber`, bez `MonoBehaviour`. Testy w `Assets/Tests/EditMode/`.
+    `ClimberSimulation` ustala tylko kolejność kroku. Praca jest w częściach: `LimbControl` (kończyny i chwytanie), `HipPlanner` (plan bioder),
+    `BodyMotion` (ciężar i poza), `Balance` (siły). Wspólny stan trzyma `ClimberBody`. Nową rzecz dodaj do właściwej części.
   - `Assets/Scripts/Game/`: pad, chwyty, widok z kapsuł, kamera, podgląd do strojenia.
-  - `Assets/Editor/TestBoardsBuilder.cs`: buduje scenę `TestBoards` z `BoardLayouts` (menu *Climbing → Rebuild Test Boards*).
+  - `Assets/Editor/`: budowanie scen z kodu (`SceneKit`, `HoldPrefabs`, `BoardBuilder`). `TestBoardsBuilder` buduje scenę `TestBoards` z `BoardLayouts` (menu *Climbing → Rebuild Test Boards*).
     Usuwa ręczne zmiany w scenie, więc układ plansz zmieniaj w `BoardLayouts` i przebuduj scenę (pilnuje tego test).
 
 ## Zasady pracy

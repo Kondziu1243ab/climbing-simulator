@@ -42,7 +42,7 @@ Każdy ruch ma trzy fazy: przesuń ciężar → przełóż kończynę → ustabi
 13. **Ostrzeżenie przed karą i bez opóźnienia.** Drżenie, oddech i wibracje przychodzą przed puszczeniem. Dobry chwyt od razu daje sygnał.
 14. **Równe szanse.** Dwie identyczne ścianki, każda na swoim ekranie, te same parametry ciała i krok fizyki. Gracze nie wpływają na siebie. Zero losowości.
 15. **Frajda przed realizmem.** Twórcy Cairn poluzowali gibkość, bo realistyczna mniej bawiła.
-16. **Najpierw plansze i szkielet, grafika na końcu.** Każda plansza sprawdza jedno zjawisko.
+16. **Najpierw fizyka na planszach i szkielecie, dopiero potem grafika.** Każda plansza sprawdza jedno zjawisko.
 
 ## Praca ze skillami Unity
 
