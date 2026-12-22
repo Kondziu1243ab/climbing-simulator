@@ -5,9 +5,6 @@ Gra na PC, sterowana padami, w Unity. Dwie osoby spotykają się przy ściankach
 Wspinaczka wzorowana na **Cairn**: gracz przełącza się między kończynami i steruje każdą ręką i nogą osobno.
 Gracze nie mogą sobie przeszkadzać. Postać będzie realistyczna.
 
-**Etap: Unity z planszami testowymi i szkieletem postaci** (P1 i P9 czekają na ocenę właściciela na padzie). Dalej: wyścig → grafika na samym końcu.
-Długością ścianki i liczbą rund na razie się nie zajmujemy.
-
 Z użytkownikiem rozmawiamy po polsku. Dokumenty po polsku, nazwy w kodzie po angielsku.
 
 **Nie masz pewności, na jakim etapie jesteśmy albo co robić dalej? Zajrzyj do `docs/ROADMAP.md`.** Jest tam aktualny etap,
@@ -36,5 +33,3 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
 ## Zasady pracy
 
 - Pliki `.meta` zawsze commitujemy razem z zasobem.
-- Sesja w chmurze nie ma edytora Unity. Bez niego nie twierdź, że kod się kompiluje ani że działa. Powiedz, co trzeba sprawdzić na komputerze użytkownika.
-- Otwarte pytania projektowe są w `docs/analiza/02-fizyka-w-naszej-grze.md`, sekcja 10. Nie rozstrzygaj ich po cichu.
