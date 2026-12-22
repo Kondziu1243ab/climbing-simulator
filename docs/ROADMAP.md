@@ -7,7 +7,7 @@ są w [docs/analiza](analiza/README.md).
 
 **Etap 2: siły i stabilność.** Etap 1 zamknięty 2026-12-22 na podstawie pomiarów w symulacji. Zostajemy przy IK i solverze.
 
-**Następny krok:** [2.4 P3 Klamy, a stopy na gładkiej ścianie](plans/etap-2/2.4-p3-stopy-na-tarcie.md). Podpunkty 2.1–2.3 zamknięte 2026-12-22:
+**Następny krok:** [2.5 P10 Drzwi od stodoły](plans/etap-2/2.5-p10-drzwi-od-stodoly.md). Podpunkty 2.1–2.4 zamknięte 2026-12-22:
 w grze jest 12 plansz i 7 typów chwytów, automatyczny gracz sprawdza każdą planszę w testach, a kolor chwytu pokazuje jego jakość przed złapaniem.
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
@@ -67,7 +67,7 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 - [x] [2.1](plans/etap-2/2.1-cialo-nadaza-za-modelem.md) Ciało nadąża za modelem na trudnych planszach
 - [x] [2.2](plans/etap-2/2.2-chwyty-i-automat-plansz.md) Komplet chwytów i automat do plansz
 - [x] [2.3](plans/etap-2/2.3-p4-zegar.md) P4 Zegar: orientacja chwytu decyduje
-- [ ] [2.4](plans/etap-2/2.4-p3-stopy-na-tarcie.md) P3 Klamy, a stopy na gładkiej ścianie
+- [x] [2.4](plans/etap-2/2.4-p3-stopy-na-tarcie.md) P3 Klamy, a stopy na gładkiej ścianie
 - [ ] [2.5](plans/etap-2/2.5-p10-drzwi-od-stodoly.md) P10 Drzwi od stodoły, wolna kończyna i obrót bioder
 - [ ] [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) P11 Komin i ściana z kilku płaszczyzn
 - [ ] [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) Widać, czemu pozycja jest zła
@@ -148,7 +148,6 @@ Research (4.1) nie zależy od kodu, więc można go zrobić wcześniej, równole
 | Pytanie | Nasza propozycja | Potrzebne przed |
 |---|---|---|
 | Czy komin ma być grywalny, czy wystarczy test solvera? | Na razie test, grywalny razem z panelami | [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) |
-| Czy stopę można oprzeć w dowolnym miejscu ściany? | Nie, tylko na oznaczonych polach | [2.4](plans/etap-2/2.4-p3-stopy-na-tarcie.md) |
 | Czy zostają biodra pod gałką? | Rozstrzyga test na padzie | [2.9](plans/etap-2/2.9-test-na-padzie.md) |
 | Dokąd cofa upadek? | Na ostatni dobry komplet chwytów, 1–2 m niżej | [3.7](plans/etap-3/3.7-lina-i-powrot.md) |
 | Nazwa gry i firmy | – | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |
@@ -178,6 +177,8 @@ Research (4.1) nie zależy od kodu, więc można go zrobić wcześniej, równole
 | 2026-12-22 | Każdy punkt roadmapy dzielimy na podpunkty, a każdy podpunkt ma szczegółowy plan w `docs/plans/`. |
 | 2026-12-22 | Osobny etap dla chwytów: najpierw research i zapis, potem fizyka każdego chwytu i testy z postacią. |
 | 2026-12-22 | Drugi gracz na samym końcu. Najpierw cała gra działa dla jednego. |
+| 2026-12-22 | Stopę stawiamy tylko na oznaczonych polach i stopniach. Wracamy do tego przy trasach (5.6). |
+| 2026-12-22 | Plansza P4 dostaje klamy między obróconymi krawądkami, żeby człowiek mógł ją przejść. |
 
 ## Jak aktualizować
 

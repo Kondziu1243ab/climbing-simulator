@@ -37,6 +37,20 @@ namespace ClimbingSim.Core.Tests
             }
         }
 
+        // Slopers are at their limit even in the best pose, so a slow hand falls. Tuned in plan 3.8.
+        static readonly string[] TooHardForSlowHands = { "P5", "P5p" };
+
+        static readonly Lazy<Dictionary<string, AutoClimberReport>> SlowReports = new Lazy<Dictionary<string, AutoClimberReport>>(() =>
+            BoardLayouts.All.AsParallel().ToDictionary(board => board.Name, board => AutoClimber.Climb(board, airTime: 1f)));
+
+        /// <summary>A person needs up to a second to find the hold. The default climber lets go at once and hides hard moves.</summary>
+        [TestCaseSource(nameof(Names))]
+        public void BoardCanBeClimbedWithASecondInTheAir(string name)
+        {
+            TestContext.WriteLine($"{name,-4} {SlowReports.Value[name]}");
+            Assert.That(SlowReports.Value[name].ReachedTop, Is.EqualTo(!TooHardForSlowHands.Contains(name)));
+        }
+
         [Test]
         public void TableOfAllBoards()
         {

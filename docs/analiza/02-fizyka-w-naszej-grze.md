@@ -59,7 +59,7 @@ Mózgi 2 i zmęczenie piszemy jako **czysty C# bez `MonoBehaviour`**. Da się je
    Warunek twardy: każda trzymająca kończyna sięga swojego chwytu, a ruszająca się sięga celu.
    Szukanie po 6 kierunkach z malejącym krokiem (16 → 2 cm) wystarcza we wszystkich planszach testowych.
    W C# szukanie rusza z bieżącej pozycji bioder i zmienia ją tylko przy wyraźnej poprawie, żeby ciało nie skakało.
-   Pierwszy krok w C# to 25 cm: przy mniejszym biodra zostawały nisko pod podchwytem, choć pół metra wyżej było dużo lżej.
+   C# próbuje też kroku 25 cm, a na czterech chwytach 50 cm: bez tego biodra zostawały nisko pod podchwytem, choć pół metra wyżej było dużo lżej.
    Próby potrzebują ok. 80 kroków solvera. Przy 30 niedokładność udaje brak równowagi i biodra stają w złym miejscu.
 3. **Kończyny:** analityczne IK dwóch kości, z podpowiedzią kierunku dla łokcia i kolana oraz limitami stawów.
    W Unity robi to `TwoBoneIKConstraint` z Animation Rigging albo własne kilkadziesiąt linii.

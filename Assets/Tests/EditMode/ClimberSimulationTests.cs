@@ -254,7 +254,7 @@ namespace ClimbingSim.Core.Tests
             BoardLayout board = BoardLayouts.Get("P4");
             List<HoldData> holds = board.Data();
             var sim = Create(holds, null, board.Overhang);
-            Assert.That(sim.Hips.x, Is.EqualTo(-1.6f).Within(0.1f), "the climber must start between the first holds");
+            Assert.That(sim.Hips.x, Is.EqualTo(-2f).Within(0.1f), "the climber must start between the first holds");
             var climber = new AutoClimber(holds, board.Moves);
             while (!climber.Done)
             {
@@ -264,7 +264,10 @@ namespace ClimbingSim.Core.Tests
                     Assert.That(DistanceToSegment(sim.Pose.Middle[i], sim.Pose.Hips, sim.Pose.Neck), Is.GreaterThan(0.13f), "elbow inside the torso");
                 Assert.That(sim.Pose.Tip[0].x, Is.LessThan(sim.Pose.Tip[1].x), "hands crossed");
             }
-            Assert.That(sim.Hips.x, Is.EqualTo(1.6f).Within(0.4f));
+            Assert.That(sim.Hips.x, Is.EqualTo(2f).Within(0.4f));
+            // The last holds are upside down. The hips have to leave the low position for the better one half a metre higher.
+            for (int i = 0; i < 200; i++) sim.Step(default, Dt);
+            Assert.That(sim.Hips.y, Is.GreaterThan(0.8f));
         }
 
         // A quick grab moves the elbow by 10 cm in a step. Without the limit it jumped by 47 cm.

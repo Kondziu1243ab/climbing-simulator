@@ -15,7 +15,7 @@ namespace ClimbingSim.Core
 
         readonly IReadOnlyList<HoldData> holds;
         readonly IReadOnlyList<ClimbMove> moves;
-        readonly float pace, settle, limit;
+        readonly float pace, settle, limit, airTime;
         int index, moveSteps;
         float moveTime, settleTime, grace;
         bool steering;
@@ -26,13 +26,16 @@ namespace ClimbingSim.Core
         /// <param name="pace">Shortest time of one move in seconds.</param>
         /// <param name="settle">Wait after letting go of the button.</param>
         /// <param name="limit">Gives up a hold that was not reached in this time.</param>
-        public AutoClimber(IReadOnlyList<HoldData> holds, IReadOnlyList<ClimbMove> moves, float pace = 1f, float settle = 0.2f, float limit = 2f)
+        /// <param name="airTime">Keeps the button down at least this long. People are slower than the default.</param>
+        public AutoClimber(IReadOnlyList<HoldData> holds, IReadOnlyList<ClimbMove> moves, float pace = 1f, float settle = 0.2f,
+            float limit = 2f, float airTime = 0f)
         {
             this.holds = holds;
             this.moves = moves;
             this.pace = pace;
             this.settle = settle;
             this.limit = limit;
+            this.airTime = airTime;
             Report = new AutoClimberReport();
             foreach (ClimbMove move in moves)
                 if (move.Hold >= 0) Report.Moves++;
@@ -41,12 +44,13 @@ namespace ClimbingSim.Core
 
         /// <summary>Climbs a whole board at once.</summary>
         /// <param name="extraSteps">Later start. The result must not depend on it.</param>
-        public static AutoClimberReport Climb(BoardLayout board, ClimberTuning tuning = null, float pace = 1f, int extraSteps = 0, float dt = 0.01f)
+        public static AutoClimberReport Climb(BoardLayout board, ClimberTuning tuning = null, float pace = 1f, int extraSteps = 0,
+            float dt = 0.01f, float airTime = 0f)
         {
             List<HoldData> holds = board.Data();
             var sim = new ClimberSimulation(holds, BoardLayouts.Start, board.Up, tuning ?? new ClimberTuning());
             for (int i = Mathf.RoundToInt(WarmUp / dt) + extraSteps; i > 0; i--) sim.Step(default, dt);
-            var climber = new AutoClimber(holds, board.Moves, pace);
+            var climber = new AutoClimber(holds, board.Moves, pace, airTime: airTime);
             while (!climber.Done) climber.Step(sim, dt);
             return climber.Report;
         }
@@ -83,7 +87,7 @@ namespace ClimbingSim.Core
             moveTime += dt;
             if (steering)
             {
-                if (moveSteps > 1 && (sim.Candidate == move.Hold || moveTime >= limit)) steering = false;
+                if (moveSteps > 1 && moveTime >= airTime && (sim.Candidate == move.Hold || moveTime >= limit)) steering = false;
                 return;
             }
             settleTime += dt;

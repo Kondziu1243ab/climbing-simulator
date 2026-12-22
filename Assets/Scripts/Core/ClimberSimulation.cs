@@ -33,8 +33,9 @@ namespace ClimbingSim.Core
         const int ProbeOuter = 4, ProbeInner = 20;
         // Probes stop before full convergence. Without this allowance every step away from the plan looks unbalanced.
         const float ProbeNoise = 0.005f;
-        // Without the long step the hips stay low under a hold that is good only from above.
-        static readonly float[] SearchSteps = { 0.25f, 0.12f, 0.06f, 0.03f, 0.015f };
+        // Without the long steps the hips stay low under a hold that is good only from above.
+        // The first one is for a body on four holds: with a limb in the air such a jump would tear off the rest.
+        static readonly float[] SearchSteps = { 0.5f, 0.25f, 0.12f, 0.06f, 0.03f, 0.015f };
         static readonly Vector3[] SearchDirections =
             { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
         static readonly Vector3[] Pushes =
@@ -236,6 +237,7 @@ namespace ClimbingSim.Core
         void PlanHips()
         {
             plan = ClampToReach(plan);
+            if (searchStep == 0 && plantedMask != 0b1111) searchStep = 1;
             float best = PoseCost(plan) - 2e-3f;
             Vector3 center = plan;
             bool improved = false;

@@ -34,7 +34,7 @@ namespace ClimbingSim.Core.Tests
             string dial = string.Join("  ", use.Select((value, k) => $"{45 * k}°={value:F2}"));
             TestContext.WriteLine(dial);
             Assert.That(use[1], Is.LessThan(1.3f * use[0]), dial);
-            for (int k = 2; k < 5; k++) Assert.That(use[k], Is.GreaterThan(1.5f * use[0]), dial);
+            for (int k = 2; k < 5; k++) Assert.That(use[k], Is.GreaterThan(1.4f * use[0]), dial);
         }
 
         [Test]

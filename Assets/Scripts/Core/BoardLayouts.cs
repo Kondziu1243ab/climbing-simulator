@@ -69,9 +69,10 @@ namespace ClimbingSim.Core
         public static readonly IReadOnlyList<BoardLayout> All = new[]
         {
             Ladder("P1", "drabinka z klam, pion", 0f, HoldKind.Jug),
+            // Next to P1 on purpose: only the footholds differ.
+            Ladder("P3", "jak P1, ale stopy na gładkiej ścianie", 0f, HoldKind.Jug, HoldKind.Smear),
             Ladder("P2", "krawądki 20 mm, pion", 0f, HoldKind.Edge),
             Ladder("P2m", "małe krawądki, pion", 0f, HoldKind.SmallEdge),
-            Ladder("P3", "klamy, stopy na gładkiej ścianie", 0f, HoldKind.Jug, HoldKind.Smear),
             Clock(),
             Ladder("P5", "oblaki, pion", 0f, HoldKind.Sloper),
             Ladder("P5p", "oblaki, przewieszenie 15° (nie do przejścia)", 15f, HoldKind.Sloper, impossible: true),
@@ -107,36 +108,42 @@ namespace ClimbingSim.Core
 
         /// <summary>
         /// P4: five pairs of the same edge, each pair turned by another 45 degrees, left and right mirrored.
-        /// The climber goes right along one row of footholds and compares them.
+        /// Between them hang pairs of jugs, so the climber tries every edge from a safe place.
         /// </summary>
         static BoardLayout Clock()
         {
-            const int stations = 5;
-            const float distance = 0.8f;
+            const int stations = 5, firstJug = 4 * stations;
+            const float distance = 1f;
             var holds = new List<HoldPlacement>();
             for (int k = 0; k < stations; k++)
             {
                 float x = (k - (stations - 1) / 2f) * distance;
                 holds.Add(new HoldPlacement(HoldKind.Edge, x - 0.25f, FirstHand, -45f * k));
                 holds.Add(new HoldPlacement(HoldKind.Edge, x + 0.25f, FirstHand, 45f * k));
-                holds.Add(new HoldPlacement(HoldKind.Foothold, x - 0.2f, FirstFoot));
-                holds.Add(new HoldPlacement(HoldKind.Foothold, x + 0.2f, FirstFoot));
+                holds.Add(new HoldPlacement(HoldKind.Foothold, x - 0.25f, FirstFoot));
+                holds.Add(new HoldPlacement(HoldKind.Foothold, x + 0.25f, FirstFoot));
             }
-            // Feet first, then hands. The hands never cross. Most other orders lose balance here.
-            var moves = new List<ClimbMove>();
-            for (int here = 0; here < 4 * (stations - 1); here += 4)
+            for (int k = 0; k < stations - 1; k++)
             {
-                int next = here + 4;
+                float x = (k + 0.5f - (stations - 1) / 2f) * distance;
+                holds.Add(new HoldPlacement(HoldKind.Jug, x - 0.15f, FirstHand - 0.2f));
+                holds.Add(new HoldPlacement(HoldKind.Jug, x + 0.15f, FirstHand - 0.2f));
+            }
+            // The order matters: with one hand on a turned edge the feet have to stand right.
+            var moves = new List<ClimbMove>();
+            for (int k = 0; k < stations - 1; k++)
+            {
+                int here = 4 * k, next = here + 4, jug = firstJug + 2 * k;
                 moves.Add(new ClimbMove(Limb.RightFoot, next + (int)Limb.LeftFoot));
+                moves.Add(new ClimbMove(Limb.RightHand, jug + 1));
+                moves.Add(new ClimbMove(Limb.LeftHand, jug));
                 moves.Add(new ClimbMove(Limb.LeftFoot, here + (int)Limb.RightFoot));
                 moves.Add(new ClimbMove(Limb.RightFoot, next + (int)Limb.RightFoot));
-                moves.Add(new ClimbMove(Limb.RightHand, next + (int)Limb.LeftHand));
-                moves.Add(new ClimbMove(Limb.LeftHand, here + (int)Limb.RightHand));
                 moves.Add(new ClimbMove(Limb.RightHand, next + (int)Limb.RightHand));
-                moves.Add(new ClimbMove(Limb.LeftHand, next + (int)Limb.LeftHand));
                 moves.Add(new ClimbMove(Limb.LeftFoot, next + (int)Limb.LeftFoot));
+                moves.Add(new ClimbMove(Limb.LeftHand, next + (int)Limb.LeftHand));
             }
-            return new BoardLayout("P4", "P4: zegar, ta sama krawądka obracana co 45°", 15f, holds, moves, width: 4.4f);
+            return new BoardLayout("P4", "P4: zegar, ta sama krawądka obracana co 45°", 8f, holds, moves, width: 5.2f);
         }
 
         /// <summary>P9: the far jug (index 6) is reachable only after both feet move up (indices 4 and 5).</summary>
