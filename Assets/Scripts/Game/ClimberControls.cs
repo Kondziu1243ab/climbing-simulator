@@ -13,7 +13,7 @@ namespace ClimbingSim.Game
         readonly InputActionMap map = new InputActionMap("Climber");
         readonly InputAction[] limbs = new InputAction[4];
         readonly bool[] held = new bool[4];
-        readonly InputAction move, look, restart, nextBoard, panel;
+        readonly InputAction move, look, restart, nextBoard, previousBoard, panel;
         Limb? selected;
         Gamepad rumbling;
         float rumbleEnd;
@@ -28,6 +28,7 @@ namespace ClimbingSim.Game
             look = Stick("Look", "<Gamepad>/rightStick", "upArrow", "downArrow", "leftArrow", "rightArrow");
             restart = Button("Restart", "<Gamepad>/start", "<Keyboard>/r");
             nextBoard = Button("NextBoard", "<Gamepad>/dpad/right", "<Keyboard>/n");
+            previousBoard = Button("PreviousBoard", "<Gamepad>/dpad/left", "<Keyboard>/b");
             panel = Button("Panel", "<Gamepad>/select", "<Keyboard>/tab");
             map.Enable();
         }
@@ -35,6 +36,7 @@ namespace ClimbingSim.Game
         public Vector2 Look => look.ReadValue<Vector2>();
         public bool RestartPressed => restart.WasPressedThisFrame();
         public bool NextBoardPressed => nextBoard.WasPressedThisFrame();
+        public bool PreviousBoardPressed => previousBoard.WasPressedThisFrame();
         public bool PanelPressed => panel.WasPressedThisFrame();
 
         /// <summary>Call once per frame. The last pressed limb wins.</summary>

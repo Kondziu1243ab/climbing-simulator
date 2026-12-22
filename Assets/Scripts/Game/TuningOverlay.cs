@@ -1,3 +1,4 @@
+using System.Linq;
 using ClimbingSim.Core;
 using UnityEngine;
 
@@ -21,6 +22,7 @@ namespace ClimbingSim.Game
         Transform centerOfMass, aim;
         Hold[] coloredHolds;
         Vector2 scroll;
+        string[] boardNames;
 
         void Start()
         {
@@ -116,7 +118,7 @@ namespace ClimbingSim.Game
             float width = Screen.width / scale, height = Screen.height / scale;
             GUI.Label(new Rect(12, height - 48, width, 44),
                 "LT / RT ręce, LB / RB nogi: przytrzymaj, celuj lewą gałką, puść żeby chwycić. Prawa gałka: rozejrzyj się.\n" +
-                "Krzyżak w prawo (N): następna plansza   Start (R): od nowa   Select (Tab): podgląd   Klawiatura: U I J K + WSAD");
+                "Krzyżak lewo / prawo (B / N): zmiana planszy   Start (R): od nowa   Select (Tab): podgląd   Klawiatura: U I J K + WSAD");
             GUI.Label(new Rect(12, 8, width, 22), climber.Board.Title);
             if (visible) DrawPanel(new Rect(12, 32, 330, height - 90));
         }
@@ -127,6 +129,9 @@ namespace ClimbingSim.Game
             ClimberTuning t = climber.Tuning;
             GUILayout.BeginArea(area, GUI.skin.box);
             scroll = GUILayout.BeginScrollView(scroll);
+            boardNames ??= climber.Boards.Select(board => board.name).ToArray();
+            int chosen = GUILayout.SelectionGrid(climber.BoardIndex, boardNames, 6);
+            if (chosen != climber.BoardIndex) climber.SelectBoard(chosen);
             for (int i = 0; i < 4; i++)
             {
                 var limb = (Limb)i;

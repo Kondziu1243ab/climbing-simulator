@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ClimbingSim.Core;
 using UnityEngine;
 
@@ -17,6 +18,8 @@ namespace ClimbingSim.Game
         public ClimberControls Controls { get; private set; }
         public ClimberSimulation Simulation { get; private set; }
         public ClimberTuning Tuning => tuning;
+        public IReadOnlyList<Board> Boards => boards;
+        public int BoardIndex => boardIndex;
         public Board Board => boards[boardIndex];
         /// <summary>Pose between the last two physics steps, in wall space.</summary>
         public SkeletonPose SmoothPose { get; } = new SkeletonPose();
@@ -53,6 +56,7 @@ namespace ClimbingSim.Game
         {
             Controls.Update();
             if (Controls.NextBoardPressed) SelectBoard(boardIndex + 1);
+            else if (Controls.PreviousBoardPressed) SelectBoard(boardIndex - 1);
             else if (Controls.RestartPressed) Restart();
         }
 

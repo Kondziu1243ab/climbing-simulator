@@ -12,21 +12,19 @@ namespace ClimbingSim.Core.Tests
         static ClimberSimulation Create(List<HoldData> holds, ClimberTuning tuning = null, float overhang = 0f) =>
             new ClimberSimulation(holds, BoardLayouts.Start, Quaternion.Euler(-overhang, 0f, 0f) * Vector3.up, tuning ?? new ClimberTuning());
 
+        static List<HoldData> P1() => BoardLayouts.Get("P1").Data();
+
         static readonly Limb[] LadderOrder = { Limb.RightFoot, Limb.RightHand, Limb.LeftFoot, Limb.LeftHand };
 
-        /// <summary>Plays like a person: hold the button, steer to the hold, let go, wait a moment.</summary>
-        static bool MoveTo(ClimberSimulation sim, List<HoldData> holds, Limb limb, int target, Action check = null, float limit = 3f, float settle = 0.5f)
+        static bool MoveTo(ClimberSimulation sim, List<HoldData> holds, Limb limb, int target, Action check = null)
         {
-            for (float t = 0; t < limit; t += Dt)
+            var climber = new AutoClimber(holds, new[] { new ClimbMove(limb, target) }, 0f, 0.5f, 3f);
+            while (!climber.Done)
             {
-                Vector2 offset = holds[target].Position - sim.Aim;
-                Vector2 move = t == 0 ? Vector2.zero : Vector2.ClampMagnitude(offset * 12f, 1f);
-                sim.Step(new ClimberInput { Selected = limb, Move = move }, Dt);
+                climber.Step(sim, Dt);
                 check?.Invoke();
-                if (t > 0 && sim.Candidate == target) break;
             }
-            Wait(sim, settle, check);
-            return sim.HoldOf(limb) == target && sim.State(limb) == LimbState.Planted;
+            return climber.Report.Done == 1;
         }
 
         static void Wait(ClimberSimulation sim, float seconds, Action check = null)
@@ -58,7 +56,7 @@ namespace ClimbingSim.Core.Tests
         public void P1_CanBeClimbedToTheTop()
         {
             const int rows = 5;
-            var holds = BoardLayouts.P1(rows);
+            var holds = P1();
             var sim = Create(holds);
             void Check() => AssertBodyIsIntact(sim, holds);
             for (int k = 1; k <= rows; k++)
@@ -73,7 +71,7 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void P9_FarHoldNeedsHigherFeet()
         {
-            var holds = BoardLayouts.P9();
+            var holds = BoardLayouts.Get("P9").Data();
             var low = Create(holds);
             Assert.That(MoveTo(low, holds, Limb.RightHand, 6), Is.False, "reached with low feet");
             Assert.That(low.HoldOf(Limb.RightHand), Is.EqualTo(1), "hand should return to its hold");
@@ -88,7 +86,7 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void ReleasedLimbWithoutHoldReturns()
         {
-            var holds = BoardLayouts.P1();
+            var holds = P1();
             var sim = Create(holds);
             for (int i = 0; i < 20; i++) sim.Step(new ClimberInput { Selected = Limb.LeftHand, Move = Vector2.left }, Dt);
             Assert.That(sim.State(Limb.LeftHand), Is.EqualTo(LimbState.Moving));
@@ -100,80 +98,17 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void SelectedHandReactsImmediately()
         {
-            var sim = Create(BoardLayouts.P1());
+            var sim = Create(P1());
             var input = new ClimberInput { Selected = Limb.RightHand, Move = Vector2.right };
             Vector3 before = sim.Pose.Tip[1];
             for (int i = 0; i < 5; i++) sim.Step(input, Dt);
             Assert.That(sim.Pose.Tip[1].x - before.x, Is.GreaterThan(0.04f));
         }
 
-        static List<HoldData> Board(string hands) => hands switch
-        {
-            "edge" => BoardLayouts.Ladder(HoldPresets.Edge, HoldPresets.Foothold),
-            "small edge" => BoardLayouts.Ladder(HoldPresets.SmallEdge, HoldPresets.Foothold),
-            "sloper" => BoardLayouts.Ladder(HoldPresets.Sloper, HoldPresets.Foothold),
-            "jug, smears" => BoardLayouts.Ladder(HoldPresets.Jug, HoldPresets.Smear),
-            _ => BoardLayouts.P1()
-        };
-
-        /// <summary>Climbs a ladder at one second per move. Returns the moves done and the most grace used, in seconds.</summary>
-        static (int moves, float grace) Climb(string hands, float overhang, int extraSteps)
-        {
-            var holds = Board(hands);
-            var sim = Create(holds, null, overhang);
-            // An odd number of steps must not change the outcome.
-            for (int i = 0; i < 150 + extraSteps; i++) sim.Step(default, Dt);
-            int moves = 0;
-            float used = 0f, grace = 0f;
-            for (int target = 4; target < holds.Count; target += 4)
-                foreach (Limb limb in LadderOrder)
-                {
-                    int steps = 0;
-                    // Same rule as in test_boards.py: grace runs out faster than it comes back.
-                    void Count()
-                    {
-                        float over = sim.Residual / sim.Tuning.residualTolerance;
-                        used = over > 1f ? used + Dt * over : Mathf.Max(0f, used - 0.25f * Dt);
-                        grace = Mathf.Max(grace, used);
-                        steps++;
-                    }
-                    MoveTo(sim, holds, limb, target + (int)limb, Count, 2f, 0.2f);
-                    while (steps < 100)
-                    {
-                        sim.Step(default, Dt);
-                        Count();
-                    }
-                    if (sim.HoldOf(limb) == target + (int)limb && sim.State(limb) == LimbState.Planted) moves++;
-                }
-            return (moves, grace);
-        }
-
-        const float Grace = 0.8f;
-
-        [TestCase("jug", 0f), TestCase("edge", 0f), TestCase("small edge", 0f), TestCase("jug, smears", 0f)]
-        [TestCase("sloper", 0f), TestCase("edge", 30f), TestCase("jug", 45f)]
-        public void HardBoardsCanBeClimbedWithoutLosingBalance(string hands, float overhang)
-        {
-            for (int extra = 0; extra < 2; extra++)
-            {
-                var (moves, grace) = Climb(hands, overhang, extra);
-                Assert.That(moves, Is.EqualTo(20), "moves done");
-                Assert.That(grace, Is.LessThan(Grace), "grace used");
-            }
-        }
-
-        [Test]
-        public void SlopersInAnOverhangCannotBeClimbed()
-        {
-            var (moves, grace) = Climb("sloper", 15f, 0);
-            Assert.That(moves, Is.LessThan(20));
-            Assert.That(grace, Is.GreaterThan(Grace));
-        }
-
         [TestCase(100), TestCase(101)]
         public void LiftingAFootDropsTheBodyAndItRecovers(int waitSteps)
         {
-            var sim = Create(BoardLayouts.P1());
+            var sim = Create(P1());
             for (int i = 0; i < waitSteps; i++) sim.Step(default, Dt);
             float start = sim.Hips.y, lowest = start;
             var input = new ClimberInput { Selected = Limb.RightFoot };
@@ -191,7 +126,7 @@ namespace ClimbingSim.Core.Tests
         {
             foreach (bool enabled in new[] { true, false })
             {
-                var sim = Create(BoardLayouts.P1(), new ClimberTuning { hipStick = enabled });
+                var sim = Create(P1(), new ClimberTuning { hipStick = enabled });
                 Wait(sim, 1f);
                 float start = sim.Hips.x;
                 for (int i = 0; i < 100; i++) sim.Step(new ClimberInput { Move = Vector2.right }, Dt);
@@ -202,7 +137,7 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void RestingBodyIsStill()
         {
-            var sim = Create(BoardLayouts.P1());
+            var sim = Create(P1());
             Wait(sim, 2f);
             Vector3 min = sim.Hips, max = sim.Hips;
             Wait(sim, 2f, () => { min = Vector3.Min(min, sim.Hips); max = Vector3.Max(max, sim.Hips); });
@@ -213,7 +148,7 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void HoldsCarryEveryMovementOfTheBody()
         {
-            var holds = BoardLayouts.P1();
+            var holds = P1();
             var sim = Create(holds);
             Wait(sim, 1f);
             Vector3 velocity = sim.Velocity;
@@ -244,7 +179,7 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void HandMovesFirstAndHipsFollowWhenItIsTooFar()
         {
-            var sim = Create(BoardLayouts.P1());
+            var sim = Create(P1());
             Wait(sim, 1f);
             Vector3 hips = sim.Hips, hand = sim.Pose.Tip[1];
             var input = new ClimberInput { Selected = Limb.RightHand, Move = Vector2.up };
@@ -258,7 +193,7 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void StretchedHandGrabsTheHoldNextToItEvenWhenTheAimRunsAhead()
         {
-            var holds = BoardLayouts.P1();
+            var holds = P1();
             var sim = Create(holds);
             Wait(sim, 1f);
             int next = -1;
@@ -278,7 +213,7 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void JointsStayWithinTheirLimits()
         {
-            var holds = BoardLayouts.P1();
+            var holds = P1();
             var sim = Create(holds);
             void Check()
             {
@@ -296,7 +231,7 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void OverhangCanBeClimbedAndHeldStill()
         {
-            var holds = BoardLayouts.P1(2);
+            var holds = P1();
             var sim = Create(holds, null, 30f);
             Assert.That(sim.Up.z, Is.EqualTo(-0.5f).Within(0.001f), "gravity must pull away from the wall");
             for (int k = 1; k <= 2; k++)
@@ -315,7 +250,7 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void RandomInputNeverBreaksTheBody()
         {
-            var holds = BoardLayouts.P1();
+            var holds = P1();
             for (int seed = 0; seed < 5; seed++)
             {
                 var random = new System.Random(seed);

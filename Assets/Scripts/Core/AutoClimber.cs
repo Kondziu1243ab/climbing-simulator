@@ -1,0 +1,130 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ClimbingSim.Core
+{
+    /// <summary>
+    /// Climbs a list of moves through the same input as a person: hold the button, steer to the hold, let go, wait.
+    /// Tests use it to measure boards.
+    /// </summary>
+    public sealed class AutoClimber
+    {
+        /// <summary>Seconds without balance before a fall, as in test_boards.py. Falling itself comes in stage 3.</summary>
+        public const float Grace = 0.8f;
+        const float GraceReturn = 0.25f, SteerGain = 12f, WarmUp = 1.5f;
+
+        readonly IReadOnlyList<HoldData> holds;
+        readonly IReadOnlyList<ClimbMove> moves;
+        readonly float pace, settle, limit;
+        int index, moveSteps;
+        float moveTime, settleTime, grace;
+        bool steering;
+
+        public AutoClimberReport Report { get; }
+        public bool Done => index >= moves.Count;
+
+        /// <param name="pace">Shortest time of one move in seconds.</param>
+        /// <param name="settle">Wait after letting go of the button.</param>
+        /// <param name="limit">Gives up a hold that was not reached in this time.</param>
+        public AutoClimber(IReadOnlyList<HoldData> holds, IReadOnlyList<ClimbMove> moves, float pace = 1f, float settle = 0.2f, float limit = 2f)
+        {
+            this.holds = holds;
+            this.moves = moves;
+            this.pace = pace;
+            this.settle = settle;
+            this.limit = limit;
+            Report = new AutoClimberReport();
+            foreach (ClimbMove move in moves)
+                if (move.Hold >= 0) Report.Moves++;
+            Begin();
+        }
+
+        /// <summary>Climbs a whole board at once.</summary>
+        /// <param name="extraSteps">Later start. The result must not depend on it.</param>
+        public static AutoClimberReport Climb(BoardLayout board, ClimberTuning tuning = null, float pace = 1f, int extraSteps = 0, float dt = 0.01f)
+        {
+            List<HoldData> holds = board.Data();
+            var sim = new ClimberSimulation(holds, BoardLayouts.Start, board.Up, tuning ?? new ClimberTuning());
+            for (int i = Mathf.RoundToInt(WarmUp / dt) + extraSteps; i > 0; i--) sim.Step(default, dt);
+            var climber = new AutoClimber(holds, board.Moves, pace);
+            while (!climber.Done) climber.Step(sim, dt);
+            return climber.Report;
+        }
+
+        /// <summary>Use instead of ClimberSimulation.Step.</summary>
+        public void Step(ClimberSimulation sim, float dt)
+        {
+            sim.Step(Input(sim), dt);
+            Record(sim, dt);
+            if (!Done) Advance(sim, dt);
+        }
+
+        void Begin()
+        {
+            moveTime = settleTime = 0f;
+            moveSteps = 0;
+            steering = !Done && moves[index].Hold >= 0;
+        }
+
+        ClimberInput Input(ClimberSimulation sim)
+        {
+            if (!steering) return default;
+            ClimbMove move = moves[index];
+            Vector2 offset = holds[move.Hold].Position - sim.Aim;
+            // The aim starts at the limb only after the button is pressed.
+            Vector2 stick = moveSteps == 0 ? Vector2.zero : Vector2.ClampMagnitude(offset * SteerGain, 1f);
+            return new ClimberInput { Selected = move.Limb, Move = stick };
+        }
+
+        void Advance(ClimberSimulation sim, float dt)
+        {
+            ClimbMove move = moves[index];
+            moveSteps++;
+            moveTime += dt;
+            if (steering)
+            {
+                if (moveSteps > 1 && (sim.Candidate == move.Hold || moveTime >= limit)) steering = false;
+                return;
+            }
+            settleTime += dt;
+            const float rounding = 1e-4f;
+            if (settleTime + rounding < settle || moveTime + rounding < Mathf.Max(pace, move.RestSeconds)) return;
+            if (move.Hold >= 0)
+            {
+                if (sim.HoldOf(move.Limb) == move.Hold && sim.State(move.Limb) == LimbState.Planted) Report.Done++;
+                else if (Report.FirstMiss < 0) Report.FirstMiss = index;
+            }
+            index++;
+            Begin();
+        }
+
+        void Record(ClimberSimulation sim, float dt)
+        {
+            Report.Seconds += dt;
+            Report.MaxResidual = Mathf.Max(Report.MaxResidual, sim.Residual);
+            for (int i = 0; i < 4; i++) Report.MaxUse = Mathf.Max(Report.MaxUse, sim.Use((Limb)i));
+            // Grace runs out faster than it comes back.
+            float over = sim.Residual / sim.Tuning.residualTolerance;
+            grace = over > 1f ? grace + dt * over : Mathf.Max(0f, grace - GraceReturn * dt);
+            Report.GraceUsed = Mathf.Max(Report.GraceUsed, grace);
+            if (Report.FallMove < 0 && grace > Grace) Report.FallMove = index;
+        }
+    }
+
+    /// <summary>What happened during an ascent.</summary>
+    public sealed class AutoClimberReport
+    {
+        public int Moves, Done;
+        /// <summary>First move that did not end on its hold, or -1.</summary>
+        public int FirstMiss = -1;
+        /// <summary>Move in which the grace ran out, or -1.</summary>
+        public int FallMove = -1;
+        public float Seconds, MaxUse, MaxResidual, GraceUsed;
+
+        public bool ReachedTop => Done == Moves && FallMove < 0;
+
+        public override string ToString() =>
+            $"{(ReachedTop ? "góra " : FallMove >= 0 ? $"spada w {FallMove + 1}." : $"nie sięga w {FirstMiss + 1}.")}".PadRight(16) +
+            $"ruch {Done,2}/{Moves,-2} {Seconds,5:F1} s   wykorzystanie {MaxUse:F2}   brak równowagi {MaxResidual:F2}   zapas łaski {GraceUsed:F2} s";
+    }
+}

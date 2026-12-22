@@ -49,7 +49,7 @@ Przy każdej zmianie w `Assets/Scripts/Core`:
 | Miara lewitacji na P1 ([dokument 02](../analiza/02-fizyka-w-naszej-grze.md), sekcja 3) | RMS poniżej 0,05 BW |
 | Spokojne ciało na czterech chwytach | nie porusza się, w pionie i w 30° |
 | Losowe wejście | żadnej popsutej pozy, żadnej zablokowanej kończyny |
-| Tabela plansz (powstaje w 2.2) | nic się nie pogorszyło względem poprzedniego commita |
+| Tabela plansz (`BoardTests`) | nic się nie pogorszyło względem poprzedniego commita |
 | Koszt kroku | średnio poniżej 1 ms na gracza w edytorze (2026-12-22: 0,41 ms, najgorszy 0,93 ms) |
 
 Przy zmianie w scenie, sterowaniu lub widoku dodatkowo: Play Mode przejechany wirtualnym padem albo klawiaturą, zero błędów

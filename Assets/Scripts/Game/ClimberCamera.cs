@@ -12,6 +12,10 @@ namespace ClimbingSim.Game
         [SerializeField] float smoothTime = 0.25f;
         [SerializeField] Vector2 lookRange = new Vector2(0.8f, 1.8f);
 
+        [Tooltip("How much the camera tilts with an overhang: 0 stays level, 1 looks straight at the wall.")]
+        [SerializeField, Range(0f, 1f)] float overhangTilt = 0.4f;
+        [SerializeField] float minHeight = 0.3f;
+
         Vector3 focus, velocity;
         Vector2 look, lookVelocity;
         int attempt = -1;
@@ -27,7 +31,9 @@ namespace ClimbingSim.Game
 
             Board board = climber.Board;
             Vector3 center = focus + new Vector3(look.x, look.y, 0f);
-            Vector3 position = board.ToWorld(center + offset);
+            Quaternion tilt = Quaternion.Slerp(Quaternion.identity, board.transform.rotation, overhangTilt);
+            Vector3 position = board.ToWorld(center) + tilt * new Vector3(offset.x, offset.y, -offset.z);
+            position.y = Mathf.Max(position.y, minHeight);  // the ground is at zero
             transform.SetPositionAndRotation(position,
                 Quaternion.LookRotation(board.ToWorld(center + Vector3.up * lookHeight) - position, Vector3.up));
         }

@@ -1,7 +1,7 @@
 {
     "name": "ClimbingSim.Core.Tests",
     "rootNamespace": "ClimbingSim.Core.Tests",
-    "references": ["ClimbingSim.Core", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["ClimbingSim.Core", "ClimbingSim.Game", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],
