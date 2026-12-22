@@ -7,9 +7,10 @@ Plan mówi **jak**: pliki, kroki, testy i liczby. Analizy (`docs/analiza/`) mów
 |---|---|
 | [etap-2](etap-2/) | Siły i stabilność |
 | [etap-3](etap-3/) | Zmęczenie, tempo i upadek |
-| [etap-4](etap-4/) | Wyścig na podzielonym ekranie |
+| [etap-4](etap-4/) | Chwyty |
 | [etap-5](etap-5/) | Odczucia i trasy |
 | [etap-6](etap-6/) | Grafika |
+| [etap-7](etap-7/) | Drugi gracz i wyścig |
 
 ## Jak pracujemy nad podpunktem
 
@@ -30,7 +31,13 @@ Plan mówi **jak**: pliki, kroki, testy i liczby. Analizy (`docs/analiza/`) mów
 - **gotowy:** można zacząć pracę.
 - **zamknięty:** zrobione, sekcja „Wynik" zawiera datę i liczby.
 
-Etapy 4–6 są szkicami celowo. Ich szczegóły zależą od tego, co wyjdzie w etapach 2 i 3.
+Etapy 4–7 to w większości szkice, celowo. Ich szczegóły zależą od tego, co wyjdzie wcześniej.
+
+## Najpierw jeden gracz
+
+Do końca etapu 6 budujemy i testujemy grę dla jednej osoby. Wszystko, co dotyczy drugiego gracza, trafia do etapu 7.
+Żeby dało się go później dodać bez przebudowy, od początku pilnujemy dwóch rzeczy: stan wspinacza należy do obiektu, a nie do zmiennych
+globalnych, i symulacja nie zawiera losowości.
 
 ## Stałe sprawdziany
 

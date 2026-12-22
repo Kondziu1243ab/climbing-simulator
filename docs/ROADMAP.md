@@ -22,15 +22,19 @@ sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSA
 | 1 | Unity, szkielet i ruch kończyn | ✅ |
 | 2 | Siły i stabilność | 🔵 |
 | 3 | Zmęczenie, tempo i upadek | ⚪ |
-| 4 | Wyścig na podzielonym ekranie | ⚪ |
+| 4 | Chwyty: katalog, fizyka i testy z postacią | ⚪ |
 | 5 | Odczucia i trasy | ⚪ |
 | 6 | Grafika | ⚪ |
+| 7 | Drugi gracz i wyścig | ⚪ |
 
 ⚪ nie zaczęty · 🔵 w toku · ✅ gotowy
 
-Etap jest gotowy, gdy spełnia warunek „Gotowe, gdy". Etapy 1–5 ocenia właściciel projektu z padem w ręku.
-Podpunkty robimy po kolei, chyba że plan mówi inaczej w „Zależy od". Etapy 2 i 3 są zaplanowane do końca. Plany etapów 4–6 to szkice,
-które uzupełniamy tuż przed rozpoczęciem.
+Etap jest gotowy, gdy spełnia warunek „Gotowe, gdy". Etapy 1–5 i 7 ocenia właściciel projektu z padem w ręku.
+Podpunkty robimy po kolei, chyba że plan mówi inaczej w „Zależy od". Etapy 2 i 3 są zaplanowane do końca. Plany etapów 4–7 to w większości
+szkice, które uzupełniamy tuż przed rozpoczęciem.
+
+**Do końca etapu 6 robimy grę dla jednego gracza.** Wszystko, co dotyczy drugiego, jest w etapie 7.
+
 Plansze P1–P11 opisuje [dokument 04](analiza/04-plansze-testowe-i-szkielet.md).
 
 ### 0. Research i model fizyki
@@ -85,19 +89,22 @@ Podpunkt 2.9 czeka na pada i nie blokuje etapu 3.
 - [ ] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku
 - [ ] [3.7](plans/etap-3/3.7-lina-i-powrot.md) Lina: zatrzymanie i powrót na ścianę
 - [ ] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze P2, P5, P6, P7, P8 i strojenie całości
+- [ ] [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) Pełne przejście dla jednego gracza
 
-**Gotowe, gdy:** wszystkie plansze zachowują się jak w dokumencie 04, a upadek wydaje się sprawiedliwy.
+**Gotowe, gdy:** wszystkie plansze zachowują się jak w dokumencie 04, upadek wydaje się sprawiedliwy, a jeden gracz może przejść
+trasę od startu do mety.
 
-### 4. Wyścig na podzielonym ekranie
+### 4. Chwyty: katalog, fizyka i testy z postacią
 
-- [ ] [4.1](plans/etap-4/4.1-dwoch-graczy-i-pady.md) Dwóch graczy i dwa pady
-- [ ] [4.2](plans/etap-4/4.2-podzielony-ekran.md) Podzielony ekran
-- [ ] [4.3](plans/etap-4/4.3-rowne-szanse.md) Dwie identyczne ścianki i równe szanse
-- [ ] [4.4](plans/etap-4/4.4-przebieg-wyscigu.md) Przebieg wyścigu: start, meta, wynik, rewanż
-- [ ] [4.5](plans/etap-4/4.5-interfejs-wyscigu.md) Interfejs wyścigu
-- [ ] [4.6](plans/etap-4/4.6-gra-na-windows-i-test-we-dwoje.md) Gra jako program i test we dwoje
+- [ ] [4.1](plans/etap-4/4.1-research-chwytow.md) Research: katalog wszystkich chwytów
+- [ ] [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) Specyfikacja fizyczna i model w Pythonie
+- [ ] [4.3](plans/etap-4/4.3-chwyty-w-unity.md) Chwyty w Unity
+- [ ] [4.4](plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md) Dłoń i stopa na chwycie
+- [ ] [4.5](plans/etap-4/4.5-poligon-chwytow.md) Poligon: każdy chwyt i nasz bohater
 
-**Gotowe, gdy:** dwie osoby rozgrywają cały wyścig i chcą rewanżu.
+Research (4.1) nie zależy od kodu, więc można go zrobić wcześniej, równolegle z etapem 2 lub 3.
+
+**Gotowe, gdy:** każdy zatwierdzony chwyt ma kartę, zachowuje się zgodnie z nią w rękach postaci, a gracz czuje różnice między nimi.
 
 ### 5. Odczucia i trasy
 
@@ -106,7 +113,7 @@ Podpunkt 2.9 czeka na pada i nie blokuje etapu 3.
 - [ ] [5.3](plans/etap-5/5.3-palce-glowa-i-zycie.md) Palce, głowa i życie w ciele
 - [ ] [5.4](plans/etap-5/5.4-magnezja.md) Magnezja
 - [ ] [5.5](plans/etap-5/5.5-scianka-i-narzedzie-do-tras.md) Ścianka i narzędzie do układania tras
-- [ ] [5.6](plans/etap-5/5.6-trasy-wyscigowe.md) Trasy wyścigowe, długość i rundy
+- [ ] [5.6](plans/etap-5/5.6-trasy-i-dlugosc.md) Trasy i długość ścianki
 - [ ] [5.7](plans/etap-5/5.7-nauka-i-czytelnosc.md) Nauka gry i test „bez pasków i liczb"
 
 **Gotowe, gdy:** stan postaci da się odczytać bez pasków i liczb.
@@ -119,9 +126,21 @@ Podpunkt 2.9 czeka na pada i nie blokuje etapu 3.
 - [ ] [6.4](plans/etap-6/6.4-chwyty-i-scianka.md) Chwyty i ścianka
 - [ ] [6.5](plans/etap-6/6.5-silownia-swiatlo-efekty.md) Siłownia, światło i efekty
 - [ ] [6.6](plans/etap-6/6.6-menu-i-ustawienia.md) Menu i ustawienia
-- [ ] [6.7](plans/etap-6/6.7-wydajnosc-i-wersja-koncowa.md) Wydajność i wersja końcowa
+- [ ] [6.7](plans/etap-6/6.7-wydajnosc-i-wersja-koncowa.md) Wydajność i skończona wersja dla jednego gracza
 
-**Gotowe, gdy:** gra wygląda na skończoną, a fizyka działa tak samo jak przed zmianą grafiki.
+**Gotowe, gdy:** gra dla jednego gracza wygląda na skończoną, a fizyka działa tak samo jak przed zmianą grafiki.
+
+### 7. Drugi gracz i wyścig
+
+- [ ] [7.1](plans/etap-7/7.1-dwoch-graczy-i-pady.md) Dwóch graczy i dwa pady
+- [ ] [7.2](plans/etap-7/7.2-podzielony-ekran.md) Podzielony ekran
+- [ ] [7.3](plans/etap-7/7.3-rowne-szanse.md) Dwie identyczne ścianki i równe szanse
+- [ ] [7.4](plans/etap-7/7.4-przebieg-wyscigu.md) Przebieg wyścigu: start, meta, wynik, rewanż
+- [ ] [7.5](plans/etap-7/7.5-interfejs-wyscigu.md) Interfejs wyścigu
+- [ ] [7.6](plans/etap-7/7.6-drugi-gracz-w-reszcie-gry.md) Drugi gracz w dźwięku, menu i grafice
+- [ ] [7.7](plans/etap-7/7.7-test-we-dwoje.md) Test we dwoje
+
+**Gotowe, gdy:** dwie osoby rozgrywają cały wyścig na podzielonym ekranie i chcą rewanżu.
 
 ## Pytania czekające na właściciela
 
@@ -133,13 +152,15 @@ Podpunkt 2.9 czeka na pada i nie blokuje etapu 3.
 | Czy stopę można oprzeć w dowolnym miejscu ściany? | Nie, tylko na oznaczonych polach | [2.4](plans/etap-2/2.4-p3-stopy-na-tarcie.md) |
 | Czy zostają biodra pod gałką? | Rozstrzyga test na padzie | [2.9](plans/etap-2/2.9-test-na-padzie.md) |
 | Dokąd cofa upadek? | Na ostatni dobry komplet chwytów, 1–2 m niżej | [3.7](plans/etap-3/3.7-lina-i-powrot.md) |
-| Co po mecie pierwszego gracza i ile rąk na mecie? | Drugi ma 10 s, wystarczy jedna ręka | [4.4](plans/etap-4/4.4-przebieg-wyscigu.md) |
-| Nazwa gry i firmy | – | [4.6](plans/etap-4/4.6-gra-na-windows-i-test-we-dwoje.md) |
+| Nazwa gry i firmy | – | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |
+| Ile rąk na mecie? | Wystarczy jedna | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |
+| Które chwyty wchodzą do gry? | Zaproponujemy listę po researchu | [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) |
 | Magnezja: na liczbę chwytów czy na czas? | 8 chwytów, obie ręce naraz | [5.4](plans/etap-5/5.4-magnezja.md) |
-| Długość ścianki i liczba rund | 10 m, do dwóch zwycięstw | [5.6](plans/etap-5/5.6-trasy-wyscigowe.md) |
+| Długość ścianki | 10 m | [5.6](plans/etap-5/5.6-trasy-i-dlugosc.md) |
 | Budżet na postać | – | [6.2](plans/etap-6/6.2-wybor-postaci.md) |
 | Języki gry | – | [6.6](plans/etap-6/6.6-menu-i-ustawienia.md) |
 | Najsłabszy komputer docelowy i plan wydania | – | [6.7](plans/etap-6/6.7-wydajnosc-i-wersja-koncowa.md) |
+| Co po mecie pierwszego gracza i ile rund? | Drugi ma 10 s, gramy do dwóch zwycięstw | [7.4](plans/etap-7/7.4-przebieg-wyscigu.md) |
 
 ## Decyzje właściciela
 
@@ -156,6 +177,8 @@ Podpunkt 2.9 czeka na pada i nie blokuje etapu 3.
 | 2026-12-22 | Port solvera sił przeniesiony z etapu 2 do etapu 1. |
 | 2026-12-22 | Nie ma teraz pada, więc opieramy się na symulacji. Weryfikację i zamknięcie etapu 1 właściciel zlecił agentowi. |
 | 2026-12-22 | Każdy punkt roadmapy dzielimy na podpunkty, a każdy podpunkt ma szczegółowy plan w `docs/plans/`. |
+| 2026-12-22 | Osobny etap dla chwytów: najpierw research i zapis, potem fizyka każdego chwytu i testy z postacią. |
+| 2026-12-22 | Drugi gracz na samym końcu. Najpierw cała gra działa dla jednego. |
 
 ## Jak aktualizować
 
