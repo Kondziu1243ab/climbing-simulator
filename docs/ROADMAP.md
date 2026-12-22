@@ -7,8 +7,8 @@ są w [docs/analiza](analiza/README.md).
 
 **Etap 2: siły i stabilność.** Etap 1 zamknięty 2026-12-22 na podstawie pomiarów w symulacji. Zostajemy przy IK i solverze.
 
-**Następny krok:** [2.5 P10 Drzwi od stodoły](plans/etap-2/2.5-p10-drzwi-od-stodoly.md). Podpunkty 2.1–2.4 zamknięte 2026-12-22:
-w grze jest 12 plansz i 7 typów chwytów, automatyczny gracz sprawdza każdą planszę w testach, a kolor chwytu pokazuje jego jakość przed złapaniem.
+**Następny krok:** [2.6 P11 Komin i ściana z kilku płaszczyzn](plans/etap-2/2.6-p11-komin-i-panele.md). Podpunkty 2.1–2.5 zamknięte 2026-12-22:
+w grze jest 13 plansz i 7 typów chwytów, automatyczny gracz sprawdza każdą planszę w testach, a kolor chwytu pokazuje jego jakość przed złapaniem.
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
 sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSAD).
@@ -68,7 +68,7 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 - [x] [2.2](plans/etap-2/2.2-chwyty-i-automat-plansz.md) Komplet chwytów i automat do plansz
 - [x] [2.3](plans/etap-2/2.3-p4-zegar.md) P4 Zegar: orientacja chwytu decyduje
 - [x] [2.4](plans/etap-2/2.4-p3-stopy-na-tarcie.md) P3 Klamy, a stopy na gładkiej ścianie
-- [ ] [2.5](plans/etap-2/2.5-p10-drzwi-od-stodoly.md) P10 Drzwi od stodoły, wolna kończyna i obrót bioder
+- [x] [2.5](plans/etap-2/2.5-p10-drzwi-od-stodoly.md) P10 Drzwi od stodoły, wolna kończyna i obrót bioder
 - [ ] [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) P11 Komin i ściana z kilku płaszczyzn
 - [ ] [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) Widać, czemu pozycja jest zła
 - [ ] [2.8](plans/etap-2/2.8-automatyczny-wybor-konczyny.md) Drugi tryb sterowania: automatyczny wybór kończyny
@@ -148,7 +148,7 @@ Research (4.1) nie zależy od kodu, więc można go zrobić wcześniej, równole
 | Pytanie | Nasza propozycja | Potrzebne przed |
 |---|---|---|
 | Czy komin ma być grywalny, czy wystarczy test solvera? | Na razie test, grywalny razem z panelami | [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) |
-| Czy zostają biodra pod gałką? | Rozstrzyga test na padzie | [2.9](plans/etap-2/2.9-test-na-padzie.md) |
+| Czy zostają biodra pod gałką? | Rozstrzyga test na padzie. W symulacji nie pomagają, bo automat robi to sam | [2.9](plans/etap-2/2.9-test-na-padzie.md) |
 | Dokąd cofa upadek? | Na ostatni dobry komplet chwytów, 1–2 m niżej | [3.7](plans/etap-3/3.7-lina-i-powrot.md) |
 | Nazwa gry i firmy | – | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |
 | Ile rąk na mecie? | Wystarczy jedna | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |

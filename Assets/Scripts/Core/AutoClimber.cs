@@ -48,7 +48,7 @@ namespace ClimbingSim.Core
             float dt = 0.01f, float airTime = 0f)
         {
             List<HoldData> holds = board.Data();
-            var sim = new ClimberSimulation(holds, BoardLayouts.Start, board.Up, tuning ?? new ClimberTuning());
+            var sim = new ClimberSimulation(holds, board.Start, board.Up, tuning ?? new ClimberTuning());
             for (int i = Mathf.RoundToInt(WarmUp / dt) + extraSteps; i > 0; i--) sim.Step(default, dt);
             var climber = new AutoClimber(holds, board.Moves, pace, airTime: airTime);
             while (!climber.Done) climber.Step(sim, dt);

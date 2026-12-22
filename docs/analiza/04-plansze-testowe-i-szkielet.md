@@ -49,7 +49,7 @@ Chwyty co 0,35 m w pionie, ręce ±0,25 m, stopnie ±0,20 m od osi. Ruch 1 s i 0
 | **P7** Małe krawądki 16°, bez / z odpoczynkiem | Po co szukać klam i strzepywać ręce | Spada w 22. z 28 / góra |
 | **P8** To samo co P6 w różnym tempie | Za wolno męczy, za szybko zrywa | 2 s: 0,48 · 1 s: 0,62 · 0,4 s: spada |
 | **P9** Daleki chwyt | Najpierw nogi wyżej, potem ręka | Nie sięga / sięga |
-| **P10** Drzwi od stodoły, 30° | Przesunięcie bioder ratuje równowagę | Brak równowagi 0,11 → 0 |
+| **P10** Drzwi od stodoły, 30° | Przesunięcie bioder ratuje równowagę | Brak równowagi 0,11 → 0 (Unity 0,10 → 0, automat bioder robi to sam) |
 | **P11** Komin | Rozpieranie między ścianami | Trzyma bez specjalnego kodu |
 
 Kolejność budowy: P1 → P9 → P4 → P3 → P2 → P6 → P10 → P7 → P8 → P5 → P11. Najpierw ruch i zasięg, potem siły, na końcu tempo.

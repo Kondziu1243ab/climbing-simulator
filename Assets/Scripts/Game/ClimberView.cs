@@ -18,7 +18,7 @@ namespace ClimbingSim.Game
 
         sealed class Bone { public Transform Transform; public Renderer Renderer; }
 
-        Bone hips, spine, chest, neck, head;
+        Bone hips, spine, chest, neck, head, pelvis, shoulders;
         readonly Bone[] upper = new Bone[4], lower = new Bone[4], end = new Bone[4];
         MaterialPropertyBlock block;
 
@@ -30,6 +30,9 @@ namespace ClimbingSim.Game
             chest = Create("Chest", spine.Transform, 0.22f, 0.13f);
             neck = Create("Neck", chest.Transform, 0.10f, 0.05f);
             head = Create("Head", neck.Transform, 0.22f, 0.095f);
+            // Not Humanoid bones: without them a turned body looks the same as a straight one.
+            pelvis = Create("Pelvis", hips.Transform, 2f * BodyModel.HipHalfWidth, 0.075f);
+            shoulders = Create("Shoulders", chest.Transform, 2f * BodyModel.ShoulderHalfWidth, 0.055f);
             string[] sides = { "Left", "Right" };
             for (int i = 0; i < 4; i++)
             {
@@ -62,7 +65,7 @@ namespace ClimbingSim.Game
         {
             SkeletonPose pose = climber.SmoothPose;
             Board board = climber.Board;
-            Vector3 facing = board.DirectionToWorld(Vector3.back);
+            Vector3 facing = board.DirectionToWorld(pose.Facing);
             Vector3 hipsPoint = board.ToWorld(pose.Hips), neckPoint = board.ToWorld(pose.Neck), top = board.ToWorld(pose.HeadTop);
 
             Place(hips, hipsPoint, neckPoint, facing, BodyColor);
@@ -70,6 +73,8 @@ namespace ClimbingSim.Game
             Place(chest, Vector3.Lerp(hipsPoint, neckPoint, 0.58f), neckPoint, facing, BodyColor);
             Place(neck, neckPoint, top, facing, BodyColor);
             Place(head, Vector3.Lerp(neckPoint, top, 0.35f), top, facing, BodyColor);
+            Place(pelvis, board.ToWorld(pose.Root[2]), board.ToWorld(pose.Root[3]), facing, BodyColor);
+            Place(shoulders, board.ToWorld(pose.Root[0]), board.ToWorld(pose.Root[1]), facing, BodyColor);
             for (int i = 0; i < 4; i++)
             {
                 Color color = (i & 1) == 0 ? LeftColor : RightColor;

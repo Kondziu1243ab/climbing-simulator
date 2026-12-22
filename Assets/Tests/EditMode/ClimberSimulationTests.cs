@@ -9,8 +9,8 @@ namespace ClimbingSim.Core.Tests
     {
         const float Dt = 0.01f;
 
-        static ClimberSimulation Create(List<HoldData> holds, ClimberTuning tuning = null, float overhang = 0f) =>
-            new ClimberSimulation(holds, BoardLayouts.Start, Quaternion.Euler(-overhang, 0f, 0f) * Vector3.up, tuning ?? new ClimberTuning());
+        static ClimberSimulation Create(List<HoldData> holds, ClimberTuning tuning = null, float overhang = 0f, int[] start = null) =>
+            new ClimberSimulation(holds, start ?? new[] { 0, 1, 2, 3 }, Quaternion.Euler(-overhang, 0f, 0f) * Vector3.up, tuning ?? new ClimberTuning());
 
         static List<HoldData> P1() => BoardLayouts.Get("P1").Data();
 
@@ -298,14 +298,17 @@ namespace ClimbingSim.Core.Tests
         static float DistanceToSegment(Vector3 point, Vector3 a, Vector3 b) =>
             Vector3.Distance(point, a + (b - a) * Mathf.Clamp01(Vector3.Dot(point - a, b - a) / (b - a).sqrMagnitude));
 
-        [Test]
-        public void RandomInputNeverBreaksTheBody()
+        [TestCase("P1", 0b1111), TestCase("P1", 0b0101), TestCase("P1", 0b0011), TestCase("P1", 0b0110), TestCase("P10", 0b0101)]
+        public void RandomInputNeverBreaksTheBody(string name, int held)
         {
-            var holds = P1();
+            BoardLayout board = BoardLayouts.Get(name);
+            List<HoldData> holds = board.Data();
+            var start = new int[4];
+            for (int i = 0; i < 4; i++) start[i] = (held & (1 << i)) != 0 ? board.Start[i] : -1;
             for (int seed = 0; seed < 5; seed++)
             {
                 var random = new System.Random(seed);
-                var sim = Create(holds);
+                var sim = Create(holds, null, board.Overhang, start);
                 var input = new ClimberInput();
                 for (int i = 0; i < 600; i++)
                 {
@@ -321,7 +324,7 @@ namespace ClimbingSim.Core.Tests
                 }
                 Wait(sim, 2f);
                 for (int i = 0; i < 4; i++)
-                    Assert.That(sim.State((Limb)i), Is.EqualTo(LimbState.Planted), $"seed {seed}: {(Limb)i} is stuck");
+                    Assert.That(sim.State((Limb)i), Is.EqualTo(sim.HoldOf((Limb)i) < 0 ? LimbState.Free : LimbState.Planted), $"seed {seed}: {(Limb)i} is stuck");
             }
         }
     }

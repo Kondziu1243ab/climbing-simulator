@@ -126,7 +126,7 @@ namespace ClimbingSim.Editor
                 hold.transform.localPosition = placement.Position;
                 hold.transform.localRotation = Quaternion.Euler(0f, 0f, placement.Rotation);
                 hold.transform.SetAsLastSibling();  // Board reads the holds in this order
-                int slot = System.Array.IndexOf(BoardLayouts.Start, i);
+                int slot = System.Array.IndexOf(layout.Start, i);
                 if (slot >= 0) start[slot] = hold.GetComponent<Hold>();
             }
             SetArray(board, "start", start);

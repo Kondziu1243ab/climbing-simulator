@@ -142,9 +142,10 @@ namespace ClimbingSim.Game
                 var limb = (Limb)i;
                 GUILayout.Label(sim.State(limb) == LimbState.Planted
                     ? $"{LimbNames[i]}: siła {sim.Force(limb).magnitude:F2} BW, wykorzystanie {sim.Use(limb):P0}, jakość {sim.Quality(limb):F2}"
-                    : $"{LimbNames[i]}: w ruchu");
+                    : LimbNames[i] + (sim.State(limb) == LimbState.Free ? ": wolna" : ": w ruchu"));
             }
             GUILayout.Label($"Brak równowagi {sim.Residual:F3}   Brak zapasu {sim.Wobble:F3}"
+                + $"   Obrót {sim.Turn:F0}°"
                 + (sim.Residual > t.residualTolerance ? "   NIESTABILNIE" : ""));
 
             Header("Kończyna");
@@ -161,9 +162,12 @@ namespace ClimbingSim.Game
             Slider("Czas reakcji [s]", ref t.reactionTime, 0f, 0.4f);
             Slider("Opadanie [m]", ref t.sag, 0f, 0.4f);
             Slider("Bujanie tułowia", ref t.torsoSwing, 0f, 3f);
+            Slider("Otwieranie drzwi [°]", ref t.turnGain, 0f, 2000f);
+            Slider("Obrót przy sięganiu [°]", ref t.reachTurn, 0f, 18f);
             Header("Biodra");
             t.hipStick = GUILayout.Toggle(t.hipStick, " Gałka bez przycisku przesuwa biodra");
             Slider("Zakres gałki [m]", ref t.hipRange, 0f, 0.4f);
+            Slider("Automat bioder", ref t.hipAssist, 0f, 1f);
             Slider("Waga równowagi", ref t.residualWeight, 0f, 60f);
             Slider("Waga zasięgu", ref t.reachWeight, 0f, 3000f);
             Slider("Waga wysokości bioder", ref t.heightWeight, 0f, 4f);

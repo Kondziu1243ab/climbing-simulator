@@ -12,7 +12,7 @@ namespace ClimbingSim.Core.Tests
 
         static ClimberSimulation Rest(IEnumerable<HoldPlacement> holds, Vector2 lean = default)
         {
-            var sim = new ClimberSimulation(holds.Select(hold => hold.ToData()).ToList(), BoardLayouts.Start,
+            var sim = new ClimberSimulation(holds.Select(hold => hold.ToData()).ToList(), new[] { 0, 1, 2, 3 },
                 BoardLayouts.Get("P4").Up, new ClimberTuning());
             for (int i = 0; i < 300; i++) sim.Step(default, Dt);
             for (int i = 0; i < 200; i++) sim.Step(new ClimberInput { Move = lean }, Dt);
@@ -73,7 +73,7 @@ namespace ClimbingSim.Core.Tests
                 List<HoldPlacement> holds = Station(new HoldPlacement(HoldKind.Jug, -0.25f, 1.5f), new HoldPlacement(HoldKind.Jug, 0.25f, 1.5f)).ToList();
                 holds.Add(new HoldPlacement(HoldKind.Edge, 0.4f, 1.6f, rotation));
                 List<HoldData> data = holds.Select(hold => hold.ToData()).ToList();
-                var sim = new ClimberSimulation(data, BoardLayouts.Start, Vector3.up, new ClimberTuning());
+                var sim = new ClimberSimulation(data, new[] { 0, 1, 2, 3 }, Vector3.up, new ClimberTuning());
                 for (int i = 0; i < 100 && sim.Candidate != 4; i++)
                 {
                     Vector2 stick = i == 0 ? Vector2.zero : Vector2.ClampMagnitude((data[4].Position - sim.Aim) * 12f, 1f);

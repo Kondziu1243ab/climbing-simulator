@@ -35,7 +35,7 @@ namespace ClimbingSim.Core.Tests
                     List<HoldData> expected = layout.Data(), actual = board.ReadHolds();
                     Assert.That(actual.Count, Is.EqualTo(expected.Count), layout.Name);
                     for (int i = 0; i < expected.Count; i++) AssertSame(actual[i], expected[i], $"{layout.Name}, hold {i}");
-                    Assert.That(board.StartIndices(), Is.EqualTo(BoardLayouts.Start), layout.Name);
+                    Assert.That(board.StartIndices(), Is.EqualTo(layout.Start), layout.Name);
                 }
             }
             finally

@@ -57,7 +57,7 @@ namespace ClimbingSim.Core.Tests
         {
             BoardLayout board = BoardLayouts.Get(name);
             List<HoldData> fresh = board.Data(), holds = board.Data();
-            var sim = new ClimberSimulation(holds, BoardLayouts.Start, board.Up, new ClimberTuning());
+            var sim = new ClimberSimulation(holds, board.Start, board.Up, new ClimberTuning());
             for (int i = 0; i < 150; i++) sim.Step(default, Dt);
             var climber = new AutoClimber(holds, board.Moves, settle: 0.4f, airTime: airTime);
             float[] energy = { 1f, 1f, 1f, 1f };

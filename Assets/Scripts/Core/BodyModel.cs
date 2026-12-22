@@ -49,12 +49,14 @@ namespace ClimbingSim.Core
     public sealed class SkeletonPose
     {
         public Vector3 Hips, Neck, HeadTop, CenterOfMass;
+        /// <summary>Where the belly points: at the wall, unless the body is turned.</summary>
+        public Vector3 Facing = Vector3.back;
         /// <summary>Per limb: shoulder/hip, elbow/knee, wrist/ankle, palm/toe.</summary>
         public readonly Vector3[] Root = new Vector3[4], Middle = new Vector3[4], End = new Vector3[4], Tip = new Vector3[4];
 
         public void CopyFrom(SkeletonPose other)
         {
-            Hips = other.Hips; Neck = other.Neck; HeadTop = other.HeadTop; CenterOfMass = other.CenterOfMass;
+            Hips = other.Hips; Neck = other.Neck; HeadTop = other.HeadTop; CenterOfMass = other.CenterOfMass; Facing = other.Facing;
             for (int i = 0; i < 4; i++)
             {
                 Root[i] = other.Root[i]; Middle[i] = other.Middle[i]; End[i] = other.End[i]; Tip[i] = other.Tip[i];
@@ -65,6 +67,7 @@ namespace ClimbingSim.Core
         {
             Hips = Vector3.Lerp(a.Hips, b.Hips, t); Neck = Vector3.Lerp(a.Neck, b.Neck, t);
             HeadTop = Vector3.Lerp(a.HeadTop, b.HeadTop, t); CenterOfMass = Vector3.Lerp(a.CenterOfMass, b.CenterOfMass, t);
+            Facing = Vector3.Slerp(a.Facing, b.Facing, t);
             for (int i = 0; i < 4; i++)
             {
                 Root[i] = Vector3.Lerp(a.Root[i], b.Root[i], t); Middle[i] = Vector3.Lerp(a.Middle[i], b.Middle[i], t);
@@ -100,17 +103,18 @@ namespace ClimbingSim.Core
             }
         }
 
-        /// <summary>Solves both arms and legs and the centre of mass from the hips, torso rotation and limb tips.</summary>
-        public void Build(Vector3 hips, Quaternion torso, Vector3[] tips)
+        /// <summary>Solves both arms and legs and the centre of mass from the hips, their turn, torso rotation and limb tips.</summary>
+        public void Build(Vector3 hips, Quaternion body, Quaternion torso, Vector3[] tips)
         {
             Hips = hips;
+            Facing = body * Vector3.back;
             Neck = hips + torso * new Vector3(0f, BodyModel.Torso, 0f);
-            HeadTop = Neck + Quaternion.Slerp(Quaternion.identity, torso, 0.5f) * new Vector3(0f, BodyModel.Head, 0f);
-            for (int i = 0; i < 4; i++) SolveLimb((Limb)i, hips + torso * BodyModel.Root((Limb)i), tips[i]);
+            HeadTop = Neck + Quaternion.Slerp(body, torso, 0.5f) * new Vector3(0f, BodyModel.Head, 0f);
+            for (int i = 0; i < 4; i++) SolveLimb((Limb)i, hips + torso * BodyModel.Root((Limb)i), tips[i], body);
             CenterOfMass = ComputeCenterOfMass();
         }
 
-        void SolveLimb(Limb limb, Vector3 root, Vector3 tip)
+        void SolveLimb(Limb limb, Vector3 root, Vector3 tip, Quaternion body)
         {
             int i = (int)limb;
             bool hand = limb.IsHand();
@@ -137,7 +141,7 @@ namespace ClimbingSim.Core
             for (int s = 1; s <= 20 && (root - end).magnitude < closest; s++)
                 end = tip + Vector3.Slerp(rest, away.normalized, s / 20f) * tipLength;
 
-            Vector3 hint = hand ? new Vector3(limb.Side() * 0.6f, -0.7f, 0.5f) : new Vector3(limb.Side() * 0.8f, 0.3f, 1f);
+            Vector3 hint = body * (hand ? new Vector3(limb.Side() * 0.6f, -0.7f, 0.5f) : new Vector3(limb.Side() * 0.8f, 0.3f, 1f));
             Root[i] = root;
             End[i] = end;
             Tip[i] = tip;

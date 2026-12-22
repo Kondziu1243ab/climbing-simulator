@@ -103,7 +103,7 @@ Planowanie bioder i ocena stabilności liczą siły w spoczynku. Liczone z przys
 | Siły zależą od orientacji chwytu i kierunku pchania | Tak, te same wyniki co w Pythonie |
 | Szybka reakcja na przycisk kosztem realizmu | Tak: dłoń rusza w tym samym kroku fizyki |
 | Wysoko postawiona noga wydłuża zasięg ręki | Tak: plansza P9 |
-| Biodra obracają się przy dalekim sięgu | **Częściowo:** skręca się tylko tułów, o ok. 10° |
+| Biodra obracają się przy dalekim sięgu | Tak, razem z barkami, do 10°. Osobno całe ciało obraca się, gdy brakuje równowagi (do 60°) |
 | Zbyt daleki sięg odrywa stopę | **Nie**, świadomie (wyżej) |
 | Automatyczny wybór kończyny | **Nie**, to drugi tryb (sekcja 6) |
 | Animacje domieszane do ruchu, palce, oddech | **Nie**, etap 5 |
@@ -226,7 +226,7 @@ Gdyby na krótkiej ściance brakowało napięcia, Cairn w DLC dodał wspólny li
 | LB / RB | Lewa / prawa noga |
 | Lewa gałka z przyciskiem | Ruch wybranej kończyny |
 | Lewa gałka bez przycisku | Przesunięcie bioder (propozycja, patrz niżej) |
-| Puszczenie przycisku | Chwyt (gdy nic nie ma w zasięgu, kończyna wraca) |
+| Puszczenie przycisku | Chwyt (gdy nic nie ma w zasięgu, kończyna wraca, a wolna dalej zwisa) |
 | Y / △ | Strzepnięcie |
 | Prawa gałka | Spojrzenie w górę trasy |
 
@@ -238,7 +238,8 @@ po jej oderwaniu `residual` zostaje w tolerancji.
 **Biodra pod gałką** to nasz pomysł na coś, czego Cairn nie ma, a o co prosili go prawdziwi wspinacze. Studio
 bało się, że będzie za trudno. U nas gałka bez przycisku jest wolna, a biodra i tak ustawiają się same, więc gracz
 początkujący może tego nie używać. Gałka tylko odchyla biodra od pozycji wybranej przez mózg 1, najwyżej o ok. 20 cm.
-Sprawdzamy na planszach P9 i P10, czy to pomaga, czy przeszkadza.
+Pomiar na P10: automat sam zamyka „drzwi od stodoły" w ok. 0,6 s, a gałka głównie przeszkadza. Bez automatu gałka działa, ale spada się
+na 6 z 10 plansz, więc automat zostaje ([plan 2.5](../plans/etap-2/2.5-p10-drzwi-od-stodoly.md)).
 
 Dobry chwyt daje od razu dźwięk, krótką wibrację i błysk. Gracze Cairn skarżyli się, że ciało zasłania chwyt.
 
@@ -270,6 +271,6 @@ Etapy, warunki ukończenia i aktualny stan są w [roadmapie](../ROADMAP.md).
 
 ## 10. Otwarte pytania
 
-1. **Czy zostawiamy przesuwanie bioder gałką?** Rozstrzygną testy na padzie.
+1. **Czy zostawiamy przesuwanie bioder gałką?** Symulacja nie pokazała korzyści. Rozstrzygną testy na padzie.
 
 Odłożone: długość ścianki, liczba rund, szczegóły magnezji.

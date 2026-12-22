@@ -25,7 +25,7 @@ namespace ClimbingSim.Core
 
     /// <summary>
     /// A board as data. The scene, the list in the game and the tests are all built from it.
-    /// The first four holds are the start: left hand, right hand, left foot, right foot.
+    /// Unless the board says otherwise, the first four holds are the start.
     /// </summary>
     public sealed class BoardLayout
     {
@@ -39,13 +39,16 @@ namespace ClimbingSim.Core
         /// <summary>The model ascent must fail here. This is what the board shows.</summary>
         public bool Impossible { get; }
         public IReadOnlyList<HoldPlacement> Holds { get; }
+        /// <summary>Holds of the left hand, right hand, left foot and right foot. -1 for a limb that starts without a hold.</summary>
+        public int[] Start { get; }
         public IReadOnlyList<ClimbMove> Moves { get; }
 
         public Vector3 Up => Quaternion.Euler(-Overhang, 0f, 0f) * Vector3.up;
 
         public BoardLayout(string name, string title, float overhang, IReadOnlyList<HoldPlacement> holds,
-            IReadOnlyList<ClimbMove> moves, bool impossible = false, float width = 2.4f)
+            IReadOnlyList<ClimbMove> moves, bool impossible = false, float width = 2.4f, int[] start = null)
         {
+            Start = start ?? new[] { 0, 1, 2, 3 };
             Name = name;
             Title = title;
             Overhang = overhang;
@@ -61,7 +64,6 @@ namespace ClimbingSim.Core
     /// <summary>Test boards from docs/analiza/04-plansze-testowe-i-szkielet.md, the same as in test_boards.py.</summary>
     public static class BoardLayouts
     {
-        public static readonly int[] Start = { 0, 1, 2, 3 };
         static readonly Limb[] LadderOrder = { Limb.RightFoot, Limb.RightHand, Limb.LeftFoot, Limb.LeftHand };
         const float FirstHand = 1.5f, FirstFoot = 0.1f, Spacing = 0.35f;
 
@@ -80,7 +82,8 @@ namespace ClimbingSim.Core
             Ladder("P6k", "krawądki 20 mm, przewieszenie 30°", 30f, HoldKind.Edge),
             Ladder("P7", "małe krawądki, przewieszenie 16°", 16f, HoldKind.SmallEdge, rows: 7),
             Ladder("P7o", "jak P7, z odpoczynkiem na klamach", 16f, HoldKind.SmallEdge, rows: 7, restRow: 3),
-            FarHold()
+            FarHold(),
+            BarnDoor()
         };
 
         public static BoardLayout Get(string name) => All.First(board => board.Name == name);
@@ -144,6 +147,18 @@ namespace ClimbingSim.Core
                 moves.Add(new ClimbMove(Limb.LeftHand, next + (int)Limb.LeftHand));
             }
             return new BoardLayout("P4", "P4: zegar, ta sama krawądka obracana co 45°", 8f, holds, moves, width: 5.2f);
+        }
+
+        /// <summary>P10: only the left side holds on, so the right side swings away from the wall like a door.</summary>
+        static BoardLayout BarnDoor()
+        {
+            var holds = new[]
+            {
+                new HoldPlacement(HoldKind.Jug, -0.25f, FirstHand), new HoldPlacement(HoldKind.Foothold, -0.2f, FirstFoot),
+                new HoldPlacement(HoldKind.Jug, 0.45f, FirstHand + 0.1f)
+            };
+            return new BoardLayout("P10", "P10: drzwi od stodoły (trzyma tylko lewa strona)", 30f, holds,
+                new[] { new ClimbMove(Limb.RightHand, 2) }, start: new[] { 0, -1, 1, -1 });
         }
 
         /// <summary>P9: the far jug (index 6) is reachable only after both feet move up (indices 4 and 5).</summary>
