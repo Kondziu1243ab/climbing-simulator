@@ -1,0 +1,25 @@
+# Wątpliwości i wyjaśnienia
+
+Tu zapisujemy, co właściciel zakwestionował, co sprawdziliśmy i co z tego wynika. Plany mówią, co robimy. Ten katalog mówi, **co budzi wątpliwości
+i dlaczego**, żeby nie wracać do tych samych pytań.
+
+| Data | Temat | Dotyczy planu |
+|---|---|---|
+| 2026-12-22 | [Zagadki: czy widać, czemu pozycja jest zła](2026-12-22-zagadki-czemu-pozycja-jest-zla.md) | [2.7](../plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) |
+
+## Jak zapisywać
+
+- Jeden plik na rozmowę lub próbę: `RRRR-MM-DD-temat.md`. Na górze tabela ze stanem wszystkich wątpliwości.
+- Każda wątpliwość ma numer (C1, C2…), wyjaśnienie, wniosek, stan z datą i odniesienia do fizyki, planu i kodu.
+- Zmienia się stan? Popraw wpis i jego datę w tym samym commicie co pracę. Wpisów nie usuwamy.
+- Nagrania i zrzuty leżą w katalogu o tej samej dacie i temacie, a wpis do nich linkuje.
+- Piszemy, co jest zmierzone, a co jest tylko przypuszczeniem.
+
+## Stany
+
+| Stan | Znaczenie |
+|---|---|
+| otwarte | wiemy, co jest źle, i trzeba to poprawić |
+| do decyzji | czeka na właściciela |
+| wyjaśnione | gra działa zgodnie z projektem albo poprawka należy do późniejszego planu |
+| naprawione | poprawka jest na `main` |

@@ -12,8 +12,9 @@ dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa
 
 **Kolejność:** refaktor → główny tryb → zmęczenie i upadek → chwyty na pionową ścianę → grafika → dźwięk, ściany i menu → drugi gracz → faza 2.
 
-**Następny krok:** etap 3, od [3.1 Zmęczenie](plans/etap-3/3.1-zmeczenie.md). [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) jest poprawione po
-pierwszych zagadkach właściciela i czeka na drugą próbę. Podpunkty 2.1–2.6, 2.10 i 2.11 zamknięte 2026-12-22. **W główny tryb da się już grać:** scena `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
+**Następny krok:** etap 3, od [3.1 Zmęczenie](plans/etap-3/3.1-zmeczenie.md). [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) nie przeszło
+drugiej próby: poza nie pokazuje ciężaru ([concerns](concerns/2026-12-22-zagadki-czemu-pozycja-jest-zla.md)). Czy poprawić ją przed 3.1, decyduje
+właściciel. Podpunkty 2.1–2.6, 2.10 i 2.11 zamknięte 2026-12-22. **W główny tryb da się już grać:** scena `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
 Obok jest 13 plansz testowych i 7 typów chwytów, a automatyczny gracz przechodzi je i główną ścianę w testach.
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
@@ -79,7 +80,7 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 - [x] [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) P11 Komin: test solvera (ściana z kilku płaszczyzn przeszła do 8.3)
 - [x] [2.11](plans/etap-2/2.11-porzadki-w-kodzie.md) Porządki w kodzie (przed 2.10)
 - [x] [2.10](plans/etap-2/2.10-glowny-tryb.md) Główny tryb: ściana na czas (przed 2.7)
-- [ ] [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) Widać, czemu pozycja jest zła (poprawione, czeka na drugie zagadki właściciela)
+- [ ] [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) Widać, czemu pozycja jest zła (niezdane po dwóch próbach, czeka na decyzję)
 - [ ] [2.8](plans/etap-2/2.8-automatyczny-wybor-konczyny.md) Drugi tryb sterowania: automatyczny wybór kończyny
 - [ ] [2.9](plans/etap-2/2.9-test-na-padzie.md) Pierwszy test na padzie
 
@@ -169,7 +170,8 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 
 | Pytanie | Nasza propozycja | Potrzebne przed |
 |---|---|---|
-| Zagadki: która kończyna ma kłopot i dlaczego? | Sześć krótkich nagrań, zdane przy 5 z 6 | [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) |
+| Najpierw poprawić pozę (łokieć, zwis na prostej ręce), czy od razu 3.1? | Najpierw poza | [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) |
+| Czy gracz może mieć w ruchu dwie kończyny naraz? | Nie, następna czeka, aż poprzednia złapie | [3.5](plans/etap-3/3.5-odpadniecie.md) |
 | Czy zostają biodra pod gałką? | Rozstrzyga test na padzie. W symulacji nie pomagają, bo automat robi to sam | [2.9](plans/etap-2/2.9-test-na-padzie.md) |
 | Dokąd cofa upadek? | Na ostatni dobry komplet chwytów, 1–2 m niżej | [3.7](plans/etap-3/3.7-lina-i-powrot.md) |
 | Nazwa gry i firmy | – | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |
@@ -214,4 +216,5 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 
 - Podpunkt skończony: zaznacz go tutaj i zamknij jego plan w tym samym commicie co pracę ([zasady](plans/README.md)).
 - Postęp wewnątrz podpunktu odhaczamy w planie, nie tutaj.
+- Nowa wątpliwość właściciela: zapisz ją w [docs/concerns](concerns/README.md) razem z wyjaśnieniem i stanem.
 - Nowa decyzja właściciela: dopisz wiersz z datą i popraw dokument, którego dotyczy.
