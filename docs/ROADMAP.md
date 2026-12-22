@@ -7,7 +7,7 @@ są w [docs/analiza](analiza/README.md).
 
 **Etap 2: siły i stabilność.** Etap 1 zamknięty 2026-12-22 na podstawie pomiarów w symulacji. Zostajemy przy IK i solverze.
 
-**Następny krok:** [2.6 P11 Komin i ściana z kilku płaszczyzn](plans/etap-2/2.6-p11-komin-i-panele.md). Podpunkty 2.1–2.5 zamknięte 2026-12-22:
+**Następny krok:** [2.7 Widać, czemu pozycja jest zła](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md). Podpunkty 2.1–2.6 zamknięte 2026-12-22:
 w grze jest 13 plansz i 7 typów chwytów, automatyczny gracz sprawdza każdą planszę w testach, a kolor chwytu pokazuje jego jakość przed złapaniem.
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
@@ -69,7 +69,7 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 - [x] [2.3](plans/etap-2/2.3-p4-zegar.md) P4 Zegar: orientacja chwytu decyduje
 - [x] [2.4](plans/etap-2/2.4-p3-stopy-na-tarcie.md) P3 Klamy, a stopy na gładkiej ścianie
 - [x] [2.5](plans/etap-2/2.5-p10-drzwi-od-stodoly.md) P10 Drzwi od stodoły, wolna kończyna i obrót bioder
-- [ ] [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) P11 Komin i ściana z kilku płaszczyzn
+- [x] [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) P11 Komin: test solvera (ściana z kilku płaszczyzn przeszła do 5.5)
 - [ ] [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) Widać, czemu pozycja jest zła
 - [ ] [2.8](plans/etap-2/2.8-automatyczny-wybor-konczyny.md) Drugi tryb sterowania: automatyczny wybór kończyny
 - [ ] [2.9](plans/etap-2/2.9-test-na-padzie.md) Pierwszy test na padzie
@@ -111,7 +111,7 @@ Research (4.1) nie zależy od kodu, więc można go zrobić wcześniej, równole
 - [ ] [5.2](plans/etap-5/5.2-wibracje.md) Wibracje
 - [ ] [5.3](plans/etap-5/5.3-palce-glowa-i-zycie.md) Palce, głowa i życie w ciele
 - [ ] [5.4](plans/etap-5/5.4-magnezja.md) Magnezja
-- [ ] [5.5](plans/etap-5/5.5-scianka-i-narzedzie-do-tras.md) Ścianka i narzędzie do układania tras
+- [ ] [5.5](plans/etap-5/5.5-scianka-i-narzedzie-do-tras.md) Ściana z kilku płaszczyzn i narzędzie do układania tras
 - [ ] [5.6](plans/etap-5/5.6-trasy-i-dlugosc.md) Trasy i długość ścianki
 - [ ] [5.7](plans/etap-5/5.7-nauka-i-czytelnosc.md) Nauka gry i test „bez pasków i liczb"
 
@@ -147,13 +147,13 @@ Research (4.1) nie zależy od kodu, więc można go zrobić wcześniej, równole
 
 | Pytanie | Nasza propozycja | Potrzebne przed |
 |---|---|---|
-| Czy komin ma być grywalny, czy wystarczy test solvera? | Na razie test, grywalny razem z panelami | [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) |
 | Czy zostają biodra pod gałką? | Rozstrzyga test na padzie. W symulacji nie pomagają, bo automat robi to sam | [2.9](plans/etap-2/2.9-test-na-padzie.md) |
 | Dokąd cofa upadek? | Na ostatni dobry komplet chwytów, 1–2 m niżej | [3.7](plans/etap-3/3.7-lina-i-powrot.md) |
 | Nazwa gry i firmy | – | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |
 | Ile rąk na mecie? | Wystarczy jedna | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |
 | Które chwyty wchodzą do gry? | Zaproponujemy listę po researchu | [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) |
 | Magnezja: na liczbę chwytów czy na czas? | 8 chwytów, obie ręce naraz | [5.4](plans/etap-5/5.4-magnezja.md) |
+| Czy na trasach ma być komin? | Nie, chyba że trasa go potrzebuje | [5.5](plans/etap-5/5.5-scianka-i-narzedzie-do-tras.md) |
 | Długość ścianki | 10 m | [5.6](plans/etap-5/5.6-trasy-i-dlugosc.md) |
 | Budżet na postać | – | [6.2](plans/etap-6/6.2-wybor-postaci.md) |
 | Języki gry | – | [6.6](plans/etap-6/6.6-menu-i-ustawienia.md) |
@@ -179,6 +179,7 @@ Research (4.1) nie zależy od kodu, więc można go zrobić wcześniej, równole
 | 2026-12-22 | Drugi gracz na samym końcu. Najpierw cała gra działa dla jednego. |
 | 2026-12-22 | Stopę stawiamy tylko na oznaczonych polach i stopniach. Wracamy do tego przy trasach (5.6). |
 | 2026-12-22 | Plansza P4 dostaje klamy między obróconymi krawądkami, żeby człowiek mógł ją przejść. |
+| 2026-12-22 | Komin w etapie 2 tylko jako test solvera. Ściana z kilku płaszczyzn powstanie na początku 5.5. |
 
 ## Jak aktualizować
 

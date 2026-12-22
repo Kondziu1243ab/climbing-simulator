@@ -57,6 +57,35 @@ namespace ClimbingSim.Core.Tests
             Assert.That(worst, Is.EqualTo(wobble).Within(0.005f), "wobble");
         }
 
+        /// <summary>
+        /// P11: friction pads on two walls one metre apart, or all on the left wall. The solver has no code for chimneys.
+        /// Loads and residuals from chimney() in test_boards.py.
+        /// </summary>
+        [TestCase("LH RH LF RF", true, 0.7f, new[] { .482f, .482f, .482f, .482f }, 0f, TestName = "Chimney holds between two walls")]
+        [TestCase("LH RH LF RF", false, 0.7f, new[] { .048f, .048f, .239f, .239f }, .8192f, TestName = "Same holds on one wall do not hold")]
+        [TestCase("LH LF", true, 0.7f, new[] { .093f, .470f }, .8231f, TestName = "Chimney falls when one side lets go")]
+        [TestCase("LH LF RF", true, 0.7f, new[] { .048f, .8f, .8f }, .1260f, TestName = "Chimney is out of balance without one hand")]
+        [TestCase("LH RH LF RF", true, 0.4f, new[] { .8f, .8f, .8f, .8f }, .1015f, TestName = "Slippery chimney does not hold")]
+        public void ChimneyMatchesPython(string limbs, bool twoWalls, float friction, float[] loads, float residual)
+        {
+            string[] names = limbs.Split(' ');
+            var contacts = new Contact[names.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                bool left = names[i][0] == 'L', onLeftWall = left || !twoWalls;
+                contacts[i] = new Contact
+                {
+                    Position = new Vector3(onLeftWall ? -0.5f : 0.5f, names[i][1] == 'H' ? 1.2f : 0.3f, left ? 0.15f : -0.15f),
+                    Direction = onLeftWall ? Vector3.right : Vector3.left, Friction = friction, Capacity = Smear.Cap
+                };
+            }
+            var solver = new EffortSolver();
+            float r = solver.Solve(contacts, contacts.Length, new Vector3(0f, 0.8f, 0f), Vector3.up);
+            Assert.That(r, Is.EqualTo(residual).Within(0.004f), "residual");
+            for (int i = 0; i < loads.Length; i++)
+                Assert.That(solver.Forces[i].magnitude, Is.EqualTo(loads[i]).Within(0.01f), "load " + names[i]);
+        }
+
         [TestCase(0f, 1f, 0f, 1f)]
         [TestCase(0f, -1f, 0f, 0.35f)]
         [TestCase(1f, 0f, 0f, 0.6844f)]
