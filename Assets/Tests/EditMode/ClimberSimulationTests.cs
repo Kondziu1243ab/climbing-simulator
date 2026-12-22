@@ -247,6 +247,54 @@ namespace ClimbingSim.Core.Tests
             }
         }
 
+        /// <summary>Turned holds make the arms work in unusual directions, and the climber goes sideways.</summary>
+        [Test]
+        public void TraverseKeepsTheBodyIntact()
+        {
+            BoardLayout board = BoardLayouts.Get("P4");
+            List<HoldData> holds = board.Data();
+            var sim = Create(holds, null, board.Overhang);
+            Assert.That(sim.Hips.x, Is.EqualTo(-1.6f).Within(0.1f), "the climber must start between the first holds");
+            var climber = new AutoClimber(holds, board.Moves);
+            while (!climber.Done)
+            {
+                climber.Step(sim, Dt);
+                AssertBodyIsIntact(sim, holds);
+                for (int i = 0; i < 2; i++)
+                    Assert.That(DistanceToSegment(sim.Pose.Middle[i], sim.Pose.Hips, sim.Pose.Neck), Is.GreaterThan(0.13f), "elbow inside the torso");
+                Assert.That(sim.Pose.Tip[0].x, Is.LessThan(sim.Pose.Tip[1].x), "hands crossed");
+            }
+            Assert.That(sim.Hips.x, Is.EqualTo(1.6f).Within(0.4f));
+        }
+
+        // A quick grab moves the elbow by 10 cm in a step. Without the limit it jumped by 47 cm.
+        [TestCase("P4"), TestCase("P6k"), TestCase("P9")]
+        public void ShownElbowsDoNotJump(string name)
+        {
+            BoardLayout board = BoardLayouts.Get(name);
+            List<HoldData> holds = board.Data();
+            var sim = Create(holds, null, board.Overhang);
+            var climber = new AutoClimber(holds, board.Moves);
+            SkeletonPose shown = new SkeletonPose(), last = new SkeletonPose();
+            last.CopyFrom(sim.Pose);
+            for (float time = 0f; !climber.Done; time += Dt)
+            {
+                climber.Step(sim, Dt);
+                shown.CopyFrom(sim.Pose);
+                shown.LimitJointSwing(last, 720f * Dt);
+                for (int i = 0; i < 2; i++)
+                {
+                    Assert.That(Vector3.Distance(shown.Middle[i], last.Middle[i]), Is.LessThan(0.15f), $"{(Limb)i} at {time:F2} s");
+                    Assert.That(Vector3.Distance(shown.Root[i], shown.Middle[i]), Is.EqualTo(BodyModel.UpperArm).Within(0.003f));
+                    Assert.That(Vector3.Distance(shown.Middle[i], shown.End[i]), Is.EqualTo(BodyModel.Forearm).Within(0.003f));
+                }
+                last.CopyFrom(shown);
+            }
+        }
+
+        static float DistanceToSegment(Vector3 point, Vector3 a, Vector3 b) =>
+            Vector3.Distance(point, a + (b - a) * Mathf.Clamp01(Vector3.Dot(point - a, b - a) / (b - a).sqrMagnitude));
+
         [Test]
         public void RandomInputNeverBreaksTheBody()
         {

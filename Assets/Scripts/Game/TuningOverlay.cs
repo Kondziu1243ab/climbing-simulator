@@ -11,6 +11,7 @@ namespace ClimbingSim.Game
         const float ForceScale = 0.8f;
         static readonly string[] LimbNames = { "Lewa ręka", "Prawa ręka", "Lewa noga", "Prawa noga" };
         static readonly Color Good = new Color(0.2f, 0.85f, 0.35f), Bad = new Color(0.9f, 0.15f, 0.1f);
+        static readonly Color TooFar = new Color(0.08f, 0.08f, 0.09f);
 
         [SerializeField] Climber climber;
         [SerializeField] Material lineMaterial;
@@ -102,14 +103,18 @@ namespace ClimbingSim.Game
             {
                 var limb = (Limb)i;
                 if (sim.State(limb) != LimbState.Planted) continue;
-                Color color = Color.Lerp(Bad, Good, Mathf.InverseLerp(GripQuality.Min, 1f, sim.Quality(limb)));
+                Color color = QualityColor(sim.Quality(limb));
                 if (sim.GrabCount > 0 && sim.LastGrabbed == limb)
                     color = Color.Lerp(Color.white, color, (Time.time - climber.LastGrabTime) / 0.25f);
                 coloredHolds[sim.HoldOf(limb)].SetColor(color);
             }
-            if (sim.Candidate >= 0) coloredHolds[sim.Candidate].SetColor(Color.white);
-            if (sim.OutOfReach >= 0) coloredHolds[sim.OutOfReach].SetColor(Bad);
+            // The candidate shows its quality before the grab. The blinking tells it from the holds already taken.
+            if (sim.Candidate >= 0)
+                coloredHolds[sim.Candidate].SetColor(Color.Lerp(QualityColor(sim.CandidateQuality), Color.white, Mathf.PingPong(Time.time * 2.5f, 0.5f)));
+            if (sim.OutOfReach >= 0) coloredHolds[sim.OutOfReach].SetColor(TooFar);
         }
+
+        static Color QualityColor(float quality) => Color.Lerp(Bad, Good, Mathf.InverseLerp(GripQuality.Min, 1f, quality));
 
         void OnGUI()
         {

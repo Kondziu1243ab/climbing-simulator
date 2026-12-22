@@ -17,7 +17,7 @@ namespace ClimbingSim.Editor
     public static class TestBoardsBuilder
     {
         const string ScenePath = "Assets/Scenes/TestBoards.unity";
-        const float BoardSpacing = 6f;
+        const float GapBetweenBoards = 3.6f;
 
         /// <summary>One piece of a hold. The climber touches the hold at the origin, the wall is at z = 0 and the climber at negative z.</summary>
         struct Part
@@ -64,11 +64,15 @@ namespace ClimbingSim.Editor
             sun.transform.rotation = Quaternion.Euler(18f, 25f, 0f);
 
             int count = BoardLayouts.All.Count;
-            float width = count * BoardSpacing;
-            Box("Ground", null, new Vector3((width - BoardSpacing) / 2f, -0.05f, 0f), new Vector3(width + 14f, 0.1f, 14f), dark).isStatic = true;
-
             var boards = new Object[count];
-            for (int i = 0; i < count; i++) boards[i] = CreateBoard(BoardLayouts.All[i], i * BoardSpacing, prefabs, wall, dark);
+            float edge = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                BoardLayout layout = BoardLayouts.All[i];
+                boards[i] = CreateBoard(layout, edge + layout.Width / 2f, prefabs, wall, dark);
+                edge += layout.Width + GapBetweenBoards;
+            }
+            Box("Ground", null, new Vector3(edge / 2f, -0.05f, 0f), new Vector3(edge + 14f, 0.1f, 14f), dark).isStatic = true;
 
             var climber = Component<Climber>(Node("Climber", null));
             SetArray(climber, "boards", boards);
@@ -109,9 +113,9 @@ namespace ClimbingSim.Editor
             float top = 0f;
             foreach (HoldPlacement hold in layout.Holds) top = Mathf.Max(top, hold.Position.y);
             float wallHeight = Mathf.Max(4.4f, top + 0.8f);
-            Box("Wall", board.transform, new Vector3(0f, wallHeight / 2f, 0.1f), new Vector3(2.4f, wallHeight, 0.2f), wall);
+            Box("Wall", board.transform, new Vector3(0f, wallHeight / 2f, 0.1f), new Vector3(layout.Width, wallHeight, 0.2f), wall);
             for (int i = 1; i < wallHeight; i++)    // height marks every metre
-                Box(i + " m", board.transform, new Vector3(0f, i, 0f), new Vector3(2.4f, 0.01f, 0.004f), stripe);
+                Box(i + " m", board.transform, new Vector3(0f, i, 0f), new Vector3(layout.Width, 0.01f, 0.004f), stripe);
 
             var start = new Object[4];
             for (int i = 0; i < layout.Holds.Count; i++)

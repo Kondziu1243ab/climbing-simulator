@@ -43,7 +43,7 @@ Chwyty co 0,35 m w pionie, ręce ±0,25 m, stopnie ±0,20 m od osi. Ruch 1 s i 0
 | **P1** Drabinka z klam, pion | Samo poruszanie. Ma być przyjemne i prawie bez zmęczenia | Góra, energia 0,99 |
 | **P2** Krawądki 20 mm / małe | Mniejszy chwyt męczy szybciej | Góra, 0,95 / 0,86 |
 | **P3** Klamy, stopy na gładkiej ścianie | Nogi są ważniejsze od rąk | Spada w 6. ruchu |
-| **P4** Zegar: ten sam chwyt obrócony co 45° | **Orientacja decyduje** | Wykorzystanie 0,24 prosto, 0,41–0,67 od 90° w górę |
+| **P4** Zegar: ten sam chwyt obrócony co 45° | **Orientacja decyduje** | Wykorzystanie 0,24 prosto, 0,41–0,67 od 90° w górę (Unity: 0,37–0,59) |
 | **P5** Oblaki, pion / 15° | Trzymają, dopóki ciało jest pod nimi | Góra resztką sił, 0,36 / spada od razu |
 | **P6** Przewieszenie: klamy 45°, krawądki 30° | Przewieszenie obciąża ręce | Góra, 0,82 / 0,62 |
 | **P7** Małe krawądki 16°, bez / z odpoczynkiem | Po co szukać klam i strzepywać ręce | Spada w 22. z 28 / góra |

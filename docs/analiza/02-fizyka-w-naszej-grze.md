@@ -59,6 +59,7 @@ Mózgi 2 i zmęczenie piszemy jako **czysty C# bez `MonoBehaviour`**. Da się je
    Warunek twardy: każda trzymająca kończyna sięga swojego chwytu, a ruszająca się sięga celu.
    Szukanie po 6 kierunkach z malejącym krokiem (16 → 2 cm) wystarcza we wszystkich planszach testowych.
    W C# szukanie rusza z bieżącej pozycji bioder i zmienia ją tylko przy wyraźnej poprawie, żeby ciało nie skakało.
+   Pierwszy krok w C# to 25 cm: przy mniejszym biodra zostawały nisko pod podchwytem, choć pół metra wyżej było dużo lżej.
    Próby potrzebują ok. 80 kroków solvera. Przy 30 niedokładność udaje brak równowagi i biodra stają w złym miejscu.
 3. **Kończyny:** analityczne IK dwóch kości, z podpowiedzią kierunku dla łokcia i kolana oraz limitami stawów.
    W Unity robi to `TwoBoneIKConstraint` z Animation Rigging albo własne kilkadziesiąt linii.
@@ -74,6 +75,8 @@ Automatyczne odrywanie stopy zostawiamy na później, bo w wyścigu łatwo odebr
 
 **Limity stawów:** łokieć zgina się najmocniej do ok. 35°, kolano do ok. 30° (kąt wewnętrzny) i żadne z nich nie wchodzi w ścianę.
 Gdy chwyt jest bardzo blisko, odwraca się nadgarstek albo pięta. Chwytu nie blokujemy, bo to psuło ruch.
+Łokieć i przedramię omijają tułów (16 cm od jego osi), gdy dłoń trzyma chwyt po drugiej stronie ciała. Mocno zgięty łokieć potrafi
+zmienić stronę w jednym kroku, więc na obrazie obraca się najwyżej o 720°/s. To tylko wygląd, siły liczymy bez tego.
 
 ### Ciężar ciała, czyli co chroni przed lewitacją
 

@@ -33,7 +33,8 @@ namespace ClimbingSim.Core
         const int ProbeOuter = 4, ProbeInner = 20;
         // Probes stop before full convergence. Without this allowance every step away from the plan looks unbalanced.
         const float ProbeNoise = 0.005f;
-        static readonly float[] SearchSteps = { 0.12f, 0.06f, 0.03f, 0.015f };
+        // Without the long step the hips stay low under a hold that is good only from above.
+        static readonly float[] SearchSteps = { 0.25f, 0.12f, 0.06f, 0.03f, 0.015f };
         static readonly Vector3[] SearchDirections =
             { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
         static readonly Vector3[] Pushes =
@@ -66,6 +67,8 @@ namespace ClimbingSim.Core
         public Vector3 Aim => aim;
         /// <summary>Hold that will be taken when the button is released, or -1.</summary>
         public int Candidate { get; private set; } = -1;
+        /// <summary>How well the candidate suits the present position of the body.</summary>
+        public float CandidateQuality { get; private set; }
         /// <summary>Hold near the aim that the body cannot reach yet, or -1.</summary>
         public int OutOfReach { get; private set; } = -1;
         public float Residual { get; private set; }
@@ -79,17 +82,18 @@ namespace ClimbingSim.Core
             this.holds = holds;
             Up = up;
             Tuning = tuning;
-            float low = float.MaxValue, high = float.MinValue;
+            float low = float.MaxValue, high = float.MinValue, middle = 0f;
             for (int i = 0; i < 4; i++)
             {
                 hold[i] = startHolds[i];
                 tips[i] = holds[hold[i]].Position;
                 low = Mathf.Min(low, tips[i].y);
                 high = Mathf.Max(high, tips[i].y);
+                middle += tips[i].x / 4f;
             }
             plantedMask = 0b1111;
             comOffset = new Vector3(0f, BodyModel.SimpleComHeight, 0f);
-            Hips = ClampToReach(new Vector3(0f, (low + high) / 2f - BodyModel.SimpleComHeight, 0.3f));
+            Hips = ClampToReach(new Vector3(middle, (low + high) / 2f - BodyModel.SimpleComHeight, 0.3f));
             plan = Hips;
             for (int i = 0; i < 40; i++) PlanHips();
             Hips = HipsTarget = plan;
@@ -200,7 +204,7 @@ namespace ClimbingSim.Core
                 float score = distance / Tuning.magnetRadius - 0.3f * grip;
                 if (inReach)
                 {
-                    if (score < best) { best = score; Candidate = h; }
+                    if (score < best) { best = score; Candidate = h; CandidateQuality = grip; }
                 }
                 else if (score < bestFar) { bestFar = score; OutOfReach = h; }
             }

@@ -34,6 +34,8 @@ namespace ClimbingSim.Core
         public string Title { get; }
         /// <summary>Degrees past vertical.</summary>
         public float Overhang { get; }
+        /// <summary>Width of the wall in metres.</summary>
+        public float Width { get; }
         /// <summary>The model ascent must fail here. This is what the board shows.</summary>
         public bool Impossible { get; }
         public IReadOnlyList<HoldPlacement> Holds { get; }
@@ -42,7 +44,7 @@ namespace ClimbingSim.Core
         public Vector3 Up => Quaternion.Euler(-Overhang, 0f, 0f) * Vector3.up;
 
         public BoardLayout(string name, string title, float overhang, IReadOnlyList<HoldPlacement> holds,
-            IReadOnlyList<ClimbMove> moves, bool impossible = false)
+            IReadOnlyList<ClimbMove> moves, bool impossible = false, float width = 2.4f)
         {
             Name = name;
             Title = title;
@@ -50,6 +52,7 @@ namespace ClimbingSim.Core
             Holds = holds;
             Moves = moves;
             Impossible = impossible;
+            Width = width;
         }
 
         public List<HoldData> Data() => Holds.Select(hold => hold.ToData()).ToList();
@@ -69,6 +72,7 @@ namespace ClimbingSim.Core
             Ladder("P2", "krawądki 20 mm, pion", 0f, HoldKind.Edge),
             Ladder("P2m", "małe krawądki, pion", 0f, HoldKind.SmallEdge),
             Ladder("P3", "klamy, stopy na gładkiej ścianie", 0f, HoldKind.Jug, HoldKind.Smear),
+            Clock(),
             Ladder("P5", "oblaki, pion", 0f, HoldKind.Sloper),
             Ladder("P5p", "oblaki, przewieszenie 15° (nie do przejścia)", 15f, HoldKind.Sloper, impossible: true),
             Ladder("P6", "klamy, przewieszenie 45°", 45f, HoldKind.Jug),
@@ -99,6 +103,40 @@ namespace ClimbingSim.Core
                 if (row == restRow) moves.Add(ClimbMove.Rest(10f));
             }
             return new BoardLayout(name, $"{name}: {title}", overhang, holds, moves, impossible);
+        }
+
+        /// <summary>
+        /// P4: five pairs of the same edge, each pair turned by another 45 degrees, left and right mirrored.
+        /// The climber goes right along one row of footholds and compares them.
+        /// </summary>
+        static BoardLayout Clock()
+        {
+            const int stations = 5;
+            const float distance = 0.8f;
+            var holds = new List<HoldPlacement>();
+            for (int k = 0; k < stations; k++)
+            {
+                float x = (k - (stations - 1) / 2f) * distance;
+                holds.Add(new HoldPlacement(HoldKind.Edge, x - 0.25f, FirstHand, -45f * k));
+                holds.Add(new HoldPlacement(HoldKind.Edge, x + 0.25f, FirstHand, 45f * k));
+                holds.Add(new HoldPlacement(HoldKind.Foothold, x - 0.2f, FirstFoot));
+                holds.Add(new HoldPlacement(HoldKind.Foothold, x + 0.2f, FirstFoot));
+            }
+            // Feet first, then hands. The hands never cross. Most other orders lose balance here.
+            var moves = new List<ClimbMove>();
+            for (int here = 0; here < 4 * (stations - 1); here += 4)
+            {
+                int next = here + 4;
+                moves.Add(new ClimbMove(Limb.RightFoot, next + (int)Limb.LeftFoot));
+                moves.Add(new ClimbMove(Limb.LeftFoot, here + (int)Limb.RightFoot));
+                moves.Add(new ClimbMove(Limb.RightFoot, next + (int)Limb.RightFoot));
+                moves.Add(new ClimbMove(Limb.RightHand, next + (int)Limb.LeftHand));
+                moves.Add(new ClimbMove(Limb.LeftHand, here + (int)Limb.RightHand));
+                moves.Add(new ClimbMove(Limb.RightHand, next + (int)Limb.RightHand));
+                moves.Add(new ClimbMove(Limb.LeftHand, next + (int)Limb.LeftHand));
+                moves.Add(new ClimbMove(Limb.LeftFoot, next + (int)Limb.LeftFoot));
+            }
+            return new BoardLayout("P4", "P4: zegar, ta sama krawądka obracana co 45°", 15f, holds, moves, width: 4.4f);
         }
 
         /// <summary>P9: the far jug (index 6) is reachable only after both feet move up (indices 4 and 5).</summary>

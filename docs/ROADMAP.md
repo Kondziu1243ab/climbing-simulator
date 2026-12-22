@@ -7,8 +7,8 @@ są w [docs/analiza](analiza/README.md).
 
 **Etap 2: siły i stabilność.** Etap 1 zamknięty 2026-12-22 na podstawie pomiarów w symulacji. Zostajemy przy IK i solverze.
 
-**Następny krok:** [2.3 P4 Zegar: orientacja chwytu decyduje](plans/etap-2/2.3-p4-zegar.md). Podpunkty 2.1 i 2.2 zamknięte 2026-12-22:
-w grze jest 11 plansz i 7 typów chwytów, a automatyczny gracz sprawdza każdą planszę w testach.
+**Następny krok:** [2.4 P3 Klamy, a stopy na gładkiej ścianie](plans/etap-2/2.4-p3-stopy-na-tarcie.md). Podpunkty 2.1–2.3 zamknięte 2026-12-22:
+w grze jest 12 plansz i 7 typów chwytów, automatyczny gracz sprawdza każdą planszę w testach, a kolor chwytu pokazuje jego jakość przed złapaniem.
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
 sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSAD).
@@ -66,7 +66,7 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 
 - [x] [2.1](plans/etap-2/2.1-cialo-nadaza-za-modelem.md) Ciało nadąża za modelem na trudnych planszach
 - [x] [2.2](plans/etap-2/2.2-chwyty-i-automat-plansz.md) Komplet chwytów i automat do plansz
-- [ ] [2.3](plans/etap-2/2.3-p4-zegar.md) P4 Zegar: orientacja chwytu decyduje
+- [x] [2.3](plans/etap-2/2.3-p4-zegar.md) P4 Zegar: orientacja chwytu decyduje
 - [ ] [2.4](plans/etap-2/2.4-p3-stopy-na-tarcie.md) P3 Klamy, a stopy na gładkiej ścianie
 - [ ] [2.5](plans/etap-2/2.5-p10-drzwi-od-stodoly.md) P10 Drzwi od stodoły, wolna kończyna i obrót bioder
 - [ ] [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) P11 Komin i ściana z kilku płaszczyzn
