@@ -1,0 +1,6 @@
+{
+    "name": "ClimbingSim.Core",
+    "rootNamespace": "ClimbingSim.Core",
+    "references": [],
+    "autoReferenced": true
+}

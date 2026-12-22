@@ -1,0 +1,39 @@
+using ClimbingSim.Core;
+using UnityEngine;
+
+namespace ClimbingSim.Game
+{
+    public sealed class Hold : MonoBehaviour
+    {
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+
+        [SerializeField] HoldType type;
+        [SerializeField] Renderer body;
+        MaterialPropertyBlock block;
+
+        public HoldType Type => type;
+
+        /// <summary>Turning the hold on the wall also turns the direction in which it pushes back.</summary>
+        public HoldData ToData(Board board)
+        {
+            Vector3 d = type.direction;
+            return new HoldData
+            {
+                Position = board.ToWall(transform.position),
+                Direction = board.DirectionToWall(transform.TransformDirection(new Vector3(d.x, d.y, -d.z))),
+                Friction = type.friction,
+                Capacity = type.capacity,
+                ForHands = type.forHands
+            };
+        }
+
+        public void SetColor(Color color)
+        {
+            block ??= new MaterialPropertyBlock();
+            block.SetColor(BaseColor, color);
+            body.SetPropertyBlock(block);
+        }
+
+        void Awake() => SetColor(type.color);
+    }
+}

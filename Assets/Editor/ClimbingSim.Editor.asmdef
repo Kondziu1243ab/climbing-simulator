@@ -1,0 +1,7 @@
+{
+    "name": "ClimbingSim.Editor",
+    "rootNamespace": "ClimbingSim.Editor",
+    "references": ["ClimbingSim.Core", "ClimbingSim.Game"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

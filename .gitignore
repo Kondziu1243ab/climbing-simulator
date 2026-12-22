@@ -139,3 +139,7 @@ crashlytics-build.properties
 
 # Modele w docs/analiza/modele
 __pycache__/
+
+# Lokalna konfiguracja VS Code i skill dopisywany przez pakiet com.unity.pipeline
+/.vscode/
+/.claude/skills/unity-pipeline/

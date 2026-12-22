@@ -1,0 +1,72 @@
+using ClimbingSim.Core;
+using UnityEngine;
+
+namespace ClimbingSim.Game
+{
+    /// <summary>Connects controls, simulation and view for one player.</summary>
+    [DefaultExecutionOrder(-10)]
+    public sealed class Climber : MonoBehaviour
+    {
+        [SerializeField] Board[] boards;
+        [SerializeField] ClimberTuning tuning = new ClimberTuning();
+
+        readonly SkeletonPose previous = new SkeletonPose(), current = new SkeletonPose();
+        int boardIndex, seenGrabs;
+
+        public ClimberControls Controls { get; private set; }
+        public ClimberSimulation Simulation { get; private set; }
+        public ClimberTuning Tuning => tuning;
+        public Board Board => boards[boardIndex];
+        /// <summary>Pose between the last two physics steps, in wall space.</summary>
+        public SkeletonPose SmoothPose { get; } = new SkeletonPose();
+        public float LastGrabTime { get; private set; } = -10f;
+        /// <summary>Increases on every restart, so that others know the simulation is a new one.</summary>
+        public int Attempt { get; private set; }
+
+        void OnEnable()
+        {
+            Controls = new ClimberControls();
+            Restart();
+        }
+
+        void OnDisable() => Controls.Dispose();
+
+        public void Restart()
+        {
+            var holds = Board.ReadHolds();
+            Simulation = new ClimberSimulation(holds, Board.StartIndices(), Board.Up, tuning);
+            seenGrabs = 0;
+            previous.CopyFrom(Simulation.Pose);
+            current.CopyFrom(Simulation.Pose);
+            SmoothPose.CopyFrom(current);
+            Attempt++;
+        }
+
+        public void SelectBoard(int index)
+        {
+            boardIndex = (index % boards.Length + boards.Length) % boards.Length;
+            Restart();
+        }
+
+        void Update()
+        {
+            Controls.Update();
+            if (Controls.NextBoardPressed) SelectBoard(boardIndex + 1);
+            else if (Controls.RestartPressed) Restart();
+        }
+
+        void FixedUpdate()
+        {
+            previous.CopyFrom(Simulation.Pose);
+            Simulation.Step(Controls.Read(), Time.fixedDeltaTime);
+            current.CopyFrom(Simulation.Pose);
+            if (Simulation.GrabCount == seenGrabs) return;
+            seenGrabs = Simulation.GrabCount;
+            LastGrabTime = Time.time;
+            Controls.Rumble(0.07f);
+        }
+
+        void LateUpdate() =>
+            SmoothPose.SetLerp(previous, current, Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime));
+    }
+}

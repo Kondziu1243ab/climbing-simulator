@@ -1,0 +1,6 @@
+{
+    "name": "ClimbingSim.Game",
+    "rootNamespace": "ClimbingSim.Game",
+    "references": ["ClimbingSim.Core", "Unity.InputSystem"],
+    "autoReferenced": true
+}

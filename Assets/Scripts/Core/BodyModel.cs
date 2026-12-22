@@ -1,0 +1,134 @@
+using UnityEngine;
+
+namespace ClimbingSim.Core
+{
+    public enum Limb { LeftHand = 0, RightHand = 1, LeftFoot = 2, RightFoot = 3 }
+
+    public static class LimbExtensions
+    {
+        public static bool IsHand(this Limb limb) => limb <= Limb.RightHand;
+        /// <summary>-1 for left limbs, 1 for right limbs.</summary>
+        public static float Side(this Limb limb) => ((int)limb & 1) == 0 ? -1f : 1f;
+    }
+
+    /// <summary>
+    /// Skeleton 1.75 m tall, 70 kg (docs/analiza/04-plansze-testowe-i-szkielet.md, section 1).
+    /// Segment masses and centres: de Leva 1996.
+    /// </summary>
+    public static class BodyModel
+    {
+        public const float Head = 0.32f, Torso = 0.50f;
+        public const float UpperArm = 0.28f, Forearm = 0.27f, Hand = 0.10f;
+        public const float Thigh = 0.42f, Shank = 0.43f;
+        /// <summary>Ankle to toe, so that hip to toe is 0.94 m.</summary>
+        public const float Foot = 0.09f;
+        public const float ShoulderHalfWidth = 0.19f, HipHalfWidth = 0.09f;
+        public const float ArmReach = UpperArm + Forearm + Hand, LegReach = Thigh + Shank + Foot;
+        public const float ArmFold = 0.15f, LegFold = 0.30f;
+        /// <summary>Hips stay this far from the wall.</summary>
+        public const float MinWallDistance = 0.20f, MaxWallDistance = 0.55f;
+        /// <summary>Centre of mass above the hips in the simplified Python model.</summary>
+        public const float SimpleComHeight = 0.08f;
+
+        public static float Reach(Limb limb) => limb.IsHand() ? ArmReach : LegReach;
+        public static float Fold(Limb limb) => limb.IsHand() ? ArmFold : LegFold;
+
+        /// <summary>Shoulder or hip joint relative to the hips, with an upright torso.</summary>
+        public static Vector3 Root(Limb limb) => limb.IsHand()
+            ? new Vector3(limb.Side() * ShoulderHalfWidth, Torso, 0f)
+            : new Vector3(limb.Side() * HipHalfWidth, 0f, 0f);
+    }
+
+    /// <summary>Joint positions in wall space.</summary>
+    public sealed class SkeletonPose
+    {
+        public Vector3 Hips, Neck, HeadTop, CenterOfMass;
+        /// <summary>Per limb: shoulder/hip, elbow/knee, wrist/ankle, palm/toe.</summary>
+        public readonly Vector3[] Root = new Vector3[4], Middle = new Vector3[4], End = new Vector3[4], Tip = new Vector3[4];
+
+        public void CopyFrom(SkeletonPose other)
+        {
+            Hips = other.Hips; Neck = other.Neck; HeadTop = other.HeadTop; CenterOfMass = other.CenterOfMass;
+            for (int i = 0; i < 4; i++)
+            {
+                Root[i] = other.Root[i]; Middle[i] = other.Middle[i]; End[i] = other.End[i]; Tip[i] = other.Tip[i];
+            }
+        }
+
+        public void SetLerp(SkeletonPose a, SkeletonPose b, float t)
+        {
+            Hips = Vector3.Lerp(a.Hips, b.Hips, t); Neck = Vector3.Lerp(a.Neck, b.Neck, t);
+            HeadTop = Vector3.Lerp(a.HeadTop, b.HeadTop, t); CenterOfMass = Vector3.Lerp(a.CenterOfMass, b.CenterOfMass, t);
+            for (int i = 0; i < 4; i++)
+            {
+                Root[i] = Vector3.Lerp(a.Root[i], b.Root[i], t); Middle[i] = Vector3.Lerp(a.Middle[i], b.Middle[i], t);
+                End[i] = Vector3.Lerp(a.End[i], b.End[i], t); Tip[i] = Vector3.Lerp(a.Tip[i], b.Tip[i], t);
+            }
+        }
+
+        /// <summary>Solves both arms and legs and the centre of mass from the hips, torso rotation and limb tips.</summary>
+        public void Build(Vector3 hips, Quaternion torso, Vector3[] tips)
+        {
+            Hips = hips;
+            Neck = hips + torso * new Vector3(0f, BodyModel.Torso, 0f);
+            HeadTop = Neck + Quaternion.Slerp(Quaternion.identity, torso, 0.5f) * new Vector3(0f, BodyModel.Head, 0f);
+            for (int i = 0; i < 4; i++) SolveLimb((Limb)i, hips + torso * BodyModel.Root((Limb)i), tips[i]);
+            CenterOfMass = ComputeCenterOfMass();
+        }
+
+        void SolveLimb(Limb limb, Vector3 root, Vector3 tip)
+        {
+            int i = (int)limb;
+            bool hand = limb.IsHand();
+            float upper = hand ? BodyModel.UpperArm : BodyModel.Thigh;
+            float lower = hand ? BodyModel.Forearm : BodyModel.Shank;
+            float tipLength = hand ? BodyModel.Hand : BodyModel.Foot;
+
+            // The wrist hangs below the hold and the heel sits off the wall. Near full reach both line up with the limb.
+            Vector3 toRoot = (root - tip).normalized;
+            Vector3 rest = (hand ? new Vector3(0f, -0.8f, 0.6f) : new Vector3(0f, 0.35f, 0.95f)).normalized;
+            float straight = 0f;
+            Vector3 end = tip + rest * tipLength;
+            for (int s = 1; s <= 10 && (root - end).magnitude > (upper + lower) * 0.995f; s++)
+            {
+                straight = s / 10f;
+                end = tip + Vector3.Slerp(rest, toRoot, straight) * tipLength;
+            }
+
+            Vector3 hint = hand ? new Vector3(limb.Side() * 0.6f, -0.7f, 0.5f) : new Vector3(limb.Side() * 0.8f, 0.3f, 1f);
+            Root[i] = root;
+            End[i] = end;
+            Tip[i] = tip;
+            Middle[i] = TwoBone(root, end, upper, lower, hint);
+        }
+
+        /// <summary>Position of the elbow or knee.</summary>
+        public static Vector3 TwoBone(Vector3 root, Vector3 end, float upper, float lower, Vector3 hint)
+        {
+            Vector3 line = end - root;
+            float distance = Mathf.Clamp(line.magnitude, Mathf.Abs(upper - lower) + 1e-3f, upper + lower);
+            Vector3 dir = line.sqrMagnitude > 1e-10f ? line.normalized : Vector3.down;
+            float along = (upper * upper - lower * lower + distance * distance) / (2f * distance);
+            float height = Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
+            Vector3 bend = hint - dir * Vector3.Dot(hint, dir);
+            if (bend.sqrMagnitude < 1e-6f) bend = Vector3.forward - dir * dir.z;
+            return root + dir * along + bend.normalized * height;
+        }
+
+        Vector3 ComputeCenterOfMass()
+        {
+            Vector3 sum = 0.0694f * Vector3.Lerp(Neck, HeadTop, 0.5f) + 0.4346f * Vector3.Lerp(Neck, Hips, 0.43f);
+            float mass = 0.0694f + 0.4346f;
+            for (int i = 0; i < 4; i++)
+            {
+                bool hand = i < 2;
+                float a = hand ? 0.0271f : 0.1416f, b = hand ? 0.0162f : 0.0433f, c = hand ? 0.0061f : 0.0137f;
+                sum += a * Vector3.Lerp(Root[i], Middle[i], hand ? 0.58f : 0.41f)
+                     + b * Vector3.Lerp(Middle[i], End[i], hand ? 0.46f : 0.44f)
+                     + c * Vector3.Lerp(End[i], Tip[i], hand ? 0.79f : 0.44f);
+                mass += a + b + c;
+            }
+            return sum / mass;
+        }
+    }
+}

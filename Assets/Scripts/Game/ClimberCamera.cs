@@ -1,0 +1,35 @@
+using UnityEngine;
+
+namespace ClimbingSim.Game
+{
+    /// <summary>Follows the climber slightly from the side, so the body hides fewer holds. Right stick looks along the route.</summary>
+    [DefaultExecutionOrder(10)]
+    public sealed class ClimberCamera : MonoBehaviour
+    {
+        [SerializeField] Climber climber;
+        [SerializeField] Vector3 offset = new Vector3(1.0f, 0.7f, 3.4f);
+        [SerializeField] float lookHeight = 0.45f;
+        [SerializeField] float smoothTime = 0.25f;
+        [SerializeField] Vector2 lookRange = new Vector2(0.8f, 1.8f);
+
+        Vector3 focus, velocity;
+        Vector2 look, lookVelocity;
+        int attempt = -1;
+
+        void LateUpdate()
+        {
+            Vector3 target = climber.SmoothPose.Hips;
+            target.z = 0f;
+            bool jump = attempt != climber.Attempt;
+            attempt = climber.Attempt;
+            focus = jump ? target : Vector3.SmoothDamp(focus, target, ref velocity, smoothTime);
+            look = Vector2.SmoothDamp(look, climber.Controls.Look * lookRange, ref lookVelocity, 0.15f);
+
+            Board board = climber.Board;
+            Vector3 center = focus + new Vector3(look.x, look.y, 0f);
+            Vector3 position = board.ToWorld(center + offset);
+            transform.SetPositionAndRotation(position,
+                Quaternion.LookRotation(board.ToWorld(center + Vector3.up * lookHeight) - position, Vector3.up));
+        }
+    }
+}

@@ -4,9 +4,10 @@
 
 ## Teraz
 
-**Etap 1: Unity, szkielet i ruch kończyn.** Research jest zamknięty. Projekt Unity jeszcze nie istnieje.
+**Etap 1: Unity, szkielet i ruch kończyn.** Plansze P1 i P9 działają w edytorze (testy i przejście symulowanym padem).
 
-**Następny krok:** instalacja Unity na komputerze właściciela i utworzenie projektu.
+**Następny krok:** właściciel ocenia ruch z padem w ręku: czy sprawia frajdę i czy czuć ciężar. Scena: `Assets/Scenes/TestBoards.unity`.
+Od tej oceny zależy, czy zostajemy przy obecnej architekturze.
 
 ## Etapy
 
@@ -38,20 +39,20 @@ Plansze P1–P11 opisuje [dokument 04](analiza/04-plansze-testowe-i-szkielet.md)
 
 ### 1. Unity, szkielet i ruch kończyn
 
-- [ ] Instalacja Unity i utworzenie projektu
-- [ ] Szkielet z kapsuł o wymiarach z dokumentu 04
-- [ ] Jeden pad: wybór kończyny, celowanie, chwyt
-- [ ] Mózg 1: biodra i IK
-- [ ] Podgląd do strojenia
-- [ ] Plansza P1 (klamy w pionie) i P9 (daleki chwyt)
+- [x] Instalacja Unity i utworzenie projektu
+- [x] Szkielet z kapsuł o wymiarach z dokumentu 04
+- [x] Jeden pad: wybór kończyny, celowanie, chwyt
+- [x] Port `effort_solver.py` na C# z tymi samymi testami (przeniesiony z etapu 2, bo na nim opiera się wybór bioder)
+- [x] Mózg 1: biodra i IK
+- [x] Podgląd do strojenia: strzałki sił, środek ciężkości, kolor jakości chwytu, suwaki
+- [x] Plansza P1 (klamy w pionie) i P9 (daleki chwyt)
+- [ ] Ocena właściciela na padzie
 
 **Gotowe, gdy:** samo ruszanie kończynami sprawia frajdę i czuć ciężar ciała. Jeśli postać „lewituje",
 wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 
 ### 2. Siły i stabilność
 
-- [ ] Port `effort_solver.py` na C# z tymi samymi testami
-- [ ] Strzałki sił i kolor jakości chwytu w podglądzie
 - [ ] Plansze P3, P4, P10, P11
 
 **Gotowe, gdy:** testy C# dają wyniki modelu, a gracz bez tłumaczenia widzi, czemu pozycja jest zła.
@@ -99,6 +100,7 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 | 2026-12-21 | Po odpadnięciu gracza zatrzymuje lina. |
 | 2026-12-21 | Magnezja: na start 3 użycia. Szczegóły później. |
 | 2026-12-21 | Długość ścianki i liczba rund: odłożone. |
+| 2026-12-22 | Port solvera sił przeniesiony z etapu 2 do etapu 1. |
 
 ## Jak aktualizować
 

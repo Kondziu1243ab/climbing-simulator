@@ -5,7 +5,7 @@ Gra na PC, sterowana padami, w Unity. Dwie osoby spotykają się przy ściankach
 Wspinaczka wzorowana na **Cairn**: gracz przełącza się między kończynami i steruje każdą ręką i nogą osobno.
 Gracze nie mogą sobie przeszkadzać. Postać będzie realistyczna.
 
-**Etap: Unity z planszami testowymi i szkieletem postaci** (research fizyki zamknięty). Dalej: wyścig → grafika na samym końcu.
+**Etap: Unity z planszami testowymi i szkieletem postaci** (P1 i P9 czekają na ocenę właściciela na padzie). Dalej: wyścig → grafika na samym końcu.
 Długością ścianki i liczbą rund na razie się nie zajmujemy.
 
 Z użytkownikiem rozmawiamy po polsku. Dokumenty po polsku, nazwy w kodzie po angielsku.
@@ -27,9 +27,11 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
 - `docs/ROADMAP.md`: etapy projektu, stan prac i decyzje właściciela.
 - `docs/analiza/`: research i decyzje projektowe, spis w `docs/analiza/README.md`. Nowe analizy trafiają tutaj.
 - `docs/analiza/modele/`: modele fizyki w Pythonie z testami, wzorce do portu na C#. Po każdej zmianie uruchom wszystkie trzy.
-- Projekt Unity **jeszcze nie istnieje**, trzeba zainstalować Unity na komputerze użytkownika. Projekt powstanie w katalogu
-  głównym repo (`Assets/`, `Packages/`, `ProjectSettings/`), bo do tego jest dopasowany `.gitignore`. Do utworzenia
-  służy skill `new-unity-project`.
+- Projekt Unity 6000.7.1f1 (URP) leży w katalogu głównym repo:
+  - `Assets/Scripts/Core/`: solver sił, szkielet i symulacja wspinacza, bez `MonoBehaviour`. Testy w `Assets/Tests/EditMode/`.
+  - `Assets/Scripts/Game/`: pad, chwyty, widok z kapsuł, kamera, podgląd do strojenia.
+  - `Assets/Editor/TestBoardsBuilder.cs`: buduje scenę `TestBoards` z `BoardLayouts` (menu *Climbing → Rebuild Test Boards*).
+    Nadpisuje scenę, więc układ plansz zmieniaj w `BoardLayouts`, a nie ręcznie.
 
 ## Zasady pracy
 
