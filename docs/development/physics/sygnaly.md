@@ -8,7 +8,7 @@ Kod: `ClimberFeedback` (liczy sygnały 0–1), `FeedbackMotion` (rusza obrazem),
 | Sygnał | Kiedy | Co widać |
 |---|---|---|
 | `Tremble` | `Use` od 0,6 do 1,0 | łokieć lub kolano rusza się do 6 mm, nadgarstek do 3 mm, 8–10 razy na sekundę |
-| `Slip` stopy | stopa na granicy tarcia (od 0,9) **i** ręka przez nią drży | stopa zjeżdża o 8 cm i wraca, czerwony okrąg |
+| `Slip` stopy | stopa na granicy tarcia (od 0,9) albo bez oparcia, na przykład na odwróconym stopniu, **i** ręka przez nią drży | stopa zjeżdża o 8 cm i wraca, czerwony okrąg |
 | `Slip` dłoni | ręka drży, a żadna stopa nie jest winna | dłoń osuwa się o 1,5 cm, czerwony okrąg |
 | `Sway` | `Wobble` od 0,03 do 0,15 | biodra powoli się kołyszą, do 3,5 cm |
 | `Opening` | ciało się obraca | odwraca się od ściany jak drzwi |

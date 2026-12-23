@@ -126,6 +126,9 @@ kończyny (dla ręki bark → dłoń, dla nogi stopa → biodro) wystaje poza st
 `jakość = 0,35 + 0,65 · max(0, cos(kąt))`. To odpowiednik „Grip 0–1" z podglądu Cairn. Bez tego chwyt
 odwrócony do góry nogami trzyma jak prosty.
 
+**Stopa na chwycie po ręce** ma własną siłę i kierunek odchylony od ściany (`|z|` zamiast `z`). Palce hakują się za krawędź, a but stoi na chwycie
+i opiera się czubkiem o ścianę. Liczby: [`modele/chwyty.py`](modele/chwyty.py).
+
 | Miara | Znaczenie | Skutek w grze |
 |---|---|---|
 | `load_i / cap_i` | Jak blisko granicy jest chwyt **teraz** | Drżenie, zużycie energii |

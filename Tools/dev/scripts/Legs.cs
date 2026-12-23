@@ -11,7 +11,8 @@ using UnityEngine;
 /// </summary>
 public static class Legs
 {
-    static readonly (string Name, float Air)[] Tempos = { ("0,3 s", 0f), ("0,6 s", 0.6f), ("1 s", 1f) };
+    // How long the limb is in the air at least. Without a break one move takes about half a second.
+    static readonly (string Name, float Air)[] Tempos = { ("bez przerw", 0f), ("0,6 s", 0.6f), ("1 s", 1f) };
     // Rows of the parts of SpeedWall, in the order of the wall.
     static readonly (string Name, int Rows)[] Parts =
         { ("rozgrzewka", 5), ("zygzak", 8), ("boczne", 6), ("tarcie", 8), ("dalekie", 5), ("małe kraw.", 9), ("skośne", 8), ("sprint", 99) };
@@ -55,7 +56,7 @@ public static class Legs
     static BoardLayout Lowered(float down)
     {
         BoardLayout wall = SpeedWall.Layout;
-        var holds = wall.Holds.Select(h => HoldCatalog.Get(h.Kind).Data.ForHands ? h
+        var holds = wall.Holds.Select(h => HoldCatalog.Get(h.Kind).ForHands ? h
             : new HoldPlacement(h.Kind, h.Position.x, h.Position.y - down, h.Rotation)).ToList();
         return new BoardLayout(wall.Name, wall.Title, 0f, holds, wall.Moves, width: 3f, finish: wall.Finish);
     }

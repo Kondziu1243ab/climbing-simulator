@@ -16,7 +16,7 @@ import numpy as np
 
 import effort_solver as es
 import fatigue_model as fm
-from chwyty import HOLDS
+from chwyty import HOLDS, capacity, direction
 
 es.OUTER, es.INNER = 5, 40  # 200 krokow: blad sily do ok. 0.01 BW, wystarcza do prob pozy
 
@@ -49,12 +49,12 @@ class Hold:
         return np.array([self.x, self.y, 0.0])
 
     def contact(self, limb, com, scale=1.0):
-        g, mu, cap = HOLDS[self.type]
+        g, mu = direction(self.type, limb), HOLDS[self.type][1]
         a = np.radians(self.rot)
         g = (g[0] * np.cos(a) - g[1] * np.sin(a), g[0] * np.sin(a) + g[1] * np.cos(a), g[2])
         out = self.p - (com + ROOT[limb])                  # bark -> dlon albo biodro -> stopa
         q = es.quality(g, mu, out if limb[1] == "H" else -out)
-        return es.Contact(limb, "hand" if limb[1] == "H" else "foot", tuple(self.p), g, mu, cap * scale * q)
+        return es.Contact(limb, "hand" if limb[1] == "H" else "foot", tuple(self.p), g, mu, capacity(self.type, limb) * scale * q)
 
 
 def up_vector(deg):
@@ -211,6 +211,12 @@ def static(holds, angle):
     return res, max(use.values()), com
 
 
+def one_hand(foot):
+    """Ile swojej granicy zuzywa jedna reka na klamie, gdy obie stopy stoja na danym chwycie."""
+    holds = {"RH": Hold("Jug", .25, 1.5), "LF": Hold(foot, -.2, .1), "RF": Hold(foot, .2, .1)}
+    return evaluate(find_pose(np.array([0, .9, .3]), holds, FRESH, 0), holds, FRESH, 0)[3]["RH"]
+
+
 def clock(rot, angle):
     feet = {"LF": Hold("Foothold", -.2, .1), "RF": Hold("Foothold", .2, .1)}
     return static({"LH": Hold("Edge", -.25, 1.5, -rot), "RH": Hold("Edge", .25, 1.5, rot), **feet}, angle)
@@ -232,6 +238,9 @@ BOARDS = {
     "P2  krawadki 20 mm, pion": (*L("Edge", "Foothold", 5),),
     "P2m male krawadki, pion": (*L("SmallEdge", "Foothold", 5),),
     "P3  klamy, stopy na tarcie": (*L("Jug", "Smear", 5),),
+    "P3m klamy, male stopnie": (*L("Jug", "SmallFoothold", 5),),
+    "P3k klamy, stopy na klamach": (*L("Jug", "Jug", 5),),
+    "P3e klamy, stopy na krawadkach": (*L("Jug", "Edge", 5),),
     "P4n krawadki odwrocone (180 st.)": (*L("Edge", "Foothold", 5, hand_rot=(180, 180)),),
     "P5  oblaki, pion": (*L("Sloper", "Foothold", 5),),
     "P5p oblaki, przewieszenie 15 st.": (*L("Sloper", "Foothold", 5), 15),
@@ -262,6 +271,8 @@ def main():
     dial = {rot: clock(rot, 15)[1] for rot in (0, 45, 90, 135, 180)}
     print("\nP4 zegar, krawadka 20 mm, 15 st. przewieszenia, wykorzystanie chwytu wg obrotu:",
           "  ".join(f"{k} st.={v:.2f}" for k, v in dial.items()))
+    support = {k: one_hand(k) for k in ("Jug", "Foothold", "Edge", "SmallFoothold", "Smear")}
+    print("Jedna reka na klamie, stopy na:", "  ".join(f"{k}={v:.2f}" for k, v in support.items()))
     J, F = (lambda x: Hold("Jug", x, 1.5)), (lambda x: Hold("Foothold", x, .1))
     centre = np.array([0, .8, .3])
     same, diag = ({"LH": J(-.25), "LF": F(-.2)}, {"LH": J(-.25), "RF": F(.2)})
@@ -276,6 +287,11 @@ def main():
         "trudnosc w pionie: klamy < krawadki 20 mm < male krawadki":
             R["P1"].min_energy > R["P2"].min_energy > R["P2m"].min_energy,
         "zle stopnie bola nawet na klamach": R["P3"].min_energy < R["P1"].min_energy - .15,
+        "gorszy stopien obciaza reke: duzy < maly < tarcie":
+            1.5 * support["Foothold"] < 1.2 * support["SmallFoothold"] < support["Smear"],
+        "stopa na chwycie po rece: klama jak duzy stopien, krawadka jak maly":
+            support["Jug"] < 1.1 * support["Foothold"] and support["Edge"] < 1.1 * support["SmallFoothold"]
+            and R["P3k"].status == R["P3e"].status == R["P3m"].status == "gora",
         "orientacja: odwrocony chwyt meczy wyraznie mocniej": R["P4n"].min_energy < R["P2"].min_energy - .1,
         "zegar: obrot o 90 st. i wiecej jest wyraznie gorszy": min(dial[90], dial[135], dial[180]) > 1.5 * dial[0],
         "oblak trzyma w pionie dluzej niz w przewieszeniu": R["P5"].step > R["P5p"].step,

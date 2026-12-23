@@ -145,13 +145,13 @@ namespace ClimbingSim.Core
             for (int h = 0; h < body.Holds.Count; h++)
             {
                 HoldData hold = body.Holds[h];
-                if (hold.ForHands != hand || IsTaken(h, limb)) continue;
+                if (!hold.IsFor(limb.Id) || IsTaken(h, limb)) continue;
                 Vector3 point = body.GripPoint(limb, h), axis = point - root;
                 float distance = (point - body.Aim).magnitude;
                 bool inReach = axis.magnitude <= limb.Reach - ClimberBody.ReachMargin + ReachRounding;
                 if (inReach) distance = Mathf.Min(distance, (point - reachable).magnitude);
                 if (distance > magnet) continue;
-                float grip = GripQuality.Evaluate(hold.Direction, hold.Friction, hand ? axis : -axis);
+                float grip = GripQuality.Evaluate(hold.DirectionFor(limb.Id), hold.Friction, hand ? axis : -axis);
                 float score = distance / magnet - 0.3f * grip + (body.IsShared(limb, h) ? SharedPenalty : 0f);
                 if (inReach)
                 {
@@ -162,11 +162,11 @@ namespace ClimbingSim.Core
             if (Candidate >= 0) OutOfReach = -1;
         }
 
-        bool IsTaken(int hold, LimbData except)
+        /// <summary>One limb on one hold, only two hands share a wide one. A foot next to a hand would stand on its fingers.</summary>
+        bool IsTaken(int hold, LimbData by)
         {
-            if (body.Holds[hold].TwoHands) return false;
             foreach (LimbData limb in body.Limbs)
-                if (limb != except && limb.Hold == hold) return true;
+                if (limb != by && limb.Hold == hold && !(body.Holds[hold].TwoHands && limb.Id.IsHand() && by.Id.IsHand())) return true;
             return false;
         }
 

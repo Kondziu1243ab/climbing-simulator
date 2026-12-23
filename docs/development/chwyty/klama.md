@@ -19,6 +19,7 @@ Prawie zawsze, także lekko z boku. Przy obróconej do góry nogami trzeba wejś
 | Kierunek | (0, 1, −0,5) | szacunek: krawędź pozwala ciągnąć też od ściany |
 | Tarcie | 0,9 | szacunek |
 | Siła | 1,0 BW | szacunek: na jednej ręce da się na niej zawisnąć |
+| Siła stopy | 1,5 BW | szacunek, [stopa na chwycie](stopa-na-chwycie.md) |
 | Dwie ręce | tak | 12 cm: każda dłoń ma swoją połowę |
 | Trudność | 33% | najłatwiejsza ze wszystkich |
 
@@ -33,6 +34,7 @@ Prawie zawsze, także lekko z boku. Przy obróconej do góry nogami trzeba wejś
 | Obrót co 45°, ciało w miejscu, 20° | 23 · 23 · 26 · 32 · 35 · 28 · 24 · 23% |
 | Postój | spokojny, bez drżenia |
 | Dwie ręce na jednym chwycie | mieszczą się, bez drżenia |
+| Obie stopy na tym chwycie, jedna ręka na klamie, pion | ręka zużywa 28% granicy |
 
 ## Do zapamiętania
 

@@ -2,6 +2,8 @@
 
 **Kod:** `Foothold` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze
 
+![Obie stopy na dużych stopniach. Z prawej buty z boku: stoją czubkiem](zdjecia/duzy-stopien.jpg)
+
 ## Jak wygląda i jak się go łapie
 
 Półka na przód buta: 6 × 3 cm i 4 cm głębokości.
@@ -27,5 +29,6 @@ Prawie zawsze. Najlepiej, gdy biodra są nad nim, a noga się prostuje.
 | Obrót co 45°, ciało w miejscu, 20° | 23 · 24 · 37 · 50 · 51 · 50 · 39 · 24% |
 | Postój | spokojny, bez drżenia |
 
-**Do sprawdzenia w grupie 3:** gdy stopnie są do góry nogami, drżą ręce i to je wini obraz, a winne są stopy. Stopa bez obciążenia nie liczy się
-jako śliska. Na naszych ścianach takich stopni nie ma.
+## Do zapamiętania
+
+Na stopniu do góry nogami drżą ręce, a czerwony okrąg pokazuje stopę. Wcześniej winił ręce, bo stopa bez obciążenia nie liczyła się jako śliska.

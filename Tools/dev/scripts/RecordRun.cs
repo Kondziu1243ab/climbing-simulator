@@ -24,7 +24,7 @@ public static class RecordRun
     const float SheetStep = 0.45f;
     // The group of holds that is worked on now. Every board gives a row of pictures, each taken after one of these moves (see HoldLab.Build).
     // The boards with both hands on one hold show mostly that. One picture is also saved alone, for the card of the hold.
-    const HoldGroup Group = HoldGroup.Directions;
+    const HoldGroup Group = HoldGroup.Feet;
     static readonly int[] OneHand = { 2, 5, 7, 9, 11, 17, 19, 22 }, TwoHands = { 2, 9, 19, 21, 22, 23, 25, 27 };
     const int OneHandPhoto = 7, TwoHandsPhoto = 23;
     const int SheetColumns = 8, SheetWidth = 480;
@@ -91,7 +91,7 @@ public static class RecordRun
                 last = null;
                 boardBegin = Time.time;
                 taken = i * SheetColumns;
-                bool shared = uses[i].Spec.Data.TwoHands && !uses[i].IsTurned;
+                bool shared = uses[i].Spec.Data.TwoHands && uses[i].IsType;
                 shots = shared ? TwoHands : OneHand;
                 photoMove = shared ? TwoHandsPhoto : OneHandPhoto;
                 photo = $"Recordings/{uses[i].Name}.jpg";
@@ -117,7 +117,7 @@ public static class RecordRun
         return label;
     }
 
-    /// <summary>In the game the head hides the hands. The right part of the film shows them from the side.</summary>
+    /// <summary>In the game the head hides the hands, and the wall the shoes. The right part of the film shows the limbs of this group from the side.</summary>
     static Camera SideCamera()
     {
         var camera = new GameObject("SideCamera").AddComponent<Camera>();
@@ -132,11 +132,12 @@ public static class RecordRun
 
     static void MoveSideCamera()
     {
-        Vector3 hands = climber.SmoothPose.Hips + new Vector3(0f, 0.5f, 0f);
-        hands.z = 0.15f;
+        bool feet = Group == HoldGroup.Feet;
+        Vector3 middle = climber.SmoothPose.Hips + new Vector3(0f, feet ? -0.6f : 0.5f, 0f);
+        middle.z = 0.15f;
         side.targetTexture = picture;
-        Vector3 from = climber.Board.ToWorld(hands + new Vector3(1.5f, 0.7f, 0.75f));
-        side.transform.SetPositionAndRotation(from, Quaternion.LookRotation(climber.Board.ToWorld(hands) - from, Vector3.up));
+        Vector3 from = climber.Board.ToWorld(middle + new Vector3(1.5f, feet ? 0.35f : 0.7f, 0.75f));
+        side.transform.SetPositionAndRotation(from, Quaternion.LookRotation(climber.Board.ToWorld(middle) - from, Vector3.up));
     }
 
     /// <summary>Climbs all moves. A missed one is tried again, like a person would.</summary>

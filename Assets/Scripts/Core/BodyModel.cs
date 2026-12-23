@@ -124,7 +124,7 @@ namespace ClimbingSim.Core
         }
 
         /// <summary>Solves both arms and legs and the centre of mass from the hips, their turn, torso rotation and limb tips.</summary>
-        /// <param name="grips">For both hands: which way the hold pushes, in the plane of the wall. Shorter than 1 on the way from one hold to another.</param>
+        /// <param name="grips">For every limb: which way its hold pushes, for a hand in the plane of the wall. Shorter than 1 on the way from one hold to another.</param>
         /// <param name="dt">Time since the last pose. Elbows, knees and wrists go on from there. Without it the pose is a new one.</param>
         public void Build(Vector3 hips, Quaternion body, Quaternion torso, Vector3[] tips, Vector3[] grips = null, float dt = float.PositiveInfinity)
         {
@@ -132,7 +132,7 @@ namespace ClimbingSim.Core
             Facing = body * Vector3.back;
             Neck = hips + torso * new Vector3(0f, BodyModel.Torso, 0f);
             HeadTop = Neck + Quaternion.Slerp(body, torso, 0.5f) * new Vector3(0f, BodyModel.Head, 0f);
-            for (int i = 0; i < 4; i++) SolveLimb((Limb)i, hips + torso * BodyModel.Root((Limb)i), tips[i], i < 2 && grips != null ? grips[i] : Vector3.up, body, dt);
+            for (int i = 0; i < 4; i++) SolveLimb((Limb)i, hips + torso * BodyModel.Root((Limb)i), tips[i], grips != null ? grips[i] : Vector3.up, body, dt);
             CenterOfMass = ComputeCenterOfMass();
         }
 
@@ -150,11 +150,11 @@ namespace ClimbingSim.Core
 
             // The fingers hook the side that holds, so the wrist is on the other one: below a jug, on the inner side of a side pull.
             // It comes over the hold when the shoulder is on the side that holds. Under an undercling the hand lies almost flat, palm up.
-            // The heel sits off the wall.
+            // The heel sits off the wall: on an edge a bit above the toes, on a flat wall below them, so that the front of the shoe lies on it.
             float over = Mathf.InverseLerp(-0.4f, 0.6f, Vector3.Dot(toRoot, grip)), flat = Mathf.Lerp(1f, 0.3f, -grip.y);
             Vector3 rest = hand
                 ? grip * (Mathf.Lerp(-0.8f, 0.3f, over) * flat) + Vector3.forward * Mathf.Lerp(0.6f, 0.95f, over)
-                : new Vector3(0f, 0.35f, 0.95f);
+                : new Vector3(0f, Mathf.Lerp(0.35f, -0.5f, Mathf.InverseLerp(0.5f, 1f, grip.z)), 0.95f);
             // A stretched limb pulls them into its line, a folded one pushes them away from the body.
             float fold = (hand ? BodyModel.MinElbowAngle : BodyModel.MinKneeAngle) * Mathf.Deg2Rad;
             float narrow = Opening(Mathf.Sqrt(upper * upper + lower * lower - 2f * upper * lower * Mathf.Cos(fold)));

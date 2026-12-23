@@ -12,7 +12,7 @@ namespace ClimbingSim.Core
         readonly ClimberBody body;
         readonly HipPlanner planner;
         readonly Balance balance;
-        readonly Vector3[] tips = new Vector3[4], grips = { Vector3.up, Vector3.up };
+        readonly Vector3[] tips = new Vector3[4], grips = { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
         Vector3 jolt, torsoAngles, torsoVelocity;
         float turnVelocity, pushStrength = 1f;
 
@@ -199,18 +199,24 @@ namespace ClimbingSim.Core
 
         void BuildSkeleton(Quaternion torso, float dt)
         {
-            for (int i = 0; i < 4; i++) tips[i] = body.Limbs[i].Tip;
-            for (int i = 0; i < 2; i++) grips[i] = Vector3.MoveTowards(grips[i], GripOf(body.Limbs[i]), SkeletonPose.GripSpeed * dt);
+            for (int i = 0; i < 4; i++)
+            {
+                tips[i] = body.Limbs[i].Tip;
+                grips[i] = Vector3.MoveTowards(grips[i], GripOf(body.Limbs[i]), SkeletonPose.GripSpeed * dt);
+            }
             body.Pose.Build(body.Hips, body.Rotation, torso, tips, grips, dt);
         }
 
-        /// <summary>Which way the hold of a hand pushes, in the plane of the wall. Without a hold the hand is ready for an ordinary one.</summary>
-        Vector3 GripOf(LimbData hand)
+        /// <summary>
+        /// Which way the hold of a limb pushes. For a hand only in the plane of the wall: the rest does not turn it.
+        /// Without a hold the limb is ready for an ordinary one.
+        /// </summary>
+        Vector3 GripOf(LimbData limb)
         {
-            int hold = body.NextHold(hand);
-            if (hand.State == LimbState.Free || hold < 0) return Vector3.up;
-            Vector3 way = body.Holds[hold].Direction;
-            way.z = 0f;
+            int hold = body.NextHold(limb);
+            if (limb.State == LimbState.Free || hold < 0) return Vector3.up;
+            Vector3 way = body.Holds[hold].DirectionFor(limb.Id);
+            if (limb.Id.IsHand()) way.z = 0f;
             return way.magnitude < 0.1f ? Vector3.up : way.normalized;
         }
 

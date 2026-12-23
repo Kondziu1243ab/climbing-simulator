@@ -8,13 +8,15 @@ namespace ClimbingSim.Core
         static readonly Vector3[] Pushes =
             { new Vector3(0.1f, 0, 0), new Vector3(-0.1f, 0, 0), new Vector3(0, 0, 0.1f), new Vector3(0, 0, -0.1f) };
 
-        // Less than this (BW) is a limb that only touches its hold.
+        // How much the way of the limb itself counts next to its load (BW). It decides only when the limb hardly touches its hold.
         const float UnloadedForce = 0.02f;
 
         readonly ClimberBody body;
         readonly EffortSolver moving = new EffortSolver(), probe = new EffortSolver();
         readonly Contact[] contacts = new Contact[4];
         readonly LimbData[] holding = new LimbData[4];
+        /// <summary>Which way each of them can push the body: an arm pulls it to the hand, a leg pushes it off the foot.</summary>
+        readonly Vector3[] along = new Vector3[4];
         readonly float[] wobbleSamples = new float[4];
         int wobbleIndex;
 
@@ -42,8 +44,10 @@ namespace ClimbingSim.Core
                 limb.Force = Vector3.zero;
                 limb.Use = limb.Slip = 0f;
                 if (limb.State != LimbState.Planted) continue;
-                contacts[count] = body.ContactOf(limb, body.Hips + body.Root(limb));
-                limb.Quality = contacts[count].Capacity / body.Holds[limb.Hold].Capacity;
+                Vector3 root = body.Hips + body.Root(limb);
+                contacts[count] = body.ContactOf(limb, root);
+                along[count] = (limb.Id.IsHand() ? contacts[count].Position - root : root - contacts[count].Position).normalized;
+                limb.Quality = contacts[count].Capacity / body.Holds[limb.Hold].Capacity(limb.Id);
                 holding[count++] = limb;
             }
 
@@ -57,9 +61,9 @@ namespace ClimbingSim.Core
             {
                 holding[c].Force = moving.Forces[c];
                 holding[c].Use = moving.Forces[c].magnitude / contacts[c].Capacity;
-                HoldData hold = body.Holds[holding[c].Hold];
-                if (moving.Forces[c].magnitude > UnloadedForce)
-                    holding[c].Slip = Vector3.Angle(moving.Forces[c], hold.Direction) * Mathf.Deg2Rad / Mathf.Atan(hold.Friction);
+                // A limb that carries nothing has no force to judge. It would push along itself, and on a foothold turned upside down it slips off.
+                Vector3 way = moving.Forces[c] + along[c] * UnloadedForce;
+                holding[c].Slip = Vector3.Angle(way, contacts[c].Direction) * Mathf.Deg2Rad / Mathf.Atan(contacts[c].Friction);
             }
 
             StillResidual = Still.Solve(contacts, count, com, body.Up, outer, inner, warm);

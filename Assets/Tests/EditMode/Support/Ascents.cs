@@ -185,7 +185,8 @@ namespace ClimbingSim.Core.Tests
         }
 
         // Jugs and large footholds: the strongest ones, on which nothing holds the body down.
-        bool IsGood(ClimberSimulation sim, Limb limb) => sim.State(limb) == LimbState.Planted && holds[sim.HoldOf(limb)].Capacity >= 1f;
+        bool IsGood(ClimberSimulation sim, Limb limb) =>
+            sim.State(limb) == LimbState.Planted && holds[sim.HoldOf(limb)].Capacity(limb) >= (limb.IsHand() ? 1f : 1.5f);
 
         string At(string what) => what == null ? null : $"{what} at {steps * TestClimb.Dt:F2} s";
 

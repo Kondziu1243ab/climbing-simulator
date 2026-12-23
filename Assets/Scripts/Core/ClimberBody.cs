@@ -134,8 +134,9 @@ namespace ClimbingSim.Core
         {
             HoldData h = Holds[hold];
             Vector3 point = GripPoint(limb, hold), axis = point - root;
-            float q = GripQuality.Evaluate(h.Direction, h.Friction, limb.Id.IsHand() ? axis : -axis);
-            return new Contact { Position = point, Direction = h.Direction, Friction = h.Friction, Capacity = h.Capacity * q };
+            Vector3 direction = h.DirectionFor(limb.Id);
+            float q = GripQuality.Evaluate(direction, h.Friction, limb.Id.IsHand() ? axis : -axis);
+            return new Contact { Position = point, Direction = direction, Friction = h.Friction, Capacity = h.Capacity(limb.Id) * q };
         }
 
         /// <summary>Moves the hips until every planted limb reaches its hold.</summary>

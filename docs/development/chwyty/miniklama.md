@@ -19,6 +19,7 @@ Jak klama, tylko mniej wybacza ciągnięcie od ściany.
 | Kierunek | (0, 1, −0,3) | szacunek, między klamą a krawądką |
 | Tarcie | 0,75 | szacunek, jak wyżej |
 | Siła | 0,9 BW | szacunek: przy 3–4 cm głębokości siła już nie rośnie, więc odejmujemy mało |
+| Siła stopy | 1,2 BW | szacunek, [stopa na chwycie](stopa-na-chwycie.md) |
 | Dwie ręce | nie | 8 cm to szerokość jednej dłoni |
 | Trudność | 39% | trudniejsza niż klama, łatwiejsza niż krawądka |
 
@@ -32,3 +33,4 @@ Jak klama, tylko mniej wybacza ciągnięcie od ściany.
 | Obie ręce w pionie | 19% |
 | Obrót co 45°, ciało w miejscu, 20° | 25 · 27 · 34 · 53 · 65 · 42 · 30 · 26% |
 | Postój | spokojny, bez drżenia |
+| Obie stopy na tym chwycie, jedna ręka na klamie, pion | ręka zużywa 34% granicy |

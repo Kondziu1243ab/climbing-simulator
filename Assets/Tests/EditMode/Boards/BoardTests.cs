@@ -114,9 +114,9 @@ namespace ClimbingSim.Core.Tests
             {
                 List<HoldData> holds = board.Data();
                 for (int i = 0; i < 4; i++)
-                    if (board.Start[i] >= 0) Assert.That(holds[board.Start[i]].ForHands, Is.EqualTo(i < 2), $"{board.Name}, start {i}");
+                    if (board.Start[i] >= 0) Assert.That(holds[board.Start[i]].IsFor((Limb)i), $"{board.Name}, start {i}");
                 foreach (ClimbMove move in board.Moves.Where(move => move.Hold >= 0))
-                    Assert.That(holds[move.Hold].ForHands, Is.EqualTo(move.Limb <= Limb.RightHand), $"{board.Name}, hold {move.Hold}");
+                    Assert.That(holds[move.Hold].IsFor(move.Limb), $"{board.Name}, hold {move.Hold}");
             }
         }
     }

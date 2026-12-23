@@ -19,6 +19,7 @@ Tylko z ciałem dokładnie pod chwytem i dobrymi stopniami.
 | Kierunek | (0, 1, −0,2) | szacunek, jak krawądka |
 | Tarcie | 0,5 | szacunek, trochę mniej niż krawądka 20 mm. Do 2026-12-23: 0,45 |
 | Siła | 0,6 BW | do 2026-12-23: 0,45. **Pomiar proporcji**: 1 cm daje 87% siły 2 cm ([Amca 2015](badania.md#krawądki-głębokość)), czyli 0,64. Bierzemy trochę mniej, żeby różnicę było czuć |
+| Siła stopy | 0,8 BW | szacunek, [stopa na chwycie](stopa-na-chwycie.md) |
 | Dwie ręce | nie | 7 cm to szerokość czterech palców |
 | Trudność | 75% | trudniejsza niż krawądka, łatwiejsza niż dwa palce |
 
@@ -32,6 +33,7 @@ Tylko z ciałem dokładnie pod chwytem i dobrymi stopniami.
 | Obie ręce w pionie | 31% |
 | Obrót co 45°, ciało w miejscu, 20° | 49 · 54 · 78 · 110 · 110 · 100 · 64 · 50% |
 | Postój | spokojny, bez drżenia |
+| Obie stopy na tym chwycie, jedna ręka na klamie, pion | ręka zużywa 48% granicy |
 
 ## Do zapamiętania
 

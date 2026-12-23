@@ -1,6 +1,8 @@
 # Mały stopień (foot chip)
 
-**Kod:** `SmallFoothold` (nowy) · **Grupa:** 3 · **Dla:** stopy · **Stan:** zatwierdzony, jeszcze nie w grze
+**Kod:** `SmallFoothold` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze
+
+![Obie stopy na małych stopniach. Z prawej buty z boku](zdjecia/maly-stopien.jpg)
 
 ## Jak wygląda i jak się go łapie
 
@@ -20,8 +22,13 @@ Gdy ciężar jest wprost nad stopą. Odchylenie od ściany zsuwa but.
 
 ## Wyniki prób
 
-Jeszcze ich nie ma. Próby z laboratorium opisuje [plan 4.5](../../plans/etap-4/4.5-poligon-chwytow.md).
+| Próba (2026-12-23) | Wynik |
+|---|---|
+| Plansza w laboratorium | spokojnie: góra, wyścig 0,6 s: góra, wyścig 1 s: góra |
+| Jedna ręka: pion / przewieszenie 20° | 39% / 53% granicy |
+| Obrót co 45°, ciało w miejscu, 20° | 30 · 30 · 42 · 51 · 51 · 51 · 45 · 31% |
+| Postój | spokojny, bez drżenia |
 
 ## Do zapamiętania
 
-W modelu trzeba sprawdzić, czy różnicę widać w rękach: gorszy stopień ma je mocniej obciążać.
+**Gorszy stopień czuć w rękach.** W modelu jedna ręka na klamie zużywa nad małym stopniem 37% granicy, nad dużym 24%, a nad tarciem 90%.

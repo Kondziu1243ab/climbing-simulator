@@ -41,7 +41,7 @@ namespace ClimbingSim.Core.Tests
                 return new Contact
                 {
                     Position = hold.Position, Direction = hold.Direction, Friction = hold.Friction,
-                    Capacity = hold.Capacity * GripQuality.Evaluate(hold.Direction, hold.Friction, i < 2 ? axis : -axis)
+                    Capacity = hold.Capacity((Limb)i) * GripQuality.Evaluate(hold.Direction, hold.Friction, i < 2 ? axis : -axis)
                 };
             }).ToArray();
         }

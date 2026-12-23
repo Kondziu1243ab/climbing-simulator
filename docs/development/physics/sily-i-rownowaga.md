@@ -25,7 +25,7 @@ równowagi brakuje. Szuka rozkładu, który najmniej wykorzystuje chwyty, więc 
 | Miara | Co znaczy | Do czego |
 |---|---|---|
 | `Use` = obciążenie / siła chwytu teraz | blisko granicy | drżenie, później zmęczenie |
-| `Slip` = kąt siły / kąt tarcia | blisko poślizgu | tylko obraz: winna stopa |
+| `Slip` = kąt siły / kąt tarcia | blisko poślizgu. Kończyna bez obciążenia nie ma siły, więc liczy się kierunek, w którym by pchnęła | tylko obraz: winna stopa |
 | `Quality` 0,35–1 | czy ciało stoi tak, jak chwyt lubi | mnoży siłę chwytu |
 | `Residual` | ile równowagi brakuje | zapas łaski. Do 0,08 BW nic się nie dzieje |
 | `Wobble` | brak równowagi przy pchnięciu 0,1 BW | kołysanie |

@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace ClimbingSim.Core.Tests
 {
-    /// <summary>The same trials for every type of hold in the catalogue and for the turned ones. A new hold gets them without any more code.</summary>
+    /// <summary>The same trials for every type of hold in the catalogue and for its other uses. A new hold gets them without any more code.</summary>
     [Category(Group.Holds)]
     public class HoldLabTests
     {
@@ -25,7 +25,8 @@ namespace ClimbingSim.Core.Tests
         static IEnumerable<HoldUse> Uses => HoldLab.Uses;
         static IEnumerable<HoldUse> Finished => Uses.Where(use => !Unfinished.Contains(use.Spec.Kind));
         static IEnumerable<HoldUse> Upright => Uses.Where(use => !use.IsTurned);
-        static IEnumerable<HoldUse> ForHands => Upright.Where(use => use.Spec.Data.ForHands);
+        static IEnumerable<HoldUse> ForHands => Upright.Where(use => !use.OnFeet);
+        static IEnumerable<HoldUse> ForFeet => Upright.Where(use => use.OnFeet);
 
         static IEnumerable<Ascent> ClimbsOf(HoldUse use) => Tempos.Select(tempo => Ascents.Get(use.Board, tempo));
 
@@ -50,7 +51,7 @@ namespace ClimbingSim.Core.Tests
                 Assert.That(climb.JointJump, Is.LessThan(0.051f), climb.ToString());
                 Assert.That(climb.ElbowThrows, Is.Zero, climb.ToString());
                 // With both hands on one hold the elbows lean against the chest.
-                Assert.That(climb.ElbowToTorso, Is.GreaterThan(use.Spec.Data.TwoHands ? 0.11f : 0.13f), climb.ToString());
+                Assert.That(climb.ElbowToTorso, Is.GreaterThan(use.Spec.Data.TwoHands && !use.OnFeet ? 0.11f : 0.13f), climb.ToString());
             }
         }
 
@@ -71,9 +72,9 @@ namespace ClimbingSim.Core.Tests
         /// Holds of one group stand in the catalogue from the easiest. On a vertical wall, the main mode, the player has to feel every step.
         /// </summary>
         [Test]
-        public void HandHoldsOfOneGroupGetHarderByAtLeastATenth()
+        public void HoldsOfOneGroupGetHarderByAtLeastATenth()
         {
-            foreach (IGrouping<HoldGroup, HoldTrial> group in ForHands.Select(HoldTrial.Get).GroupBy(trial => trial.Use.Group))
+            foreach (IGrouping<HoldGroup, HoldTrial> group in Uses.Where(use => use.IsType).Select(HoldTrial.Get).GroupBy(trial => trial.Use.Group))
                 foreach ((HoldTrial easier, HoldTrial harder) in group.Zip(group.Skip(1), (easier, harder) => (easier, harder)))
                 {
                     Assert.That(harder.OneHand, Is.GreaterThan(1.1f * easier.OneHand), $"{easier}\n{harder}");
@@ -91,7 +92,7 @@ namespace ClimbingSim.Core.Tests
             HoldTrial trial = HoldTrial.Get(use);
             Assert.That(trial.RestSpeed, Is.LessThan(0.005f), trial.ToString());
             Assert.That(trial.RestTremble, Is.Zero, trial.ToString());
-            Assert.That(trial.SharedTremble, Is.EqualTo(use.Spec.Data.TwoHands ? 0f : -1f), trial.ToString());
+            Assert.That(trial.SharedTremble, Is.EqualTo(use.Spec.Data.TwoHands && !use.OnFeet ? 0f : -1f), trial.ToString());
         }
 
         /// <summary>One hand on a hold that is upside down, on large footholds: when the picture shows a trouble, it is the hand.</summary>
@@ -103,6 +104,15 @@ namespace ClimbingSim.Core.Tests
             Assert.That(trial.BlamedFoot, Is.LessThan(0.2f), trial.ToString());
             bool goodAnyway = use.Spec.Kind == HoldKind.Jug || use.Spec.Kind == HoldKind.MiniJug;
             Assert.That(trial.BlamedHand, goodAnyway ? Is.LessThan(0.2f) : Is.GreaterThan(0.5f), trial.ToString());
+        }
+
+        /// <summary>The same hand suffers here because the feet have nothing to stand on. A painted square has no wrong way.</summary>
+        [TestCaseSource(nameof(ForFeet))]
+        public void BadFootholdIsBlamedAndNotTheHand(HoldUse use)
+        {
+            HoldTrial trial = HoldTrial.Get(use);
+            Assert.That(trial.BlamedFoot, Is.GreaterThan(0.5f), trial.ToString());
+            Assert.That(trial.BlamedHand, Is.LessThan(0.2f), trial.ToString());
         }
 
         /// <summary>The numbers in the card are those of the game, and the prefab is there.</summary>
@@ -117,19 +127,23 @@ namespace ClimbingSim.Core.Tests
             Vector3 direction = spec.Data.Direction;
             Assert.That(Cell(card, "Kierunek"), Is.EqualTo($"({Show(direction.x)}, {Show(direction.y)}, {Show(direction.z)})"));
             Assert.That(Cell(card, "Tarcie"), Is.EqualTo(Show(spec.Data.Friction, "0.0#")));
-            Assert.That(Cell(card, "Siła"), Is.EqualTo(Show(spec.Data.Capacity, "0.0#") + " BW"));
-            if (spec.Data.ForHands) Assert.That(Cell(card, "Dwie ręce"), Is.EqualTo(spec.Data.TwoHands ? "tak" : "nie"));
+            Assert.That(Cell(card, "Siła"), Is.EqualTo(Show(spec.ForHands ? spec.Data.HandCapacity : spec.Data.FootCapacity, "0.0#") + " BW"));
+            if (spec.ForHands)
+            {
+                Assert.That(Cell(card, "Siła stopy"), Is.EqualTo(Show(spec.Data.FootCapacity, "0.0#") + " BW"));
+                Assert.That(Cell(card, "Dwie ręce"), Is.EqualTo(spec.Data.TwoHands ? "tak" : "nie"));
+            }
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Holds/{kind}.prefab");
             Assert.That(prefab, Is.Not.Null);
             float width = prefab.GetComponentsInChildren<Renderer>().Max(part => part.transform.localScale.x);
             if (spec.Data.TwoHands) Assert.That(width, Is.GreaterThanOrEqualTo(0.12f), "two hands do not fit");
         }
 
-        /// <summary>A turned hold has the numbers of its type, so its card has only its results.</summary>
+        /// <summary>A hold turned around or under a foot has the numbers of its type, so its card has only its results.</summary>
         [Test]
-        public void TurnedHoldHasACard([ValueSource(nameof(Uses))] HoldUse use)
+        public void OtherUseOfAHoldHasACard([ValueSource(nameof(Uses))] HoldUse use)
         {
-            if (!use.IsTurned) Assert.Pass("checked with its type");
+            if (use.IsType) Assert.Pass("checked with its type");
             string row = Read("docs", "development", "chwyty", "README.md").Split('\n').Single(line => line.StartsWith($"| `{use.Name}`"));
             string card = Read("docs", "development", "chwyty", Regex.Match(row, @"\[karta\]\((.+?)\)").Groups[1].Value);
             Assert.That(card, Does.Contain($"`{use.Name}`"));

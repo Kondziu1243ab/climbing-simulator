@@ -9,9 +9,10 @@ namespace ClimbingSim.Game
         [Tooltip("Direction in which the hold pushes back: x right, y up, z from the wall to the climber.")]
         public Vector3 direction = Vector3.up;
         public float friction = 0.9f;
-        [Tooltip("Maximum force in body weights.")]
-        public float capacity = 1f;
-        public bool forHands = true;
+        [Tooltip("Maximum force of one hand in body weights. Zero: not for hands.")]
+        public float handCapacity = 1f;
+        [Tooltip("Maximum force of one foot in body weights. Zero: not for feet.")]
+        public float footCapacity = 1f;
         [Tooltip("Wide enough for both hands next to each other.")]
         public bool twoHands;
         public Color color = Color.white;

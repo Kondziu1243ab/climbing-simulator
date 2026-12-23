@@ -1,7 +1,7 @@
 """Liczby wszystkich chwytow. Nazwy jak HoldKind w Assets/Scripts/Core/HoldCatalog.cs, a zgodnosc sprawdza test HoldCatalogTests.
 
 Kazdy chwyt: (kierunek g, tarcie mu, najwieksza sila w ciezarach ciala). Os x w prawo, y w gore po scianie, z od sciany.
-Opis i pochodzenie liczb: docs/development/chwyty/README.md.
+Sila to granica dloni, a na stopniach granica stopy. Opis i pochodzenie liczb: docs/development/chwyty/README.md.
 """
 
 HOLDS = {
@@ -12,5 +12,28 @@ HOLDS = {
     "Sloper": ((0, 0.82, 0.57), 1.0, 0.6),     # powierzchnia opada od sciany o ok. 35 st.
     "Side": ((1, 0, -0.3), 0.6, 0.7),          # oddaje w prawo; obrot 180 st. = w lewo
     "Foothold": ((0, 1, 0.5), 0.8, 1.5),
+    "SmallFoothold": ((0, 1, 0.25), 0.7, 1.0),
     "Smear": ((0, 0, 1), 0.7, 0.8),
 }
+
+# Sila stopy, ktora staje na chwycie po rece. Im plytszy chwyt, tym mniej. Tarcie zostaje to samo.
+FOOT_ON_HAND_HOLD = {
+    "Jug": 1.5,
+    "MiniJug": 1.2,
+    "Edge": 1.0,
+    "SmallEdge": 0.8,
+    "Sloper": 0.8,
+    "Side": 0.8,
+}
+
+
+def direction(kind, limb):
+    """Palce hakuja sie za krawedz, do sciany. But stoi na chwycie i opiera sie czubkiem o sciane, wiec ona go odpycha."""
+    x, y, z = HOLDS[kind][0]
+    return (x, y, z if limb[1] == "H" else abs(z))
+
+
+def capacity(kind, limb):
+    """limb: "LH", "RH", "LF" albo "RF"."""
+    own = HOLDS[kind][2]
+    return own if limb[1] == "H" else FOOT_ON_HAND_HOLD.get(kind, own)

@@ -22,8 +22,8 @@ namespace ClimbingSim.Game
                 Position = board.ToWall(transform.position),
                 Direction = board.DirectionToWall(transform.TransformDirection(new Vector3(d.x, d.y, -d.z))),
                 Friction = type.friction,
-                Capacity = type.capacity,
-                ForHands = type.forHands,
+                HandCapacity = type.handCapacity,
+                FootCapacity = type.footCapacity,
                 TwoHands = type.twoHands
             };
         }

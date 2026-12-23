@@ -174,7 +174,7 @@ namespace ClimbingSim.Core.Tests
                 }
             List<HoldData> holds = Wall.Data();
             foreach (ClimbMove move in Wall.Moves.Where(move => move.Hold >= 0))
-                Assert.That(holds[move.Hold].ForHands, Is.EqualTo(move.Limb <= Limb.RightHand), $"hold {move.Hold}");
+                Assert.That(holds[move.Hold].IsFor(move.Limb), $"hold {move.Hold}");
         }
 
         /// <summary>A climber on P1 with a referee.</summary>

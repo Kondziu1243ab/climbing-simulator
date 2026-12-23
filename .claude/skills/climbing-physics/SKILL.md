@@ -43,7 +43,7 @@ chwyt jest blisko granicy. Bez nich postać kuca przy ścianie. Ciało idzie do 
 1. **Na ścianie IK + solver, ragdoll dopiero przy upadku.** Nie buduj wspinaczki na sprężynach jointów. Znane ryzyko: samo IK
    wygląda jak lewitacja, więc ciężar musi być widać (opadanie, kołysanie, czas przeniesienia ciała).
 2. **Solver i zmęczenie to czysty C#** bez `MonoBehaviour`, z testami EditMode odtwarzającymi przypadki z `modele/`.
-3. **Chwyt to dane** (inny rozmiar = osobny prefab, bez skalowania w scenie)**:** kierunek `g`, tarcie `μ`, maksymalna siła `cap`. Trudność wynika z tych liczb i z obrotu chwytu, a nie z wyjątków w kodzie.
+3. **Chwyt to dane** (inny rozmiar = osobny prefab, bez skalowania w scenie)**:** kierunek `g`, tarcie `μ`, maksymalna siła `cap`, osobna dla dłoni i dla stopy. Trudność wynika z tych liczb i z obrotu chwytu, a nie z wyjątków w kodzie.
 4. **Orientacja decyduje.** `cap` mnożymy przez jakość: kąt między osią kończyny a stożkiem tarcia chwytu. Bez tego chwyt do góry nogami trzyma jak prosty.
 5. **Nie mieszaj miar.** `load/cap` = drżenie i zużycie energii. `residual` = brak równowagi teraz. `wobble` = brak zapasu.
 6. **Odpadnięcie ma jedną przyczynę: `residual` ponad tolerancją dłużej niż zapas łaski.** Zmęczenie, zły chwyt i zła pozycja działają tylko przez `cap`.

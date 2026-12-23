@@ -58,7 +58,9 @@ namespace ClimbingSim.Core.Tests
                 float rate = use > critical ? critical - use : rest * (critical - use) * (1f - energy[i]);
                 energy[i] = Mathf.Clamp01(energy[i] + rate / reserve * Dt);
                 HoldData hold = fresh[sim.HoldOf(limb)];
-                hold.Capacity *= critical + (1f - critical) * energy[i];
+                float left = critical + (1f - critical) * energy[i];
+                hold.HandCapacity *= left;
+                hold.FootCapacity *= left;
                 holds[sim.HoldOf(limb)] = hold;
             }
         }

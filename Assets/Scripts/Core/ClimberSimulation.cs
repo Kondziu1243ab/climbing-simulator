@@ -7,12 +7,19 @@ namespace ClimbingSim.Core
     public struct HoldData
     {
         public Vector3 Position;
+        /// <summary>Which way it pushes a hand. A foot: see DirectionFor.</summary>
         public Vector3 Direction;
         public float Friction;
-        public float Capacity;
-        public bool ForHands;
+        /// <summary>The largest force of one hand and of one foot, in body weights. Zero: this hold is not for it.</summary>
+        public float HandCapacity, FootCapacity;
         /// <summary>Wide enough for both hands next to each other.</summary>
         public bool TwoHands;
+
+        public readonly float Capacity(Limb limb) => limb.IsHand() ? HandCapacity : FootCapacity;
+        public readonly bool IsFor(Limb limb) => Capacity(limb) > 0f;
+
+        /// <summary>Fingers hook behind the edge, towards the wall. A shoe stands on the hold and leans its toes against the wall, which pushes it off.</summary>
+        public readonly Vector3 DirectionFor(Limb limb) => limb.IsHand() ? Direction : new Vector3(Direction.x, Direction.y, Mathf.Abs(Direction.z));
     }
 
     public struct ClimberInput

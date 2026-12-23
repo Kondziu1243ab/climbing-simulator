@@ -39,6 +39,7 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 |---|---|---|---|
 | Dłoń wykręcona przy barku, nadgarstek zgięty do 131° ([4.5](../../plans/etap-4/4.5-poligon-chwytow.md)) | dłoń zawsze stała pionowo, bez względu na łokieć | dłoń przechyla się do łokcia (`MaxWristBend`). Zniknęły też przerzuty łokcia na głównej ścianie z [2.13](../../plans/etap-2/2.13-nogi-wypychaja-cialo.md) | `BodyStaysHealthyOnTheBoard` |
 | Ręka na bocznym, odwrotnym bocznym i podchwycie wygląda jak na klamie ([4.4](../../plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md#wynik-grupy-2-2026-12-23)) | nadgarstek miał jedno ustawienie | dłoń ustawia się do kierunku chwytu (`GripOf`), a łokieć przy odwrotnym unosi się | `SidepullIsTakenFromTheInsideAndGastonFromTheOutside`, `GastonLiftsTheElbow`, `HandDoesNotHangFromAnUndercling` |
+| Łokieć wchodzi w ścianę (1,8 cm), gdy stopy stoją na klamach i krawądkach ([4.4](../../plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md#wynik-grupy-3-2026-12-23)) | stopa miała kierunek palców, do ściany. Nogi nie mogły odepchnąć ciała i biodra zbliżały się do ściany o 7 cm | dla stopy kierunek odchyla się od ściany (`DirectionFor`) | `BodyStaysHealthyOnTheBoard` (`JugStep`, `EdgeStep`), `HandHoldsAreGoodFootholdsWhenTheyAreDeep` |
 | Dłoń przenoszona tuż przy barku wbija łokieć w ścianę, 2,9 cm od niej (4.4, grupa 2) | złożona ręka odpycha nadgarstek od barku, a kierunek bywał przypadkowy, także w ścianę | ustępuje w bok (`OffTheWall`) | `BodyStaysHealthyOnTheBoard` (krawądka) |
 | Łokieć szarpie w dół, choć nic go nie popycha (4.4, grupa 2) | opadał do wygodnego miejsca z pełną prędkością | opada wolniej (`Unpushed`), a pełną prędkość ma tylko przy ścianie i tułowiu. Na 39 przejściach 2 przerzuty zamiast 13 | `BodyStaysHealthyOnTheBoard` |
 | Przy dwóch rękach na jednej klamie łokcie spotykają się przed klatką ([4.4](../../plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md)) | ciało stało tak blisko ściany jak zwykle | odchyla się o 20 cm (`SharedRoom`) | `BodyStaysHealthyOnTheBoard` |
@@ -58,6 +59,7 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Drżenie za mocne (2.7, C3) | pięć ruchów naraz na jednej ręce | łokieć 6 mm, dłoń 1,5 cm, okrąg nieruchomy | `TremblingIsFaintUntilTheLimitIsNear` |
 | Nie wiadomo, czemu ręka drży (2.7, C2) | cierpiący ruszał się mocniej niż winny | winna stopa zjeżdża o 8 cm | `SlippingFootGoesDownFromItsHoldAndMovesNothingElse` |
 | Stopa dostaje winę za zły kąt ręki (2.7, C7) | znak nie patrzył na jakość chwytu | wina stóp tylko przy dobrym ustawieniu ręki | `BadAngleDoesNotBlameTheFeet` |
+| Odwrócony stopień: obraz wini rękę, a winna jest stopa (4.4, grupa 3) | stopa bez obciążenia nie miała siły, więc nie liczyła się jako śliska | liczy się też kierunek samej nogi (`along` w `Balance`), ważny tylko bez obciążenia | `BadFootholdIsBlamedAndNotTheHand` |
 | Żółty okrąg wygląda jak utrata staminy (2.7, C5) | dwa okręgi o różnym znaczeniu | został tylko czerwony, dla powodu | – (sam wygląd) |
 
 ## Pomiary i narzędzia

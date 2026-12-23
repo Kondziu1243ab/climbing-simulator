@@ -31,6 +31,24 @@ Obie dłonie mieszczą się na chwycie z `TwoHands`: klamie i krawądce 20 mm. M
 
 Miejsce dłoni zawsze bierz z `ClimberBody.GripPoint`, a nie z pozycji chwytu.
 
+## Kto może użyć chwytu
+
+Chwyt ma dwie siły: `HandCapacity` dla dłoni i `FootCapacity` dla stopy. Zero znaczy, że nie jest dla tej kończyny. Tarcie jest wspólne.
+
+- **Stopnie i zaznaczone pola tarcia są tylko dla stóp.** Ręka ich nie łapie.
+- **Na każdym chwycie po ręce może potem stanąć stopa.** Im płytszy chwyt, tym mniej udźwignie: klama jak duży stopień, krawądka jak mały.
+  Na bocznym stoi się tak źle jak na tarciu, bo oddaje w bok. To wynika z liczb, a nie z osobnej reguły.
+- **Kierunek dla stopy odchylamy od ściany** (`DirectionFor`). Palce hakują się za krawędź, do ściany, a but stoi na chwycie i opiera się o nią
+  czubkiem. Klama wychodzi wtedy dokładnie jak duży stopień, a krawądka prawie jak mały.
+- **Jeden chwyt, jedna kończyna.** Stopa nie stanie na chwycie, który trzyma ręka, a ręka nie złapie tego, na którym stoi stopa (`IsTaken`).
+  Wyjątek to dwie dłonie na szerokim chwycie.
+- **Magnes stopy widzi puszczone chwyty po rękach,** także gdy stopa tylko je mija.
+
+## Stopa ustawia się do chwytu
+
+Na stopniu i na chwycie po ręce stoją czubki palców, a pięta jest wyżej. Na gładkiej ścianie trzyma przyciśnięty przód buta, więc pięta schodzi
+poniżej palców. Decyduje o tym, jak bardzo chwyt oddaje siłę prosto od ściany (`SolveLimb`), więc oblak jest pośrodku.
+
 ## Dłoń ustawia się do kierunku chwytu
 
 Boczny, odwrotny boczny i podchwyt to te same kształty po obrocie, ale ręka łapie je inaczej. `BodyMotion.GripOf` podaje, w którą stronę oddaje
@@ -50,8 +68,7 @@ siłę chwyt w dłoni albo ten, do którego ona idzie. `SkeletonPose.SolveLimb` 
 
 Zmieni je praca nad chwytami ([plan 4.4](../../plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md)):
 
-- Chwyt jest albo dla rąk, albo dla stóp (`ForHands`), więc stopa nie stanie na klamie.
-- Na jednym stopniu mieści się jedna stopa.
+- Na jednym chwycie mieści się jedna stopa.
 - Dłoń trafia zawsze w jeden punkt chwytu. Nie ma palców ani kciuka, więc nie widać, w którą stronę patrzy jej wnętrze (dopiero 5.4).
 
 ## Pułapki

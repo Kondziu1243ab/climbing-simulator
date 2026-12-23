@@ -12,7 +12,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")
 CARDS = os.path.join(ROOT, "docs/development/chwyty")
 HEADING = "## Wyniki prób\n\n"
-FOR_FEET = ("Foothold", "Smear")
+FOR_FEET = ("Foothold", "SmallFoothold", "Smear", "JugStep", "EdgeStep")
 
 
 def percent(text):
@@ -27,7 +27,7 @@ def results(name, table):
     """What the trials say about one hold: name of the trial -> result."""
     mine = [line for line in table if line.split()[0] == name]
     trial = re.search(r"pion ([\d,]+), 20° ([\d,]+), brzuch ([\d,]+), nad głową ([\d,]+), dwie: ([\d,]+), obrót co 45°: ([\d, ]*?)\s+"
-                      r"postój: (\d+) mm/s, drżenie ([\d,]+), dwie ręce na jednym (-?[\d,]+)", mine[0])
+                      r"postój: (\d+) mm/s, drżenie ([\d,]+), dwie ręce na jednym (-?[\d,]+)\s+jako stopień (-?[\d,]+)", mine[0])
     climbs = []
     for line in mine[1:]:
         tempo, ends = re.search(name + r"\s+(.+?)\s{2,}(góra|spada w \d+\.|nie sięga w \d+\.)", line).groups()
@@ -44,6 +44,8 @@ def results(name, table):
     # Minus one means that there is no room for the second hand.
     if not trial[9].startswith("-"):
         found["Dwie ręce na jednym chwycie"] = f"mieszczą się, {trembling(trial[9])}"
+    if not trial[10].startswith("-"):
+        found["Obie stopy na tym chwycie, jedna ręka na klamie, pion"] = f"ręka zużywa {percent(trial[10])}% granicy"
     return found
 
 

@@ -20,6 +20,7 @@ Gdy ciało jest odchylone na drugą stronę, a przeciwna noga stawia opór. Pros
 | Kierunek | (1, 0, −0,3) | wynika z kształtu. Po obrocie o 180° oddaje w lewo |
 | Tarcie | 0,6 | szacunek, jak krawądka |
 | Siła | 0,7 BW | szacunek, trochę mniej niż krawądka |
+| Siła stopy | 0,8 BW | szacunek, [stopa na chwycie](stopa-na-chwycie.md) |
 | Dwie ręce | nie | 4 cm szerokości mieści palce jednej dłoni |
 | Trudność | 51% (model w Pythonie) | łatwy z dobrą nogą, bez niej nie do utrzymania |
 
@@ -33,3 +34,4 @@ Gdy ciało jest odchylone na drugą stronę, a przeciwna noga stawia opór. Pros
 | Obie ręce w pionie | 19% |
 | Obrót co 45°, ciało w miejscu, 20° | 37 · 35 · 35 · 43 · 70 · 100 · 100 · 51% |
 | Postój | spokojny, bez drżenia |
+| Obie stopy na tym chwycie, jedna ręka na klamie, pion | ręka zużywa 88% granicy |

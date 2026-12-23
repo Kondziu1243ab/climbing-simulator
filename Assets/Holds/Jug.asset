@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ClimbingSim.Game::ClimbingSim.Game.HoldType
   direction: {x: 0, y: 1, z: -0.5}
   friction: 0.9
-  capacity: 1
-  forHands: 1
+  handCapacity: 1
+  footCapacity: 1.5
   twoHands: 1
   color: {r: 0.95, g: 0.8, b: 0.25, a: 1}

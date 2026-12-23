@@ -41,8 +41,8 @@ namespace ClimbingSim.Editor
             HoldData data = HoldCatalog.Get(kind).Data;
             type.direction = data.Direction;
             type.friction = data.Friction;
-            type.capacity = data.Capacity;
-            type.forHands = data.ForHands;
+            type.handCapacity = data.HandCapacity;
+            type.footCapacity = data.FootCapacity;
             type.twoHands = data.TwoHands;
             type.color = ColorOf(kind);
             EditorUtility.SetDirty(type);
@@ -77,6 +77,7 @@ namespace ClimbingSim.Editor
             HoldKind.Sloper => new Color(0.72f, 0.50f, 0.32f),
             HoldKind.Side => new Color(0.40f, 0.45f, 0.85f),
             HoldKind.Foothold => new Color(0.45f, 0.75f, 0.80f),
+            HoldKind.SmallFoothold => new Color(0.62f, 0.90f, 0.70f),
             HoldKind.Smear => new Color(0.56f, 0.60f, 0.66f),
             _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, "has no colour")
         };
@@ -111,6 +112,8 @@ namespace ClimbingSim.Editor
                 Cube("Shape", -0.02f, 0f, -0.02f, 0.04f, 0.13f, 0.04f), Cube("Lip", 0f, 0f, -0.021f, 0.006f, 0.13f, 0.042f, true)
             },
             HoldKind.Foothold => new[] { Cube("Shape", 0f, -0.015f, -0.02f, 0.06f, 0.03f, 0.04f) },
+            // Room for the tip of the shoe only.
+            HoldKind.SmallFoothold => new[] { Cube("Shape", 0f, -0.01f, -0.0075f, 0.03f, 0.02f, 0.015f) },
             // A painted square: nothing sticks out.
             HoldKind.Smear => new[] { Cube("Shape", 0f, 0f, -0.001f, 0.16f, 0.16f, 0.004f) },
             _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, "has no shape")

@@ -2,6 +2,8 @@
 
 **Kod:** `Smear` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze
 
+![Obie stopy na tarciu. Z prawej buty z boku: pięta w dole, przód przylega do ściany](zdjecia/tarcie.jpg)
+
 ## Jak wygląda i jak się go łapie
 
 Zaznaczone pole gładkiej ściany. But przyciśnięty całym przodem.
@@ -28,5 +30,7 @@ Gdy biodra są dalej od ściany, a noga dociska. Ręce muszą wtedy ciągnąć d
 | Postój | spokojny, bez drżenia |
 
 ## Do zapamiętania
+
+Pięta schodzi poniżej palców, żeby do ściany przylegał przód buta. Gdy noga jest prawie prosta, podnosi się razem z nią.
 
 Właściciel: stopy stają tylko na zaznaczonych polach (plan 2.4).

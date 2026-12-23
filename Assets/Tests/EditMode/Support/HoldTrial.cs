@@ -38,6 +38,8 @@ namespace ClimbingSim.Core.Tests
         public readonly float[] Dial;
         /// <summary>What was wrong with an elbow, a knee or a wrist in the eight turns, or null.</summary>
         public readonly string BadJoint;
+        /// <summary>For a hold for hands: one hand on a jug of the vertical wall and the feet on two of these holds. Else -1.</summary>
+        public readonly float AsStep = -1f;
         /// <summary>Both hands on the vertical wall: use of the one that works harder.</summary>
         public readonly float BothHands;
         /// <summary>Four limbs on the vertical wall: speed of the hips and the strongest trembling.</summary>
@@ -60,11 +62,12 @@ namespace ClimbingSim.Core.Tests
             OneHandSteep = Strain(Rest(use, overhang: Steep, right: -1));
             OneHandLow = Strain(Rest(use, right: -1, height: Belly));
             OneHandHigh = Strain(Rest(use, right: -1, height: Overhead));
+            if (use.IsType && spec.ForHands) AsStep = Strain(Rest(new HoldUse("", "", spec, HoldGroup.Feet, 0f, true), right: -1));
 
             ClimberSimulation still = Rest(use);
             BothHands = still.HandUse();
             RestTremble = Tremble(still, () => RestSpeed = Mathf.Max(RestSpeed, still.Velocity.magnitude));
-            if (spec.Data.TwoHands)
+            if (spec.Data.TwoHands && !use.OnFeet)
             {
                 List<HoldData> holds = Station(new HoldPlacement(spec.Kind, 0f, HandHeight, use.Turn), new HoldPlacement(spec.Kind, 0f, HandHeight, use.Turn));
                 SharedTremble = Tremble(Create(holds, 0f, new[] { 0, 0, 2, 3 }).Wait(3f));
@@ -81,7 +84,7 @@ namespace ClimbingSim.Core.Tests
         /// <param name="right">1 when the right hand holds on, -1 when only the left one does.</param>
         public static ClimberSimulation Rest(HoldUse use, float turn = 0f, float overhang = 0f, int right = 1, float height = HandHeight, ClimberTuning tuning = null)
         {
-            bool hands = use.Spec.Data.ForHands;
+            bool hands = !use.OnFeet;
             HoldUse hand = hands ? use : HoldLab.Get(HoldKind.Jug), foot = hands ? HoldLab.Get(HoldKind.Foothold) : use;
             float handTurn = hands ? turn : 0f, footTurn = turn - handTurn;
             var holds = new[]
@@ -108,6 +111,6 @@ namespace ClimbingSim.Core.Tests
         static float Strain(ClimberSimulation sim) => sim.HandUse() + Mathf.Max(0f, sim.Residual - sim.Tuning.residualTolerance);
 
         public override string ToString() => $"{Use.Name,-14} jedna ręka: pion {OneHand:F2}, 20° {OneHandSteep:F2}, brzuch {OneHandLow:F2}, nad głową {OneHandHigh:F2}, dwie: {BothHands:F2}, obrót co 45°: {string.Join(" ", Dial.Select(use => $"{use:F2}"))}   " +
-            $"postój: {RestSpeed * 1000f:F0} mm/s, drżenie {RestTremble:F2}, dwie ręce na jednym {SharedTremble:F2}   odwrócony: wina ręki {BlamedHand:F2}, stopy {BlamedFoot:F2}";
+            $"postój: {RestSpeed * 1000f:F0} mm/s, drżenie {RestTremble:F2}, dwie ręce na jednym {SharedTremble:F2}   jako stopień {AsStep:F2}   odwrócony: wina ręki {BlamedHand:F2}, stopy {BlamedFoot:F2}";
     }
 }
