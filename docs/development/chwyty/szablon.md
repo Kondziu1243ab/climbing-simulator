@@ -19,7 +19,7 @@ Gdzie ma być ciało i w którą stronę ciągnąć. Najczęstszy błąd wspinac
 | Kierunek | (x, y, z) | |
 | Tarcie | | |
 | Siła | BW | **pomiar** ze źródłem albo szacunek i z czego wynika |
-| Spodziewana trudność | łatwiejszy niż …, trudniejszy niż … | |
+| Trudność | %, z `Tools/dev/hold_difficulty.py` | łatwiejszy niż …, trudniejszy niż … |
 
 ## Wyniki prób
 

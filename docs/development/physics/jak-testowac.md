@@ -46,6 +46,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `run.sh StepCost` | czas jednego kroku. Nie uruchamiaj niczego obok |
 | `run.sh Scenes Rebuild` | buduje sceny z kodu |
 | `play.sh RecordRun` | cały bieg w Play Mode z wirtualnym padem, nagranie w `Recordings/`, sprzątanie po sobie |
+| `python Tools/dev/hold_difficulty.py` | trudność każdego chwytu w modelu, także tych z propozycji |
 | `python Tools/dev/check_docs.py` | sprawdza linki w dokumentacji i plany |
 
 ## Co mierzyć
