@@ -10,6 +10,7 @@ using UnityEngine.SceneManagement;
 namespace ClimbingSim.Core.Tests
 {
     /// <summary>The scenes are built copies of BoardLayouts and SpeedWall. An old copy would play differently from the tested boards.</summary>
+    [Category(Group.Scene)]
     public class SceneTests
     {
         [Test]

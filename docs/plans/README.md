@@ -58,13 +58,8 @@ Przy każdej zmianie w `Assets/Scripts/Core`:
 Przy zmianie w scenie, sterowaniu lub widoku dodatkowo: Play Mode przejechany wirtualnym padem albo klawiaturą, zero błędów
 w konsoli i obejrzane klatki z ruchu, nie tylko z postoju.
 
-```
-python docs/analiza/modele/effort_solver.py
-python docs/analiza/modele/fatigue_model.py
-python docs/analiza/modele/test_boards.py
-unity command script recompile
-unity command test run --mode editor --filter-type assembly --filter ClimbingSim.Core.Tests
-```
+Wszystko naraz uruchamia `bash Tools/dev/test.sh all`. Pozostałe narzędzia i fazy testów opisuje
+[jak testować](../development/physics/jak-testowac.md).
 
 ## Nowy plan
 

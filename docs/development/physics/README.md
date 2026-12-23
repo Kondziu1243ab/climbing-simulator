@@ -29,7 +29,7 @@ Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Ob
 | `BodyModel`, `SkeletonPose` | wymiary i kości, IK, limity stawów |
 | `EffortSolver` | sam rachunek sił, port `effort_solver.py` |
 | `GripQuality` | jak dobrze ustawienie ciała pasuje do chwytu |
-| `HoldPresets`, `BoardLayouts`, `SpeedWall` | chwyty, plansze testowe, główna ściana |
+| `HoldCatalog`, `BoardLayouts`, `SpeedWall` | chwyty, plansze testowe, główna ściana |
 | `AutoClimber` | automatyczny gracz do pomiarów. Używa tego samego wejścia co człowiek |
 
 ## Zasady, których pilnuje kod

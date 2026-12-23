@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -44,12 +45,14 @@ namespace ClimbingSim.Core
 
         /// <summary>Climbs a whole board at once. A board with a finish is climbed as a run: countdown, clock, touch.</summary>
         /// <param name="extraSteps">Later start. The result must not depend on it.</param>
+        /// <param name="watch">Called before the first move and after every step from there on.</param>
         public static AutoClimberReport Climb(BoardLayout board, ClimberTuning tuning = null, float pace = 1f, int extraSteps = 0,
-            float dt = 0.01f, float airTime = 0f)
+            float dt = 0.01f, float airTime = 0f, Action<ClimberSimulation> watch = null)
         {
             List<HoldData> holds = board.Data();
             var sim = new ClimberSimulation(holds, board.Start, board.Up, tuning ?? new ClimberTuning());
             for (int i = Mathf.RoundToInt(WarmUp / dt) + extraSteps; i > 0; i--) sim.Step(default, dt);
+            watch?.Invoke(sim);
             var climber = new AutoClimber(holds, board.Moves, pace, airTime: airTime);
             Run run = board.Finish.HasValue ? new Run(board.Finish.Value) : null;
             run?.Begin();
@@ -57,11 +60,13 @@ namespace ClimbingSim.Core
             {
                 sim.Step(default, dt);
                 run.Step(sim, dt);
+                watch?.Invoke(sim);
             }
             while (!climber.Done && run?.State != RunState.Finished)
             {
                 climber.Step(sim, dt);
                 run?.Step(sim, dt);
+                watch?.Invoke(sim);
             }
             if (run?.State == RunState.Finished)
             {

@@ -4,16 +4,48 @@
 
 1. Zmienia się wzór? Najpierw Python (`docs/analiza/modele/`), potem C#.
 2. Test z liczbą, który **umie się nie udać**. Popsuj kod na próbę i sprawdź.
-3. Testy EditMode, a przed commitem wszystkie [stałe sprawdziany](../../plans/README.md#stałe-sprawdziany).
-4. Zmiana widoczna w grze: Play Mode, wirtualny pad, klatki **z ruchu**, a nie z postoju.
+3. Testy w trzech fazach, jak niżej.
+4. Zmiana widoczna w grze: Play Mode, wirtualny gracz, klatki **z ruchu**, a nie z postoju.
 
-```
-python docs/analiza/modele/effort_solver.py
-python docs/analiza/modele/fatigue_model.py
-python docs/analiza/modele/test_boards.py
-unity command script recompile
-unity command test run --mode editor --filter-type assembly --filter ClimbingSim.Core.Tests
-```
+| Faza | Kiedy | Komenda | Czas (2026-12-23) |
+|---|---|---|---|
+| 1 | po każdej zmianie | `bash Tools/dev/test.sh` (grupy `Solver` i `Body`) | 24 s |
+| 2 | po skończonym kawałku | `bash Tools/dev/test.sh Holds` (grupa tematu, może być kilka) | 24 s |
+| 3 | przed commitem | `bash Tools/dev/test.sh all` (wszystko i trzy modele w Pythonie) | 78 s |
+
+Czas liczy też kompilację. Skrypty działają w Git Bash, z otwartym edytorem poza Play Mode.
+
+## Gdzie jest który test
+
+Każda klasa testów ma dokładnie jedną grupę, pilnuje tego `GroupTests`. Grupa to zarazem folder w `Assets/Tests/EditMode/`.
+
+| Grupa | Co sprawdza |
+|---|---|
+| `Solver` | rozkład sił w jednej, nieruchomej pozie i zgodność z Pythonem |
+| `Body` | kończyny, pozę, ciężar, drżenie i kołysanie |
+| `Holds` | tabelę chwytów i ich obracanie |
+| `Boards` | przejścia plansz P1–P11 |
+| `Wall` | główną ścianę i bieg na czas |
+| `Scene` | zgodność scen z kodem |
+
+- **Pomocniki są w `Support/TestClimb`** (ustawienie postaci, ruch, sprawdzenie pozy). Nie kopiuj ich do klasy testów.
+- **Nie uruchamiaj w teście własnego przejścia planszy.** `Ascents.Get(plansza, tempo)` przechodzi każdą raz i pamięta wynik: skoki stawów,
+  przerzuty łokci, zapas łaski, obciążenie rąk. Potrzebujesz nowej miary? Dodaj ją do `Ascent`.
+
+## Narzędzia
+
+W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
+
+| Komenda | Co robi |
+|---|---|
+| `recompile.sh` | kompiluje i pokazuje błędy |
+| `run.sh Golden Save`, potem `Compare` | skrót każdego kroku na wszystkich planszach. Przed refaktorem i po nim ma być identyczny co do bitu |
+| `run.sh VirtualPlayer` | ośmiu różnych ludzi z padem na głównej ścianie, bez grafiki |
+| `run.sh Robustness` | najtrudniejsze plansze z lekko zmienionymi parametrami |
+| `run.sh StepCost` | czas jednego kroku. Nie uruchamiaj niczego obok |
+| `run.sh Scenes Rebuild` | buduje sceny z kodu |
+| `play.sh RecordRun` | cały bieg w Play Mode z wirtualnym padem, nagranie w `Recordings/`, sprzątanie po sobie |
+| `python Tools/dev/check_docs.py` | sprawdza linki w dokumentacji i plany |
 
 ## Co mierzyć
 
@@ -33,7 +65,8 @@ unity command test run --mode editor --filter-type assembly --filter ClimbingSim
 
 - Testy EditMode nie ruszą w Play Mode. Po zmianie trybu czekaj: `unity status --until-ready`.
 - Test sceny (`SceneTests`) nie przejdzie, gdy układ zmienił się w kodzie, a sceny nie przebudowano (menu *Climbing → Rebuild …*).
-- Po Play Mode sprawdź `git status`. Unity lubi dopisać coś do `ProjectSettings` i do czcionki LiberationSans. Tego nie commitujemy.
-- Bieg w Play Mode zapisuje rekord. Po próbie usuń rekord testowy.
+- `play.sh` sprząta po Play Mode, ale sprawdź `git status`. Unity lubi dopisać coś do `ProjectSettings` i do czcionki LiberationSans. Tego nie commitujemy.
+- Bieg w Play Mode zapisuje rekord. `play.sh` usuwa go po próbie.
 - Prawdziwy log edytora to `Logs/Editor.log`.
 - Pomiary uruchamiane równolegle z testami zawyżają czas kroku.
+- Pythona uruchamiaj z pliku. `python -` zawiesza się w tym środowisku.

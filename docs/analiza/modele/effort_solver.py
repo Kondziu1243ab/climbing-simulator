@@ -30,6 +30,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from chwyty import HOLDS
+
 K, OUTER, INNER = 50.0, 10, 50  # 500 krokow od zera wystarcza; w grze warm-start
 PUSH = 0.1
 
@@ -94,16 +96,6 @@ def wobble(contacts, com):
     return max(solve(contacts, com, np.array(d))[1] for d in pushes)
 
 
-# Presety chwytow: (kierunek g, mu, maks. sila w BW). Wartosci startowe do tuningu.
-JUG = ((0, 1, -0.5), 0.9, 1.0)
-EDGE = ((0, 1, -0.2), 0.6, 0.74)         # krawadka 20 mm: zmierzone 0.74 BW na reke (Giles 2019)
-CRIMP = ((0, 1, -0.2), 0.45, 0.45)       # mala krawadka
-SLOPER = ((0, 0.82, 0.57), 1.0, 0.6)     # oblak: powierzchnia opada od sciany o ok. 35 st.
-SIDE = ((1, 0, -0.3), 0.6, 0.7)          # boczny: oddaje w prawo; obrot 180 st. = w lewo
-FOOTHOLD = ((0, 1, 0.5), 0.8, 1.5)
-SMEAR = ((0, 0, 1), 0.7, 0.8)
-
-
 MIN_QUALITY = 0.35
 
 
@@ -120,7 +112,7 @@ def quality(g, mu, axis):
     return MIN_QUALITY + (1 - MIN_QUALITY) * max(0.0, np.cos(outside))
 
 
-def make(lh=JUG, rh=JUG, lf=FOOTHOLD, rf=FOOTHOLD, pos=None):
+def make(lh=HOLDS["Jug"], rh=HOLDS["Jug"], lf=HOLDS["Foothold"], rf=HOLDS["Foothold"], pos=None):
     p = {"LH": (-.25, 1.7, 0), "RH": (.25, 1.7, 0), "LF": (-.2, 0, 0), "RF": (.2, 0, 0)}
     p.update(pos or {})
     kinds = {"LH": ("hand", lh), "RH": ("hand", rh), "LF": ("foot", lf), "RF": ("foot", rf)}
@@ -137,7 +129,7 @@ def overhang(contacts, com, deg):
 
 def hand_share(deg):
     """Jaka czesc ciezaru (sily pionowej) niosa rece na krawadkach, przy dobrych stopniach."""
-    f, _ = solve(*overhang(make(EDGE, EDGE), np.array([0, 1.0, .30]), deg))
+    f, _ = solve(*overhang(make(HOLDS["Edge"], HOLDS["Edge"]), np.array([0, 1.0, .30]), deg))
     return float(f[0, 1] + f[1, 1])
 
 
@@ -152,11 +144,11 @@ def main():
         "F: LH+LF, ta sama strona": (make(rh=None, rf=None), com),
         "G: LH+RF, po przekatnej": (make(rh=None, lf=None), com),
         "H: zwis na rekach": (make(lf=None, rf=None), np.array([0, .9, 0])),
-        "I: krawadki + stopy na tarcie": (make(CRIMP, CRIMP, SMEAR, SMEAR), com),
+        "I: krawadki + stopy na tarcie": (make(HOLDS["SmallEdge"], HOLDS["SmallEdge"], HOLDS["Smear"], HOLDS["Smear"]), com),
         "J: jak A, przewieszenie 30 st.": overhang(make(), com, 30),
         "L: jak F, przewieszenie 30 st.": overhang(make(rh=None, rf=None), com, 30),
         "M: jak G, przewieszenie 30 st.": overhang(make(rh=None, lf=None), com, 30),
-        "K: krawadki, zwis na rekach": (make(CRIMP, CRIMP, None, None), np.array([0, .9, 0])),
+        "K: krawadki, zwis na rekach": (make(HOLDS["SmallEdge"], HOLDS["SmallEdge"], None, None), np.array([0, .9, 0])),
     }
     print(f"{'przypadek':36} {'LH':>5} {'RH':>5} {'LF':>5} {'RF':>5}  residual wobble")
     out = {}

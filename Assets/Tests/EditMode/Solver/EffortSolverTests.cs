@@ -5,6 +5,7 @@ using UnityEngine;
 namespace ClimbingSim.Core.Tests
 {
     /// <summary>Cases A-M and their results from docs/analiza/modele/effort_solver.py.</summary>
+    [Category(Group.Solver)]
     public class EffortSolverTests
     {
         struct Hold { public Vector3 G; public float Mu, Cap; }

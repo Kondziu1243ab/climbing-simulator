@@ -154,7 +154,7 @@ Sceny drugiej i trzeciej próby, żeby dało się je odtworzyć (x, y w metrach 
 - **Sprawdzenie (2026-12-23):** przypuszczenie było słuszne tylko w części. Koszt zgiętej ręki prostuje łokieć z 50° do 72° (scena 2). Ważniejsze okazało się
   przesunięcie ciała w bok, nad stopę, która trzyma. Zupełnie prosta ręka nie jest tu możliwa: klama jest 15 cm nad barkiem stojącej postaci,
   a w kucaku śliskie stopy trzymają jeszcze gorzej.
-- **Stan:** naprawione (2026-12-23), przyjęte przez właściciela w trzeciej próbie. Osobnego testu na zgiętą rękę jeszcze nie ma.
+- **Stan:** naprawione (2026-12-23), przyjęte przez właściciela w trzeciej próbie. Pilnuje tego przejście planszy P4 z ręką sekundę w powietrzu.
 - **Dotyczy:** dokument 02, sekcja 3 („Ciężar ciała, czyli co chroni przed lewitacją") i sekcja 4 (siły) ·
   [dokument 03](../analiza/03-biomechanika.md) (pomiary wspinaczy) · plany 2.7 i [2.4](../plans/etap-2/2.4-p3-stopy-na-tarcie.md) ·
   kod: `HipPlanner`, `BodyMotion` (opadanie)

@@ -160,17 +160,7 @@ Co z tego wynika:
 **W kodzie** solver startuje z rozwiązania z poprzedniej klatki, więc cały krok trwa średnio 0,59 ms w edytorze. Pułapki tego startu opisują
 [siły i równowaga](../development/physics/sily-i-rownowaga.md#pułapki).
 
-**Presety chwytów** (`g` względem ściany: x w prawo, y w górę, z do gracza):
-
-| Typ | Dla | `g` | `μ` | `cap` | Skąd `cap` |
-|---|---|---|---|---|---|
-| Klama | ręka | (0, 1, −0,5) | 0,9 | 1,0 | szacunek |
-| Krawądka 20 mm | ręka | (0, 1, −0,2) | 0,6 | 0,74 | **pomiar** |
-| Mała krawądka | ręka | (0, 1, −0,2) | 0,45 | 0,45 | szacunek |
-| Oblak | ręka | (0, 0,82, 0,57) | 1,0 | 0,6 | szacunek |
-| Boczny | ręka | (±1, 0, −0,3) | 0,6 | 0,7 | szacunek |
-| Stopień | stopa | (0, 1, 0,5) | 0,8 | 1,5 | dobrane do rozkładu ręce–nogi |
-| Tarcie o ścianę | stopa | (0, 0, 1) | 0,7 | 0,8 | szacunek |
+**Liczby wszystkich chwytów** (`g`, `μ`, `cap` i skąd są) stoją w jednej tabeli: [katalog chwytów](../development/chwyty/README.md#wszystkie-chwyty).
 
 **Chwytów nie skalujemy w scenie.** Większy lub mniejszy chwyt to osobny prefab z własnymi danymi. W Cairn skalowanie
 skał psuło chwyty.

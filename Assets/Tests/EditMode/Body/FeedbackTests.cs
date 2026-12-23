@@ -1,14 +1,13 @@
 using NUnit.Framework;
 using UnityEngine;
+using static ClimbingSim.Core.Tests.TestClimb;
 
 namespace ClimbingSim.Core.Tests
 {
     /// <summary>Signals for the player (plan 2.7): the right one, at once, and without touching the climbing.</summary>
+    [Category(Group.Body)]
     public class FeedbackTests
     {
-        const float Dt = 0.01f;
-        static readonly ClimberInput LiftRightHand = new ClimberInput { Selected = Limb.RightHand };
-
         sealed class Player
         {
             public readonly ClimberSimulation Simulation;
@@ -18,7 +17,7 @@ namespace ClimbingSim.Core.Tests
 
             public Player(BoardLayout board, float helper = 1f)
             {
-                Simulation = new ClimberSimulation(board.Data(), board.Start, board.Up, new ClimberTuning { hipAssist = helper });
+                Simulation = Create(board, new ClimberTuning { hipAssist = helper });
             }
 
             public Player Step(ClimberInput input, int steps = 1)
@@ -164,32 +163,6 @@ namespace ClimbingSim.Core.Tests
                 for (int i = 0; i < 4; i++)
                     if (climber.Simulation.State((Limb)i) == LimbState.Free)
                         Assert.That(Vector3.Distance(pose.Tip[i], pose.Root[i]) / BodyModel.Reach((Limb)i), Is.EqualTo(0.93f).Within(1e-3f), $"{(Limb)i} in step {step}");
-            }
-        }
-
-        /// <summary>The wrist and the heel used to straighten in ten steps, and every step threw the elbow by centimetres.</summary>
-        [Test]
-        public void JointMovesSmoothlyWhenTheLimbStraightens()
-        {
-            var pose = new SkeletonPose();
-            var hips = new Vector3(0f, 1f, 0.25f);
-            var last = new Vector3[4];
-            for (int step = 0; step <= 400; step++)
-            {
-                // From bent to straight, 1 mm at a time.
-                float part = Mathf.Lerp(0.75f, 1f, step / 400f);
-                var tips = new Vector3[4];
-                for (int i = 0; i < 4; i++)
-                {
-                    Vector3 way = new Vector3(((Limb)i).Side() * 0.2f, i < 2 ? 1f : -1f, -0.15f).normalized;
-                    tips[i] = hips + BodyModel.Root((Limb)i) + way * (BodyModel.Reach((Limb)i) * part);
-                }
-                pose.Build(hips, Quaternion.identity, Quaternion.identity, tips);
-                for (int i = 0; i < 4; i++)
-                {
-                    if (step > 0) Assert.That(Vector3.Distance(pose.Middle[i], last[i]), Is.LessThan(0.012f), $"{(Limb)i} at {part:F3} of its reach");
-                    last[i] = pose.Middle[i];
-                }
             }
         }
 

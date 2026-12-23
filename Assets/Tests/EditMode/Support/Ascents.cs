@@ -1,0 +1,174 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using UnityEngine;
+
+namespace ClimbingSim.Core.Tests
+{
+    /// <summary>How fast the automatic player climbs.</summary>
+    sealed class Tempo
+    {
+        public readonly string Name;
+        public readonly float Pace, AirTime;
+        public readonly int ExtraSteps;
+
+        Tempo(string name, float pace, float airTime, int extraSteps = 0)
+        {
+            Name = name;
+            Pace = pace;
+            AirTime = airTime;
+            ExtraSteps = extraSteps;
+        }
+
+        /// <summary>One second per move, as in test_boards.py.</summary>
+        public static readonly Tempo Calm = new Tempo("spokojnie", 1f, 0f);
+        /// <summary>A lucky moment of the start must not decide the outcome.</summary>
+        public static readonly Tempo LaterStart = new Tempo("krok później", 1f, 0f, 1);
+        public static readonly Tempo Quick = new Tempo("szybko", 0.6f, 0f);
+        /// <summary>A person needs up to a second to find the hold. Calm lets go at once and hides hard moves.</summary>
+        public static readonly Tempo SlowHand = new Tempo("sekunda w powietrzu", 1f, 1f);
+        /// <summary>No rest between the moves, with the hand in the air for as long as the name says.</summary>
+        public static readonly Tempo Race = new Tempo("wyścig 0,6 s", 0f, 0.6f), SlowRace = new Tempo("wyścig 1 s", 0f, 1f);
+    }
+
+    /// <summary>
+    /// Every board is climbed once per tempo, and all tests read the same record. A climb is the slowest thing in the tests:
+    /// do not start another one, add what you want to know to Ascent.
+    /// </summary>
+    static class Ascents
+    {
+        static readonly ConcurrentDictionary<(string, Tempo), Lazy<Ascent>> Records = new ConcurrentDictionary<(string, Tempo), Lazy<Ascent>>();
+
+        public static Ascent Get(string board, Tempo tempo) => Records.GetOrAdd((board, tempo),
+            key => new Lazy<Ascent>(() => new Ascent(board == SpeedWall.Layout.Name ? SpeedWall.Layout : BoardLayouts.Get(board), tempo))).Value;
+
+        /// <summary>Climbs in parallel what a group of tests is going to need.</summary>
+        public static void Prepare(IEnumerable<string> boards, params Tempo[] tempos) =>
+            Parallel.ForEach(from board in boards from tempo in tempos select (board, tempo), new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
+                climb => Get(climb.board, climb.tempo));
+    }
+
+    /// <summary>One recorded climb of a whole board.</summary>
+    sealed class Ascent
+    {
+        /// <summary>A slow throw of an elbow to the other side takes about this many steps.</summary>
+        const int Window = 25;
+
+        public readonly AutoClimberReport Report;
+        /// <summary>The first moment when the body was not whole, or null.</summary>
+        public string Damage { get; private set; }
+        /// <summary>The first moment when an elbow or a knee was out of its limits, or null.</summary>
+        public string BadJoint { get; private set; }
+        /// <summary>The largest way of an elbow or a knee in one step, without what the shoulder and the hand moved.</summary>
+        public float JointJump { get; private set; }
+        public string JumpAt { get; private set; }
+        /// <summary>How many times an elbow went to the other side although the hand did not go that far.</summary>
+        public int ElbowThrows { get; private set; }
+        public float ElbowToTorso { get; private set; } = 1f;
+        public bool HandsCrossed { get; private set; }
+        /// <summary>The furthest the hips went from the middle of the board.</summary>
+        public float Sideways { get; private set; }
+        /// <summary>Accelerations of the body that no hold explains, and all of them, in body weights (RMS).</summary>
+        public float Levitation { get; private set; }
+        public float Moved { get; private set; }
+        public float RestUse { get; private set; }
+        public float HandUse { get; private set; }
+        public Vector3 StartHips { get; private set; }
+        /// <summary>Hips two seconds after the last move.</summary>
+        public Vector3 RestedHips { get; }
+        /// <summary>The same climb gives the same number, down to the last bit of every step.</summary>
+        public ulong Fingerprint { get; private set; } = 14695981039346656037UL;
+
+        readonly List<HoldData> holds;
+        readonly SkeletonPose last = new SkeletonPose();
+        readonly Vector3[,] elbows = new Vector3[2, Window], hands = new Vector3[2, Window];
+        readonly int[] quiet = new int[2];
+        Vector3 velocity;
+        double unexplained, moved, handUse;
+        int steps;
+
+        public Ascent(BoardLayout board, Tempo tempo)
+        {
+            holds = board.Data();
+            ClimberSimulation climber = null;
+            Report = AutoClimber.Climb(board, pace: tempo.Pace, extraSteps: tempo.ExtraSteps, airTime: tempo.AirTime, watch: sim =>
+            {
+                if (climber == null) Begin(climber = sim);
+                else Watch(sim);
+            });
+            Levitation = (float)Math.Sqrt(unexplained / steps);
+            Moved = (float)Math.Sqrt(moved / steps);
+            HandUse = (float)(handUse / steps);
+            RestedHips = climber.Wait(2f).Hips;
+        }
+
+        void Begin(ClimberSimulation sim)
+        {
+            StartHips = sim.Hips;
+            velocity = sim.Velocity;
+            last.CopyFrom(sim.Pose);
+            for (int i = 0; i < 4; i++) RestUse = Mathf.Max(RestUse, sim.Use((Limb)i));
+        }
+
+        void Watch(ClimberSimulation sim)
+        {
+            Damage ??= At(sim.Damage(holds));
+            BadJoint ??= At(sim.BadJoint());
+            WatchJoints(sim.Pose);
+            Sideways = Mathf.Max(Sideways, Mathf.Abs(sim.Hips.x));
+            handUse += sim.HandUse();
+
+            Vector3 acceleration = (sim.Velocity - velocity) / TestClimb.Dt / 9.81f, forces = Vector3.zero;
+            velocity = sim.Velocity;
+            for (int i = 0; i < 4; i++)
+            {
+                forces += sim.Force((Limb)i);
+                Mix(sim.Use((Limb)i));
+                Mix(sim.Pose.Middle[i].x);
+            }
+            unexplained += (acceleration + sim.Up - forces).sqrMagnitude;
+            moved += acceleration.sqrMagnitude;
+            Mix(sim.Hips.x);
+            Mix(sim.Hips.y);
+            Mix(sim.Hips.z);
+            steps++;
+        }
+
+        void WatchJoints(SkeletonPose pose)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                float carried = Mathf.Max(Vector3.Distance(pose.Root[i], last.Root[i]), Vector3.Distance(pose.Tip[i], last.Tip[i]));
+                float jump = Vector3.Distance(pose.Middle[i], last.Middle[i]) - carried;
+                if (jump <= JointJump) continue;
+                JointJump = jump;
+                JumpAt = At($"{(Limb)i}");
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                ElbowToTorso = Mathf.Min(ElbowToTorso, TestClimb.DistanceToSegment(pose.Middle[i], pose.Hips, pose.Neck));
+                Vector3 elbow = pose.Middle[i] - pose.Root[i], hand = pose.Tip[i] - pose.Root[i];
+                int slot = steps % Window;
+                if (steps >= Window && --quiet[i] < 0
+                    && Vector3.Distance(elbow, elbows[i, slot]) - Vector3.Distance(hand, hands[i, slot]) > 0.18f)
+                {
+                    ElbowThrows++;
+                    quiet[i] = Window;
+                }
+                elbows[i, slot] = elbow;
+                hands[i, slot] = hand;
+            }
+            HandsCrossed |= pose.Tip[0].x >= pose.Tip[1].x;
+            last.CopyFrom(pose);
+        }
+
+        string At(string what) => what == null ? null : $"{what} at {steps * TestClimb.Dt:F2} s";
+
+        void Mix(float value) => Fingerprint = unchecked((Fingerprint ^ (uint)BitConverter.SingleToInt32Bits(value)) * 1099511628211UL);
+
+        public override string ToString() => $"{Report}   staw {JointJump * 100f:F1} cm ({JumpAt})   przerzuty {ElbowThrows}   łokieć–tułów {ElbowToTorso:F2}   " +
+            $"lewitacja {Levitation:F3}   ręce {HandUse:F2}{(HandsCrossed ? "   ręce skrzyżowane" : "")}{(Damage == null ? "" : $"   USZKODZENIE: {Damage}")}{(BadJoint == null ? "" : $"   STAW: {BadJoint}")}";
+    }
+}

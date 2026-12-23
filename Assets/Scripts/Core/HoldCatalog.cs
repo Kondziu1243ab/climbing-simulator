@@ -1,0 +1,85 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace ClimbingSim.Core
+{
+    public enum HoldKind { Jug, Edge, SmallEdge, Sloper, Side, Foothold, Smear }
+
+    /// <summary>Holds that are developed and tested together (docs/plans/etap-4).</summary>
+    public enum HoldGroup { JugsAndEdges = 1, Directions, Feet, Slopers }
+
+    /// <summary>One type of hold. Its shape and colour are in HoldPrefabs, its card in docs/development/chwyty.</summary>
+    public sealed class HoldSpec
+    {
+        public readonly HoldKind Kind;
+        /// <summary>For the player, in Polish.</summary>
+        public readonly string Name;
+        public readonly HoldGroup Group;
+        /// <summary>At the origin, not turned.</summary>
+        public readonly HoldData Data;
+
+        public HoldSpec(HoldKind kind, string name, HoldGroup group, bool forHands, Vector3 direction, float friction, float capacity)
+        {
+            Kind = kind;
+            Name = name;
+            Group = group;
+            Data = new HoldData { Direction = direction, Friction = friction, Capacity = capacity, ForHands = forHands };
+        }
+    }
+
+    /// <summary>
+    /// All types of holds. A new one needs a name in HoldKind, a row here, the same row in docs/analiza/modele/chwyty.py and in
+    /// docs/development/chwyty/README.md, and a shape in HoldPrefabs. A test compares the numbers.
+    /// </summary>
+    public static class HoldCatalog
+    {
+        public static readonly IReadOnlyList<HoldSpec> All = new[]
+        {
+            Hand(HoldKind.Jug, "klama", HoldGroup.JugsAndEdges, new Vector3(0f, 1f, -0.5f), 0.9f, 1f),
+            Hand(HoldKind.Edge, "krawądka 20 mm", HoldGroup.JugsAndEdges, new Vector3(0f, 1f, -0.2f), 0.6f, 0.74f),
+            Hand(HoldKind.SmallEdge, "mała krawądka", HoldGroup.JugsAndEdges, new Vector3(0f, 1f, -0.2f), 0.45f, 0.45f),
+            Hand(HoldKind.Sloper, "oblak", HoldGroup.Slopers, new Vector3(0f, 0.82f, 0.57f), 1f, 0.6f),
+            // Pushes to the right. Turned by 180 degrees it pushes to the left.
+            Hand(HoldKind.Side, "boczny", HoldGroup.Directions, new Vector3(1f, 0f, -0.3f), 0.6f, 0.7f),
+            Foot(HoldKind.Foothold, "stopień", HoldGroup.Feet, new Vector3(0f, 1f, 0.5f), 0.8f, 1.5f),
+            Foot(HoldKind.Smear, "tarcie o ścianę", HoldGroup.Feet, new Vector3(0f, 0f, 1f), 0.7f, 0.8f)
+        };
+
+        static readonly Dictionary<HoldKind, HoldSpec> ByKind = All.ToDictionary(spec => spec.Kind);
+
+        public static HoldSpec Get(HoldKind kind) =>
+            ByKind.TryGetValue(kind, out HoldSpec spec) ? spec : throw new ArgumentOutOfRangeException(nameof(kind), kind, "not in the catalogue");
+
+        static HoldSpec Hand(HoldKind kind, string name, HoldGroup group, Vector3 direction, float friction, float capacity) =>
+            new HoldSpec(kind, name, group, true, direction, friction, capacity);
+
+        static HoldSpec Foot(HoldKind kind, string name, HoldGroup group, Vector3 direction, float friction, float capacity) =>
+            new HoldSpec(kind, name, group, false, direction, friction, capacity);
+    }
+
+    /// <summary>One hold screwed to a board.</summary>
+    public readonly struct HoldPlacement
+    {
+        public readonly HoldKind Kind;
+        public readonly Vector2 Position;
+        /// <summary>Degrees in the plane of the wall, counter-clockwise for the climber.</summary>
+        public readonly float Rotation;
+
+        public HoldPlacement(HoldKind kind, float x, float y, float rotation = 0f)
+        {
+            Kind = kind;
+            Position = new Vector2(x, y);
+            Rotation = rotation;
+        }
+
+        public HoldData ToData()
+        {
+            HoldData data = HoldCatalog.Get(Kind).Data;
+            data.Position = Position;
+            data.Direction = Quaternion.Euler(0f, 0f, Rotation) * data.Direction;
+            return data;
+        }
+    }
+}

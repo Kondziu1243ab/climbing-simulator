@@ -16,6 +16,7 @@ import numpy as np
 
 import effort_solver as es
 import fatigue_model as fm
+from chwyty import HOLDS
 
 es.OUTER, es.INNER = 5, 40  # 200 krokow: blad sily do ok. 0.01 BW, wystarcza do prob pozy
 
@@ -35,9 +36,6 @@ GRIP_TIME, GRIP_START = .3, .4  # swiezy chwyt lapie pelna sile dopiero po chwil
 RECOVER = .25                   # jak wolno wraca zapas laski (1 = tak szybko, jak znika)
 ANTI_SPAM = True                # False pokazuje, co sie psuje bez dwoch linii wyzej
 
-TYPES = {"jug": es.JUG, "edge": es.EDGE, "crimp": es.CRIMP, "sloper": es.SLOPER, "side": es.SIDE,
-         "foot": es.FOOTHOLD, "smear": es.SMEAR}
-
 
 @dataclass(frozen=True)
 class Hold:
@@ -51,7 +49,7 @@ class Hold:
         return np.array([self.x, self.y, 0.0])
 
     def contact(self, limb, com, scale=1.0):
-        g, mu, cap = TYPES[self.type]
+        g, mu, cap = HOLDS[self.type]
         a = np.radians(self.rot)
         g = (g[0] * np.cos(a) - g[1] * np.sin(a), g[0] * np.sin(a) + g[1] * np.cos(a), g[2])
         out = self.p - (com + ROOT[limb])                  # bark -> dlon albo biodro -> stopa
@@ -214,39 +212,39 @@ def static(holds, angle):
 
 
 def clock(rot, angle):
-    feet = {"LF": Hold("foot", -.2, .1), "RF": Hold("foot", .2, .1)}
-    return static({"LH": Hold("edge", -.25, 1.5, -rot), "RH": Hold("edge", .25, 1.5, rot), **feet}, angle)
+    feet = {"LF": Hold("Foothold", -.2, .1), "RF": Hold("Foothold", .2, .1)}
+    return static({"LH": Hold("Edge", -.25, 1.5, -rot), "RH": Hold("Edge", .25, 1.5, rot), **feet}, angle)
 
 
 def chimney(push):
     """Komin: dwie sciany 1 m od siebie, konczyny rozpieraja sie na boki. push=False: tylko jedna sciana."""
     side = {"LH": -.5, "LF": -.5, "RH": .5, "RF": .5} if push else dict.fromkeys(("LH", "LF", "RH", "RF"), -.5)
     ys = {"LH": 1.2, "RH": 1.2, "LF": .3, "RF": .3}
-    cs = [es.Contact(n, "", (x, ys[n], .15 if n[0] == "L" else -.15), (-np.sign(x), 0, 0), *es.SMEAR[1:])
+    cs = [es.Contact(n, "", (x, ys[n], .15 if n[0] == "L" else -.15), (-np.sign(x), 0, 0), *HOLDS["Smear"][1:])
           for n, x in side.items()]
     return es.solve(cs, np.array([0, .8, 0]))[1]
 
 
 L = ladder
-CRUX = L("crimp", "foot", 7)
+CRUX = L("SmallEdge", "Foothold", 7)
 BOARDS = {
-    "P1  drabinka: klamy, pion": (*L("jug", "foot", 5),),
-    "P2  krawadki 20 mm, pion": (*L("edge", "foot", 5),),
-    "P2m male krawadki, pion": (*L("crimp", "foot", 5),),
-    "P3  klamy, stopy na tarcie": (*L("jug", "smear", 5),),
-    "P4n krawadki odwrocone (180 st.)": (*L("edge", "foot", 5, hand_rot=(180, 180)),),
-    "P5  oblaki, pion": (*L("sloper", "foot", 5),),
-    "P5p oblaki, przewieszenie 15 st.": (*L("sloper", "foot", 5), 15),
-    "P6  klamy, przewieszenie 45 st.": (*L("jug", "foot", 5), 45),
-    "P6k krawadki 20 mm, 30 st.": (*L("edge", "foot", 5), 30),
-    "P8w jak P6k, ruch trwa 2 s zamiast 1 s": (*L("edge", "foot", 5), 30, 2),
-    "P8s jak P6k, ruch trwa 0,4 s": (*L("edge", "foot", 5), 30, .4),
+    "P1  drabinka: klamy, pion": (*L("Jug", "Foothold", 5),),
+    "P2  krawadki 20 mm, pion": (*L("Edge", "Foothold", 5),),
+    "P2m male krawadki, pion": (*L("SmallEdge", "Foothold", 5),),
+    "P3  klamy, stopy na tarcie": (*L("Jug", "Smear", 5),),
+    "P4n krawadki odwrocone (180 st.)": (*L("Edge", "Foothold", 5, hand_rot=(180, 180)),),
+    "P5  oblaki, pion": (*L("Sloper", "Foothold", 5),),
+    "P5p oblaki, przewieszenie 15 st.": (*L("Sloper", "Foothold", 5), 15),
+    "P6  klamy, przewieszenie 45 st.": (*L("Jug", "Foothold", 5), 45),
+    "P6k krawadki 20 mm, 30 st.": (*L("Edge", "Foothold", 5), 30),
+    "P8w jak P6k, ruch trwa 2 s zamiast 1 s": (*L("Edge", "Foothold", 5), 30, 2),
+    "P8s jak P6k, ruch trwa 0,4 s": (*L("Edge", "Foothold", 5), 30, .4),
     "P7  male krawadki 16 st., bez odpoczynku": (*CRUX, 16),
-    "P7o jak P7, klamy i 10 s postoju w 3. rzedzie": (CRUX[0], rest_row(CRUX[1], 2, "jug", 10), 16),
-    "P8x spam na malych krawadkach 30 st.": (*L("crimp", "foot", 4), 30, .3),
-    "P9  daleki chwyt, stopy nisko": (L("jug", "foot", 0)[0], [("RH", Hold("jug", .25, 2.15))]),
-    "P9w daleki chwyt, najpierw stopy wyzej": (L("jug", "foot", 0)[0], [
-        ("RF", Hold("foot", .2, .55)), ("LF", Hold("foot", -.2, .55)), ("RH", Hold("jug", .25, 2.15))]),
+    "P7o jak P7, klamy i 10 s postoju w 3. rzedzie": (CRUX[0], rest_row(CRUX[1], 2, "Jug", 10), 16),
+    "P8x spam na malych krawadkach 30 st.": (*L("SmallEdge", "Foothold", 4), 30, .3),
+    "P9  daleki chwyt, stopy nisko": (L("Jug", "Foothold", 0)[0], [("RH", Hold("Jug", .25, 2.15))]),
+    "P9w daleki chwyt, najpierw stopy wyzej": (L("Jug", "Foothold", 0)[0], [
+        ("RF", Hold("Foothold", .2, .55)), ("LF", Hold("Foothold", -.2, .55)), ("RH", Hold("Jug", .25, 2.15))]),
 }
 
 
@@ -264,7 +262,7 @@ def main():
     dial = {rot: clock(rot, 15)[1] for rot in (0, 45, 90, 135, 180)}
     print("\nP4 zegar, krawadka 20 mm, 15 st. przewieszenia, wykorzystanie chwytu wg obrotu:",
           "  ".join(f"{k} st.={v:.2f}" for k, v in dial.items()))
-    J, F = (lambda x: Hold("jug", x, 1.5)), (lambda x: Hold("foot", x, .1))
+    J, F = (lambda x: Hold("Jug", x, 1.5)), (lambda x: Hold("Foothold", x, .1))
     centre = np.array([0, .8, .3])
     same, diag = ({"LH": J(-.25), "LF": F(-.2)}, {"LH": J(-.25), "RF": F(.2)})
     door = {k: evaluate(centre, h, FRESH, 30)[1] for k, h in (("same", same), ("diag", diag))}

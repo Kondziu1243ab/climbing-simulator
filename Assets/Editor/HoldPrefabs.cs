@@ -8,7 +8,7 @@ using static ClimbingSim.Editor.SceneKit;
 
 namespace ClimbingSim.Editor
 {
-    /// <summary>Hold types and their prefabs. The numbers come from HoldPresets, the shapes and colours are here.</summary>
+    /// <summary>Hold types and their prefabs. The numbers come from HoldCatalog, the shapes and colours are here.</summary>
     static class HoldPrefabs
     {
         /// <summary>One piece of a hold. The climber touches the hold at the origin, the wall is at z = 0 and the climber at negative z.</summary>
@@ -38,7 +38,7 @@ namespace ClimbingSim.Editor
                 type = ScriptableObject.CreateInstance<HoldType>();
                 AssetDatabase.CreateAsset(type, typePath);
             }
-            HoldData data = HoldPresets.Get(kind);
+            HoldData data = HoldCatalog.Get(kind).Data;
             type.direction = data.Direction;
             type.friction = data.Friction;
             type.capacity = data.Capacity;
@@ -75,7 +75,8 @@ namespace ClimbingSim.Editor
             HoldKind.Sloper => new Color(0.72f, 0.50f, 0.32f),
             HoldKind.Side => new Color(0.40f, 0.45f, 0.85f),
             HoldKind.Foothold => new Color(0.45f, 0.75f, 0.80f),
-            _ => new Color(0.56f, 0.60f, 0.66f)
+            HoldKind.Smear => new Color(0.56f, 0.60f, 0.66f),
+            _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, "has no colour")
         };
 
         static Part[] ShapeOf(HoldKind kind) => kind switch
@@ -104,7 +105,8 @@ namespace ClimbingSim.Editor
             },
             HoldKind.Foothold => new[] { Cube("Shape", 0f, -0.015f, -0.02f, 0.06f, 0.03f, 0.04f) },
             // A painted square: nothing sticks out.
-            _ => new[] { Cube("Shape", 0f, 0f, -0.001f, 0.16f, 0.16f, 0.004f) }
+            HoldKind.Smear => new[] { Cube("Shape", 0f, 0f, -0.001f, 0.16f, 0.16f, 0.004f) },
+            _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, "has no shape")
         };
 
         static Part Cube(string name, float x, float y, float z, float width, float height, float depth, bool grip = false) => new Part

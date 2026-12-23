@@ -1,24 +1,17 @@
-using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+using static ClimbingSim.Core.Tests.TestClimb;
 
 namespace ClimbingSim.Core.Tests
 {
     /// <summary>P10: the left side holds on, the right side has nothing. Also limbs without a hold and the turn of the body.</summary>
+    [Category(Group.Body)]
     public class BarnDoorTests
     {
-        const float Dt = 0.01f;
+        static ClimberSimulation Create(float hipAssist) => TestClimb.Create("P10", new ClimberTuning { hipAssist = hipAssist });
 
-        static ClimberSimulation Create(float hipAssist)
-        {
-            BoardLayout board = BoardLayouts.Get("P10");
-            return new ClimberSimulation(board.Data(), board.Start, board.Up, new ClimberTuning { hipAssist = hipAssist });
-        }
-
-        static void Hold(ClimberSimulation sim, float stick, float seconds)
-        {
-            for (int i = Mathf.RoundToInt(seconds / Dt); i > 0; i--) sim.Step(new ClimberInput { Move = new Vector2(stick, 0f) }, Dt);
-        }
+        static void Hold(ClimberSimulation sim, float stick, float seconds) =>
+            sim.Hold(new ClimberInput { Move = new Vector2(stick, 0f) }, Mathf.RoundToInt(seconds / Dt));
 
         [Test]
         public void HipsInTheMiddleAreOutOfBalanceAsInPython()
@@ -118,11 +111,8 @@ namespace ClimbingSim.Core.Tests
         [TestCase(Limb.RightHand), TestCase(Limb.LeftHand)]
         public void FarReachTurnsHipsAndShouldersTowardsTheWall(Limb hand)
         {
-            List<HoldData> holds = BoardLayouts.Get("P9").Data();
-            var sim = new ClimberSimulation(holds, new[] { 0, 1, 2, 3 }, Vector3.up, new ClimberTuning());
-            for (int i = 0; i < 100; i++) sim.Step(default, Dt);
             int near = (int)hand;
-            for (int i = 0; i < 100; i++) sim.Step(new ClimberInput { Selected = hand, Move = new Vector2(hand.Side(), 0.3f) }, Dt);
+            ClimberSimulation sim = TestClimb.Create("P9").Wait(1f).Hold(new ClimberInput { Selected = hand, Move = new Vector2(hand.Side(), 0.3f) }, 100);
             Assert.That(sim.Pose.Root[1 - near].z - sim.Pose.Root[near].z, Is.GreaterThan(0.02f), "shoulders");
             Assert.That(sim.Pose.Root[3 - near].z - sim.Pose.Root[2 + near].z, Is.GreaterThan(0.01f), "hips");
         }

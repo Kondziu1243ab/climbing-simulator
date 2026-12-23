@@ -1,42 +1,48 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
+using static ClimbingSim.Core.Tests.TestClimb;
 
 namespace ClimbingSim.Core.Tests
 {
     /// <summary>The main mode: countdown, clock, touch of the button, and the wall itself (plan 2.10).</summary>
+    [Category(Group.Wall)]
     public class RunTests
     {
-        const float Dt = 0.01f;
         static readonly BoardLayout Wall = SpeedWall.Layout;
 
-        // The run at a human pace is climbed twice, because everybody must get the same time for the same climbing.
-        static readonly float[] AirTimes = { 0.6f, 0.6f, 1f };
-        static readonly Lazy<AutoClimberReport[]> Ascents = new Lazy<AutoClimberReport[]>(() =>
-        {
-            var reports = new AutoClimberReport[AirTimes.Length];
-            Parallel.For(0, reports.Length, i => reports[i] = AutoClimber.Climb(Wall, pace: 0f, airTime: AirTimes[i]));
-            return reports;
-        });
+        static readonly Tempo[] Tempos = { Tempo.Race, Tempo.SlowRace };
+
+        [OneTimeSetUp]
+        public void ClimbTheWallOnce() => Ascents.Prepare(new[] { Wall.Name }, Tempos);
+
+        static Ascent Climb(Tempo tempo) => Ascents.Get(Wall.Name, tempo);
 
         [Test]
         public void HumanPaceReachesTheButtonInTwoToFiveMinutes()
         {
-            AutoClimberReport report = Ascents.Value[0];
+            AutoClimberReport report = Climb(Tempo.Race).Report;
             TestContext.WriteLine($"{Run.Format(report.RunSeconds)}   {report}");
             Assert.That(report.ReachedTop, Is.True, report.ToString());
             Assert.That(report.RunSeconds, Is.InRange(120f, 300f));
         }
 
         [Test]
-        public void SlowHandsAlsoReachTheButton() => Assert.That(Ascents.Value[2].ReachedTop, Is.True, Ascents.Value[2].ToString());
+        public void SlowHandsAlsoReachTheButton() => Assert.That(Climb(Tempo.SlowRace).Report.ReachedTop, Is.True, Climb(Tempo.SlowRace).ToString());
 
         [Test]
-        public void SameClimbingGivesTheSameTime() =>
-            Assert.That(Ascents.Value[1].RunSeconds, Is.EqualTo(Ascents.Value[0].RunSeconds));
+        public void BodyStaysWholeAndItsJointsDoNotJump()
+        {
+            foreach (Ascent climb in Tempos.Select(Climb))
+            {
+                TestContext.WriteLine(climb);
+                Assert.That(climb.Damage, Is.Null);
+                Assert.That(climb.JointJump, Is.LessThan(0.05f), climb.ToString());
+                Assert.That(climb.ElbowThrows, Is.LessThanOrEqualTo(3), climb.ToString());
+                Assert.That(climb.ElbowToTorso, Is.GreaterThan(0.13f), "elbow inside the torso");
+            }
+        }
 
         [Test]
         public void ButtonHeldDuringTheCountdownMovesTheHandOnlyAfterTheStart()
@@ -122,36 +128,6 @@ namespace ClimbingSim.Core.Tests
             Assert.That(seen, Is.EqualTo(new[] { RunState.Countdown, RunState.Running, RunState.Finished, RunState.Countdown }));
         }
 
-        /// <summary>A stretched limb is exactly at its limit, so without a tolerance the last digit decided (90 of 6937 presses).</summary>
-        [Test]
-        public void PressingAButtonNeverPutsTheOwnHoldOutOfReach()
-        {
-            string[] boards = { "P6", "P6k", "P7", "P1" };
-            var misses = new int[boards.Length];
-            Parallel.For(0, boards.Length, k =>
-            {
-                BoardLayout board = BoardLayouts.Get(boards[k]);
-                var random = new System.Random(k);
-                var climber = new ClimberSimulation(board.Data(), board.Start, board.Up, new ClimberTuning());
-                void Hold(ClimberInput input, int steps) { for (int i = 0; i < steps; i++) climber.Step(input, Dt); }
-                for (int round = 0; round < 25; round++)
-                {
-                    float angle = (float)random.NextDouble() * 2f * Mathf.PI;
-                    Hold(new ClimberInput { Selected = (Limb)random.Next(4), Move = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) }, random.Next(20, 80));
-                    Hold(default, 30);
-                    for (Limb limb = Limb.LeftHand; limb <= Limb.RightFoot; limb++)
-                    {
-                        if (climber.State(limb) != LimbState.Planted) continue;
-                        int own = climber.HoldOf(limb);
-                        Hold(new ClimberInput { Selected = limb }, 1);
-                        if (climber.ActiveLimb == limb && climber.Candidate != own) misses[k]++;
-                        Hold(default, 25);
-                    }
-                }
-            });
-            Assert.That(misses, Is.All.Zero);
-        }
-
         [TestCase(0f, "0:00,00"), TestCase(59.996f, "1:00,00"), TestCase(161.38f, "2:41,38"), TestCase(605.07f, "10:05,07")]
         public void TimeIsShownInHundredths(float seconds, string text) => Assert.That(Run.Format(seconds), Is.EqualTo(text));
 
@@ -181,8 +157,7 @@ namespace ClimbingSim.Core.Tests
 
             public Player(Vector2 button)
             {
-                BoardLayout board = BoardLayouts.Get("P1");
-                Simulation = new ClimberSimulation(board.Data(), board.Start, board.Up, new ClimberTuning());
+                Simulation = Create("P1");
                 Run = new Run(new FinishButton(button, Radius));
             }
 
