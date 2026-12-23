@@ -27,6 +27,7 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 |---|---|---|---|
 | Biodra utykają nisko pod podchwytem ([2.3](../../plans/etap-2/2.3-p4-zegar.md)) | szukanie krokiem 12 cm nie widziało miejsca pół metra wyżej | kroki 25 i 50 cm | `BodyRisesUnderAnUpsideDownHold` |
 | Postać kuca pod dobrymi chwytami (2.7, C6) | model nie wiedział, że zgięta noga męczy | `legEffort` | `ClimberStandsOnStraightLegsUnderGoodHolds` |
+| Postać chodzi jak pająk: zgięta noga obok zgiętej ([2.13](../../plans/etap-2/2.13-nogi-wypychaja-cialo.md), C11) | z ręką w drodze zgięte nogi kosztowały 5 razy mniej, więc ciało zostawało w kucaku | ulga usunięta, `legEffort` 2, a wygoda znika już od 30% granicy | `LegsPushTheBodyUpBeforeAHandGrabs` |
 | Ręka z całym ciężarem mocno zgięta (2.7, C2) | nic to nie kosztowało | `armEffort` i przesunięcie nad pewną stopę | `BoardCanBeClimbedWithASecondInTheAir`* (P4) |
 | Dwa miejsca wygrywają na zmianę, ciało się waha (2.7) | próby startowały jedna z drugiej | każda startuje z sił planu | `HandToBlameStaysOnItsHold` |
 | Gracz bez przerw traci równowagę na bocznych (2.7, C10) | ciało szykowało się dopiero na czterech chwytach | gotowość liczy kończynę w drodze | `BodyGetsReadyWhileALimbIsOnItsWayToAHold` |
@@ -69,4 +70,6 @@ Nie próbuj ich ponownie bez nowego powodu:
 - **Słabszy automat bioder** (2.5): przy 0,3 działa tak samo, a bez niego spada się na 6 z 10 plansz.
 - **Odchylenie bioder gałką tuż przed ruchem** (2.5): naprawia jeden ruch, psuje inne.
 - **Słabsza gotowość** (2.7): pomaga na planszy P4 z fazy 2, a psuje główną ścianę.
+- **`legEffort` 3 i więcej** (2.13): nogi jeszcze prostsze, ale w przewieszeniu ciało staje 10 cm wyżej i bardziej obciąża ręce (0,34 zamiast 0,29).
+- **Samo usunięcie ulgi dla nóg** albo mocniejsza wygoda tylko z ręką w drodze (2.13): nogi proste, ale P4 spada w 5–6 z 13 wariantów.
 - **Blokowanie zbyt bliskiego chwytu** (etap 1): psuło ruch. Zamiast tego odwraca się nadgarstek.

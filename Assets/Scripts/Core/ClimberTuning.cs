@@ -38,8 +38,11 @@ namespace ClimbingSim.Core
         public float hipAssist = 1f;
         public float residualWeight = 20f;
         public float reachWeight = 1000f;
-        /// <summary>What a bent leg costs under load. Without it a crouch is as good as standing.</summary>
-        public float legEffort = 1f;
+        /// <summary>
+        /// What a bent leg costs under load. It counts the same with a hand in the air, because that is when the legs push the body up.
+        /// Without it the climber brings one bent leg next to the other and walks like a spider.
+        /// </summary>
+        public float legEffort = 2f;
         /// <summary>What a bent arm costs as its hold gets to the limit. Without it a hand with the whole body on it stays bent as if it held nothing.</summary>
         public float armEffort = 1f;
         /// <summary>A hand closer to its shoulder than this leaves no room for the elbow (m).</summary>

@@ -44,6 +44,17 @@ namespace ClimbingSim.Core.Tests
             }
         }
 
+        /// <summary>The owner saw a spider: a bent leg next to a bent leg (C11). The leg has to straighten before the hand goes higher.</summary>
+        [Test]
+        public void LegsPushTheBodyUpBeforeAHandGrabs()
+        {
+            foreach (Tempo tempo in Tempos)
+            {
+                TestContext.WriteLine($"{tempo.Name}: {Climb(tempo).KneeAtGrab:F0}°");
+                Assert.That(Climb(tempo).KneeAtGrab, Is.GreaterThan(130f), tempo.Name);
+            }
+        }
+
         [Test]
         public void ButtonHeldDuringTheCountdownMovesTheHandOnlyAfterTheStart()
         {

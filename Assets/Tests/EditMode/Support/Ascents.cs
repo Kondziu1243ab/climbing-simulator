@@ -75,6 +75,11 @@ namespace ClimbingSim.Core.Tests
         public float Moved { get; private set; }
         public float RestUse { get; private set; }
         public float HandUse { get; private set; }
+        /// <summary>
+        /// Knee of the leg that carries more, at every moment when a hand takes a good hold and the feet stand on good holds.
+        /// The median tells whether the legs push the body up or the climber walks crouched, like a spider.
+        /// </summary>
+        public float KneeAtGrab => grabKnees.Count == 0 ? 0f : grabKnees.OrderBy(angle => angle).ElementAt(grabKnees.Count / 2);
         public Vector3 StartHips { get; private set; }
         /// <summary>Hips two seconds after the last move.</summary>
         public Vector3 RestedHips { get; }
@@ -85,9 +90,10 @@ namespace ClimbingSim.Core.Tests
         readonly SkeletonPose last = new SkeletonPose();
         readonly Vector3[,] elbows = new Vector3[2, Window], hands = new Vector3[2, Window];
         readonly int[] quiet = new int[2];
+        readonly List<float> grabKnees = new List<float>();
         Vector3 velocity;
         double unexplained, moved, handUse;
-        int steps;
+        int steps, grabs;
 
         public Ascent(BoardLayout board, Tempo tempo)
         {
@@ -109,6 +115,7 @@ namespace ClimbingSim.Core.Tests
             StartHips = sim.Hips;
             velocity = sim.Velocity;
             last.CopyFrom(sim.Pose);
+            grabs = sim.GrabCount;
             for (int i = 0; i < 4; i++) RestUse = Mathf.Max(RestUse, sim.Use((Limb)i));
         }
 
@@ -117,6 +124,7 @@ namespace ClimbingSim.Core.Tests
             Damage ??= At(sim.Damage(holds));
             BadJoint ??= At(sim.BadJoint());
             WatchJoints(sim.Pose);
+            WatchLegs(sim);
             Sideways = Mathf.Max(Sideways, Mathf.Abs(sim.Hips.x));
             handUse += sim.HandUse();
 
@@ -164,11 +172,23 @@ namespace ClimbingSim.Core.Tests
             last.CopyFrom(pose);
         }
 
+        void WatchLegs(ClimberSimulation sim)
+        {
+            if (sim.GrabCount == grabs) return;
+            grabs = sim.GrabCount;
+            if (!sim.LastGrabbed.IsHand() || !IsGood(sim, sim.LastGrabbed) || !IsGood(sim, Limb.LeftFoot) || !IsGood(sim, Limb.RightFoot)) return;
+            bool leftCarries = sim.Force(Limb.LeftFoot).sqrMagnitude > sim.Force(Limb.RightFoot).sqrMagnitude;
+            grabKnees.Add(sim.Bend(leftCarries ? Limb.LeftFoot : Limb.RightFoot));
+        }
+
+        // Jugs and large footholds: the strongest ones, on which nothing holds the body down.
+        bool IsGood(ClimberSimulation sim, Limb limb) => sim.State(limb) == LimbState.Planted && holds[sim.HoldOf(limb)].Capacity >= 1f;
+
         string At(string what) => what == null ? null : $"{what} at {steps * TestClimb.Dt:F2} s";
 
         void Mix(float value) => Fingerprint = unchecked((Fingerprint ^ (uint)BitConverter.SingleToInt32Bits(value)) * 1099511628211UL);
 
         public override string ToString() => $"{Report}   staw {JointJump * 100f:F1} cm ({JumpAt})   przerzuty {ElbowThrows}   łokieć–tułów {ElbowToTorso:F2}   " +
-            $"lewitacja {Levitation:F3}   ręce {HandUse:F2}{(HandsCrossed ? "   ręce skrzyżowane" : "")}{(Damage == null ? "" : $"   USZKODZENIE: {Damage}")}{(BadJoint == null ? "" : $"   STAW: {BadJoint}")}";
+            $"lewitacja {Levitation:F3}   ręce {HandUse:F2}   kolano przy chwycie {KneeAtGrab:F0}°{(HandsCrossed ? "   ręce skrzyżowane" : "")}{(Damage == null ? "" : $"   USZKODZENIE: {Damage}")}{(BadJoint == null ? "" : $"   STAW: {BadJoint}")}";
     }
 }

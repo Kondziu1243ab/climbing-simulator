@@ -10,8 +10,8 @@ namespace ClimbingSim.Core
         const float ProbeNoise = 0.005f, ReadyNoise = 0.02f;
         // A limb almost at its full length rests on its bones.
         const float Extended = 0.96f;
-        // With a hand in the air the legs bend more easily, because the other arm needs the body where it can hold it.
-        const float OneHanded = 0.2f;
+        // With a hand on its way the legs push the body up past the other hand, whose elbow then needs more room.
+        const float ReachingRoom = 2f;
         // Without the long steps the hips stay low under a hold that is good only from above.
         // The first one is for a body on four holds: with a limb in the air such a jump would tear off the rest.
         static readonly float[] Sizes = { 0.5f, 0.25f, 0.12f, 0.06f, 0.03f, 0.015f };
@@ -63,11 +63,12 @@ namespace ClimbingSim.Core
             ClimberTuning tuning = body.Tuning;
             int count = 0, soon = 0;
             // Comfort counts less and less as the holds get to their limits: there the body goes where it can hold on at all.
-            float strain = Mathf.InverseLerp(0.4f, 1f, balance.StillStrain), comfort = 1f - strain;
+            float strain = Mathf.InverseLerp(0.3f, 1f, balance.StillStrain), comfort = 1f - strain;
+            float armRoom = comfort * tuning.armRoomWeight * (body.HandsPlanted ? 1f : ReachingRoom);
             float cost = 0f, effort = -tuning.heightWeight * strain * hips.y;
             float tight = Mathf.Max(0f, tuning.wallRoom - hips.z);
             effort += comfort * tuning.wallRoomWeight * tight * tight;
-            float legEffort = comfort * tuning.legEffort * (body.HandsPlanted ? 1f : OneHanded);
+            float legEffort = comfort * tuning.legEffort;
             foreach (LimbData limb in body.Limbs)
             {
                 if (limb.State == LimbState.Free) continue;
@@ -86,7 +87,7 @@ namespace ClimbingSim.Core
                 if (limb.Id.IsHand())
                 {
                     float cramped = Mathf.Max(0f, tuning.armRoom - Mathf.Sqrt(square));
-                    effort += comfort * tuning.armRoomWeight * cramped * cramped;
+                    effort += armRoom * cramped * cramped;
                     bends[count] = strain * tuning.armEffort * Mathf.Max(0f, straight - distance * distance);
                 }
                 else bends[count] = legEffort * Mathf.Max(0f, straight - square);

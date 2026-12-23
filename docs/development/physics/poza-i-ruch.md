@@ -14,14 +14,15 @@ Koszt miejsca składa się z części:
 | zasięg: każda kończyna sięga, i nie jest za blisko | `reachWeight` 1000 | warunek prawie twardy |
 | wysiłek chwytów, suma `use²` | 1 | odciąża słabe chwyty |
 | brak równowagi | `residualWeight` 20 | najpierw nie spaść |
-| zgięta noga pod obciążeniem | `legEffort` 1 | postać stoi, a nie kuca |
+| zgięta noga pod obciążeniem | `legEffort` 2 | nogi prostują się i wypychają ciało, także pod ręką w drodze |
 | zgięta ręka blisko granicy | `armEffort` 1 | ręka z całym ciężarem się prostuje |
 | miejsce na łokieć: bark–dłoń 36 cm, biodra–ściana 30 cm | `armRoomWeight` 10, `wallRoomWeight` 15 | łokieć ma gdzie się zgiąć |
 | gotowość: ile równowagi zabraknie bez każdej z kończyn | `readyWeight` 8 | da się ruszyć dowolną |
 | wysokość bioder na trudnych chwytach | `heightWeight` 1,2 | jedna ręka by ich potem nie podniosła |
 
-- **Wygoda znika na trudnych chwytach.** Od 40% granicy maleje, przy 100% liczy się samo utrzymanie.
-- **Z ręką w powietrzu** zgięcie nóg kosztuje pięć razy mniej, bo druga ręka potrzebuje ciała tam, gdzie je utrzyma.
+- **Wygoda znika na trudnych chwytach.** Od 30% granicy maleje, przy 100% liczy się samo utrzymanie.
+- **Ręka w drodze:** nogi pracują tak samo, więc wypychają ciało wyżej. Druga ręka zostaje wtedy tuż przy barku, dlatego miejsce na jej łokieć
+  liczy się podwójnie (`ReachingRoom`).
 - **Gotowość liczy też kończynę, która dopiero dochodzi do chwytu.** Gracz bez przerw prawie nigdy nie stoi na czterech.
 - **Nowe miejsce musi być wyraźnie lepsze** (o 0,002), inaczej ciało by drgało.
 - Odległość w bok pomijamy w koszcie nóg i rąk. Inaczej postać robi krok w bok, żeby je wyprostować, i stoi obok swoich stopni.

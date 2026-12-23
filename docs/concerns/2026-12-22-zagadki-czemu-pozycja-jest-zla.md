@@ -16,7 +16,7 @@
 | [C8](#c8-drży-ręka-która-nic-nie-trzyma) | Drży ręka, która nic nie trzyma | naprawione | – |
 | [C9](#c9-jaki-jest-cel-tego-testu) | Jaki jest cel tego testu? | wyjaśnione | – |
 | [C10](#c10-dłoń-nie-łapie-chwytu-choć-brakuje-3-cm) | Dłoń nie łapie chwytu, choć brakuje 3 cm (znalezione przy nagrywaniu) | naprawione | 2.9 |
-| [C11](#c11-chodzi-jak-pająk) | Na głównej ścianie chodzi jak pająk | otwarte | 2.13 |
+| [C11](#c11-chodzi-jak-pająk) | Na głównej ścianie chodzi jak pająk | naprawione, czeka na ocenę | 2.13 |
 
 **Główny wniosek:** kłopotem nie były okręgi, tylko poza. Sygnały mówiły „ta ręka dźwiga za dużo", a ciało wyglądało, jakby stało wygodnie.
 Poza jest poprawiona (2026-12-23, na prośbę właściciela). Liczby mówią, że teraz pokazuje ciężar. Właściciel po trzeciej próbie: „Tak wyglądają
@@ -110,7 +110,7 @@ Czerwony: powód kłopotu. Zielony: chwyt, który kończyna zaraz złapie. Drże
 
 Poprawki są w kodzie. Wystarczy przeczytać ten plik i plan 2.7.
 
-1. **Praca nóg:** C11, plan [2.13](../plans/etap-2/2.13-nogi-wypychaja-cialo.md).
+1. **Praca nóg:** C11 poprawione w planie [2.13](../plans/etap-2/2.13-nogi-wypychaja-cialo.md), czeka na ocenę właściciela.
 2. **Decyzja właściciela:** C4, potrzebna przed 3.5.
 3. Gdyby drżenie znów przeszkadzało, to jedna liczba (`FeedbackMotion.ElbowTremble`).
 
@@ -274,7 +274,9 @@ Sceny drugiej i trzeciej próby, żeby dało się je odtworzyć (x, y w metrach 
   dokłada drugą zgiętą. Naturalnie byłoby: pierwsza noga się prostuje, ręka chwyta wyżej, dopiero potem druga noga.
 - **Co już wiemy:** kolano stojącej nogi ma tam medianę 89–104°, a głęboki kucak to 18–27% czasu. To lepiej niż przed 2.7, ale dalej dużo.
   Na [nagraniu](2026-12-22-zagadki/proba-3-glowna-sciana.mp4) widać głęboki żabi kucak na stopniach na tarcie.
-- **Przyczyny jeszcze nie znamy.** Hipotezy: biodra podnoszą się tylko tyle, ile wymaga zasięg ręki. Kolana są kierowane mocno na boki. Na dalekich
-  sięgach sama trasa stawia obie stopy z rzędu.
-- **Stan:** otwarte (2026-12-23), plan [2.13](../plans/etap-2/2.13-nogi-wypychaja-cialo.md), przed pracą nad chwytami.
-- **Dotyczy:** [poza i ruch ciała](../development/physics/poza-i-ruch.md) · kod: `HipPlanner`, `SkeletonPose.SolveLimb`, `SpeedWall.FarRow`
+- **Potwierdzenie:** w 92 z 108 przypadków stopa ruszała, gdy druga noga była jeszcze zgięta (poniżej 120°).
+- **Przyczyna:** gdy ręka była w drodze, model prawie nie liczył zgiętych nóg jako wysiłku. Ciało zostawało w kucaku właśnie wtedy, gdy powinno wstawać.
+- **Poprawka:** nogi pracują tak samo przez cały czas i mocniej niż dotąd. Obciążone kolano w chwili chwytu ma 149° zamiast 100° (mediana całej ściany).
+- **Obraz:** [nagranie](2026-12-22-zagadki/proba-4-nogi.mp4) i [klatki co 0,45 s](2026-12-22-zagadki/proba-4-nogi.png) z rozgrzewki, zygzaka i końcówki.
+- **Stan:** naprawione (2026-12-23), test `LegsPushTheBodyUpBeforeAHandGrabs`. Czeka na ocenę właściciela. Na tarciu i małych krawądkach ciało zostaje niżej.
+- **Dotyczy:** [poza i ruch ciała](../development/physics/poza-i-ruch.md) · plan [2.13](../plans/etap-2/2.13-nogi-wypychaja-cialo.md) · kod: `HipPlanner.Cost`

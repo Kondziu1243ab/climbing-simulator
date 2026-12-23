@@ -41,6 +41,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `recompile.sh` | kompiluje i pokazuje błędy |
 | `run.sh Golden Save`, potem `Compare` | skrót każdego kroku na wszystkich planszach. Przed refaktorem i po nim ma być identyczny co do bitu |
 | `run.sh VirtualPlayer` | ośmiu różnych ludzi z padem na głównej ścianie, bez grafiki |
+| `run.sh Legs`, `Legs Costs` | praca nóg na głównej ścianie: kąt kolan, kucak, każdy koszt bioder osobno |
 | `run.sh Robustness` | najtrudniejsze plansze z lekko zmienionymi parametrami |
 | `run.sh StepCost` | czas jednego kroku. Nie uruchamiaj niczego obok |
 | `run.sh Scenes Rebuild` | buduje sceny z kodu |

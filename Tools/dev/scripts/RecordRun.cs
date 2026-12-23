@@ -18,14 +18,19 @@ public static class RecordRun
     // Seconds of the run that go to the film. All of it would take minutes to watch.
     static readonly (float From, float To)[] Film = { (0f, 12f), (44f, 60f), (110f, 999f) };
 
+    // Seconds at which a row of the sheet with pictures starts, and how far apart the pictures are.
+    static readonly float[] SheetRows = { 3f, 17f, 105f };
+    const float SheetStep = 0.45f;
+    const int SheetColumns = 8, SheetWidth = 480;
+
     static Gamepad pad;
     static SpeedRun run;
     static Climber climber;
     static RenderTexture picture;
-    static Texture2D pixels;
+    static Texture2D pixels, sheet;
     static MediaEncoder film;
     static SkeletonPose last;
-    static int frames, filmed, jumps;
+    static int frames, filmed, jumps, taken;
     static float worst, trembling;
 
     static ClimberSimulation Sim => climber.Simulation;
@@ -37,7 +42,7 @@ public static class RecordRun
         if (run == null) return "STOP: otwórz scenę SpeedWall i wejdź w Play Mode";
         climber = run.Climber;
         last = null;
-        frames = filmed = jumps = 0;
+        frames = filmed = jumps = taken = 0;
         worst = trembling = 0f;
         Application.runInBackground = true;
         InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -48,6 +53,7 @@ public static class RecordRun
         Camera camera = Camera.main;
         picture = new RenderTexture(Width, Height, 24) { antiAliasing = 4 };
         pixels = new Texture2D(Width, Height, TextureFormat.RGBA32, false);
+        sheet = new Texture2D(SheetColumns * SheetWidth / 2, SheetRows.Length * Height / 2, TextureFormat.RGB24, false);
         hud.renderMode = RenderMode.ScreenSpaceCamera;
         hud.worldCamera = camera;
         hud.planeDistance = 0.1f;
@@ -87,10 +93,12 @@ public static class RecordRun
             Time.captureFramerate = 0;
             camera.targetTexture = null;
             hud.renderMode = RenderMode.ScreenSpaceOverlay;
+            sheet.Apply();
+            File.WriteAllBytes("Recordings/run.png", sheet.EncodeToPNG());
         }
         return $"{run.Run.State} {ClimbingSim.Core.Run.Format(run.Run.Seconds)}, ruchów {moves}, powtórki {misses.Count} [{string.Join(", ", misses)}], " +
             $"skoki stawów ponad 8 cm na klatkę {jumps}, największy {worst * 100f:F1} cm, coś drży w {100f * trembling / frames:F0}% klatek, " +
-            $"nagranie {filmed / FramesPerSecond} s w Recordings/run.mp4";
+            $"nagranie {filmed / FramesPerSecond} s w Recordings/run.mp4, klatki w Recordings/run.png";
     }
 
     static async Task StartRun()
@@ -155,12 +163,27 @@ public static class RecordRun
         if (Mathf.Max(climber.Feedback.Tremble(Limb.LeftHand), climber.Feedback.Tremble(Limb.RightHand)) > 0.05f) trembling++;
 
         if (run.Run.State != RunState.Running && run.Run.State != RunState.Finished) return;
-        if (!System.Array.Exists(Film, part => run.Run.Seconds >= part.From && run.Run.Seconds < part.To)) return;
+        bool onFilm = System.Array.Exists(Film, part => run.Run.Seconds >= part.From && run.Run.Seconds < part.To);
+        bool onSheet = taken < SheetRows.Length * SheetColumns
+            && run.Run.Seconds >= SheetRows[taken / SheetColumns] + taken % SheetColumns * SheetStep;
+        if (!onFilm && !onSheet) return;
         RenderTexture.active = picture;
         pixels.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
         pixels.Apply();
         RenderTexture.active = null;
+        if (onSheet) AddToSheet();
+        if (!onFilm) return;
         film.AddFrame(pixels);
         filmed++;
+    }
+
+    /// <summary>The middle of the picture, at half the size. Rows go down, time goes to the right.</summary>
+    static void AddToSheet()
+    {
+        int left = taken % SheetColumns * SheetWidth / 2, bottom = (SheetRows.Length - 1 - taken / SheetColumns) * Height / 2;
+        for (int y = 0; y < Height / 2; y++)
+            for (int x = 0; x < SheetWidth / 2; x++)
+                sheet.SetPixel(left + x, bottom + y, pixels.GetPixel((Width - SheetWidth) / 2 + 2 * x, 2 * y));
+        taken++;
     }
 }
