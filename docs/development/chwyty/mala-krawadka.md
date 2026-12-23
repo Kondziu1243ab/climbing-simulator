@@ -1,6 +1,6 @@
 # Mała krawądka (crimp)
 
-**Kod:** `SmallEdge` · **Grupa:** 1 · **Dla:** ręki · **Stan:** w grze
+**Kod:** `SmallEdge` · **Grupa:** 1 · **Dla:** ręki · **Stan:** w grze, oceniony przez właściciela 2026-12-23
 
 ![Ręka na małej krawądce. Z prawej ten sam moment z boku](zdjecia/mala-krawadka.jpg)
 
@@ -28,7 +28,9 @@ Tylko z ciałem dokładnie pod chwytem i dobrymi stopniami.
 |---|---|
 | Plansza w laboratorium | spokojnie: góra, wyścig 0,6 s: góra, wyścig 1 s: góra |
 | Jedna ręka: pion / przewieszenie 20° | 50% / 77% granicy |
-| Obrót co 45°, ciało w miejscu, 20° | 49 · 53 · 76 · 110 · 110 · 100 · 63 · 50% |
+| Jedna ręka w pionie: przy brzuchu / nad głową | 58% / 40% |
+| Obie ręce w pionie | 31% |
+| Obrót co 45°, ciało w miejscu, 20° | 49 · 54 · 78 · 110 · 110 · 100 · 64 · 50% |
 | Postój | spokojny, bez drżenia |
 
 ## Do zapamiętania

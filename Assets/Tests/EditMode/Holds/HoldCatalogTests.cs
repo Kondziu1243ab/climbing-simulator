@@ -37,8 +37,9 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void DocumentsShowTheSameHolds()
         {
+            // The shorter rows of the second table are the turned holds.
             string[][] rows = Read("docs/development/chwyty/README.md").Split('\n').Where(line => line.StartsWith("| `"))
-                .Select(line => line.Split('|').Select(cell => cell.Trim()).ToArray()).ToArray();
+                .Select(line => line.Split('|').Select(cell => cell.Trim()).ToArray()).Where(row => row.Length > 8).ToArray();
             Assert.That(rows.Select(row => row[1].Trim('`')), Is.EquivalentTo(HoldCatalog.All.Select(spec => spec.Kind.ToString())));
             foreach (string[] row in rows)
             {

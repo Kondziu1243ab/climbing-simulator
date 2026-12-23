@@ -1,6 +1,6 @@
 # Klama (jug)
 
-**Kod:** `Jug` · **Grupa:** 1 · **Dla:** ręki, a w planie także stopy · **Stan:** w grze
+**Kod:** `Jug` · **Grupa:** 1 · **Dla:** ręki, a w planie także stopy · **Stan:** w grze, oceniony przez właściciela 2026-12-23
 
 ![Obie dłonie na jednej klamie. Z prawej ten sam moment z boku](zdjecia/klama.jpg)
 
@@ -28,7 +28,9 @@ Prawie zawsze, także lekko z boku. Przy obróconej do góry nogami trzeba wejś
 |---|---|
 | Plansza w laboratorium | spokojnie: góra, wyścig 0,6 s: góra, wyścig 1 s: góra |
 | Jedna ręka: pion / przewieszenie 20° | 28% / 48% granicy |
-| Obrót co 45°, ciało w miejscu, 20° | 23 · 23 · 25 · 31 · 35 · 28 · 24 · 23% |
+| Jedna ręka w pionie: przy brzuchu / nad głową | 39% / 24% |
+| Obie ręce w pionie | 19% |
+| Obrót co 45°, ciało w miejscu, 20° | 23 · 23 · 26 · 32 · 35 · 28 · 24 · 23% |
 | Postój | spokojny, bez drżenia |
 | Dwie ręce na jednym chwycie | mieszczą się, bez drżenia |
 

@@ -10,7 +10,7 @@
 | Faza | Kiedy | Komenda | Czas (2026-12-23) |
 |---|---|---|---|
 | 1 | po każdej zmianie | `bash Tools/dev/test.sh` (grupy `Solver` i `Body`) | 24 s |
-| 2 | po skończonym kawałku | `bash Tools/dev/test.sh Holds` (grupa tematu, może być kilka) | 24 s |
+| 2 | po skończonym kawałku | `bash Tools/dev/test.sh Holds` (grupa tematu, może być kilka) | 25–70 s |
 | 3 | przed commitem | `bash Tools/dev/test.sh all` (wszystko i trzy modele w Pythonie) | 78 s |
 
 Czas liczy też kompilację. Skrypty działają w Git Bash, z otwartym edytorem poza Play Mode.
@@ -58,9 +58,9 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | Czy da się przejść? | `AutoClimber` w trzech tempach: 0,3, 0,6 i 1 s ręki w powietrzu |
 | Jak blisko upadku? | zużyty zapas łaski, limit 0,8 s |
 | Czy ciało ma ciężar? | miara lewitacji, [poza i ruch](poza-i-ruch.md#jak-ciało-tam-idzie) |
-| Czy sylwetka jest zdrowa? | największy skok stawu w kroku (dziś do 4,6 cm), przerzuty łokcia, kąt kolana stojącej nogi |
+| Czy sylwetka jest zdrowa? | największy skok stawu w kroku (dziś do 4,3 cm), przerzuty łokcia, kąt kolana stojącej nogi |
 | Czy poradzi sobie człowiek? | gracz z martwą strefą gałki, różną czułością i przerwami: 8 wariantów |
-| Ile to kosztuje? | średni czas kroku, limit 1 ms w edytorze (2026-12-23: 0,59 ms) |
+| Ile to kosztuje? | średni czas kroku, limit 1 ms w edytorze (2026-12-23: 0,66 ms) |
 
 **Mierz na głównej ścianie,** nie tylko na sztucznej scenie. Raz uznaliśmy głęboki kucak za rzadki, a zajmował połowę czasu.
 **Automat gra równiej niż człowiek.** Sama „góra" nic nie mówi o tym, czy ruch wygląda naturalnie: trzeba obejrzeć nagranie.
@@ -74,5 +74,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 - Prawdziwy log edytora to `Logs/Editor.log`.
 - Pomiary uruchamiane równolegle z testami zawyżają czas kroku.
 - W Pythonie na Windows `bash` to nie Git Bash. Podaj pełną ścieżkę, bo skrypt cicho nie zrobi nic.
+- **Jedno przejście to za mało na wniosek.** P4 raz spada, a raz nie, po zmianie o 1 cm. Porównuj warianty na kilkunastu przejściach naraz
+  (`run.sh Robustness`), a celowe usterki powtórz na końcowej wersji kodu.
 - **Test nie bierze limitu z kodu, który sprawdza.** Limit nadgarstka czytany z `BodyModel` przyjąłby każdą liczbę.
 - Pythona uruchamiaj z pliku. `python -` zawiesza się w tym środowisku.

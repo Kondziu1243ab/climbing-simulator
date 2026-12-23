@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace ClimbingSim.Core.Tests
 {
-    /// <summary>The same trials for every type of hold in the catalogue. A new hold gets them without any more code.</summary>
+    /// <summary>The same trials for every type of hold in the catalogue and for the turned ones. A new hold gets them without any more code.</summary>
     [Category(Group.Holds)]
     public class HoldLabTests
     {
@@ -22,44 +22,45 @@ namespace ClimbingSim.Core.Tests
         static readonly HoldKind[] Unfinished = { HoldKind.Sloper };
 
         static IEnumerable<HoldKind> Kinds => HoldCatalog.All.Select(spec => spec.Kind);
-        static IEnumerable<HoldKind> ForHands => HoldCatalog.All.Where(spec => spec.Data.ForHands).Select(spec => spec.Kind);
-        static IEnumerable<HoldKind> Finished => Kinds.Except(Unfinished);
+        static IEnumerable<HoldUse> Uses => HoldLab.Uses;
+        static IEnumerable<HoldUse> Finished => Uses.Where(use => !Unfinished.Contains(use.Spec.Kind));
+        static IEnumerable<HoldUse> Upright => Uses.Where(use => !use.IsTurned);
+        static IEnumerable<HoldUse> ForHands => Upright.Where(use => use.Spec.Data.ForHands);
 
-        static IEnumerable<Ascent> ClimbsOf(HoldKind kind) => Tempos.Select(tempo => Ascents.Get(HoldLab.NameOf(kind), tempo));
+        static IEnumerable<Ascent> ClimbsOf(HoldUse use) => Tempos.Select(tempo => Ascents.Get(use.Board, tempo));
 
         static string Read(params string[] path) => File.ReadAllText(Path.Combine(path.Prepend("..").Prepend(Application.dataPath).ToArray()));
 
         [OneTimeSetUp]
         public void ClimbEverythingOnce() => Ascents.Prepare(HoldLab.Boards.Select(board => board.Name), Tempos);
 
-        [TestCaseSource(nameof(Kinds))]
-        public void BoardIsClimbedInEveryTempo(HoldKind kind)
+        [TestCaseSource(nameof(Uses))]
+        public void BoardIsClimbedInEveryTempo(HoldUse use)
         {
-            foreach (Ascent climb in ClimbsOf(kind)) Assert.That(climb.Report.ReachedTop, Is.EqualTo(!Unfinished.Contains(kind)), climb.ToString());
+            foreach (Ascent climb in ClimbsOf(use)) Assert.That(climb.Report.ReachedTop, Is.EqualTo(Finished.Contains(use)), climb.ToString());
         }
 
         [TestCaseSource(nameof(Finished))]
-        public void BodyStaysHealthyOnTheBoard(HoldKind kind)
+        public void BodyStaysHealthyOnTheBoard(HoldUse use)
         {
-            foreach (Ascent climb in ClimbsOf(kind))
+            foreach (Ascent climb in ClimbsOf(use))
             {
                 Assert.That(climb.Damage, Is.Null, climb.ToString());
                 Assert.That(climb.BadJoint, Is.Null, climb.ToString());
                 Assert.That(climb.JointJump, Is.LessThan(0.051f), climb.ToString());
-                Assert.That(climb.ElbowThrows, Is.LessThanOrEqualTo(1), climb.ToString());
+                Assert.That(climb.ElbowThrows, Is.Zero, climb.ToString());
                 // With both hands on one hold the elbows lean against the chest.
-                Assert.That(climb.ElbowToTorso, Is.GreaterThan(HoldCatalog.Get(kind).Data.TwoHands ? 0.11f : 0.13f), climb.ToString());
+                Assert.That(climb.ElbowToTorso, Is.GreaterThan(use.Spec.Data.TwoHands ? 0.11f : 0.13f), climb.ToString());
             }
         }
 
         /// <summary>The best way to turn a hold is the one in which it pushes up. A painted square has no direction in the wall.</summary>
-        [TestCaseSource(nameof(Kinds))]
-        public void HoldIsBestWhenItPushesUpAndWorstUpsideDown(HoldKind kind)
+        [TestCaseSource(nameof(Upright))]
+        public void HoldIsBestWhenItPushesUpAndWorstUpsideDown(HoldUse use)
         {
-            HoldTrial trial = HoldTrial.Get(kind);
-            Vector3 direction = trial.Spec.Data.Direction;
-            if (new Vector2(direction.x, direction.y).magnitude < 0.1f) Assert.Pass("no direction");
-            int up = Mathf.Abs(direction.x) > Mathf.Abs(direction.y) ? 2 : 0, down = up + HoldTrial.Turns / 2;
+            HoldTrial trial = HoldTrial.Get(use);
+            if (use.Push.magnitude < 0.1f) Assert.Pass("no direction");
+            int up = Mathf.Abs(use.Push.x) > Mathf.Abs(use.Push.y) ? 2 : 0, down = up + HoldTrial.Turns / 2;
             Assert.That(trial.Dial[up], Is.LessThan(1.05f * trial.Dial.Min()), trial.ToString());
             Assert.That(trial.Dial[down], Is.GreaterThan(0.95f * trial.Dial.Max()), trial.ToString());
             // Above 1 everything is out of strength and the numbers come close together.
@@ -72,7 +73,7 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void HandHoldsOfOneGroupGetHarderByAtLeastATenth()
         {
-            foreach (IGrouping<HoldGroup, HoldTrial> group in HoldTrial.All.Where(trial => trial.Spec.Data.ForHands).GroupBy(trial => trial.Spec.Group))
+            foreach (IGrouping<HoldGroup, HoldTrial> group in ForHands.Select(HoldTrial.Get).GroupBy(trial => trial.Use.Group))
                 foreach ((HoldTrial easier, HoldTrial harder) in group.Zip(group.Skip(1), (easier, harder) => (easier, harder)))
                 {
                     Assert.That(harder.OneHand, Is.GreaterThan(1.1f * easier.OneHand), $"{easier}\n{harder}");
@@ -80,23 +81,27 @@ namespace ClimbingSim.Core.Tests
                 }
         }
 
+        /// <summary>The hand follows the direction of the hold, so a bad angle could twist the arm.</summary>
+        [TestCaseSource(nameof(ForHands))]
+        public void ArmsStayHealthyInEveryTurn(HoldUse use) => Assert.That(HoldTrial.Get(use).BadJoint, Is.Null);
+
         [TestCaseSource(nameof(Finished))]
-        public void BodyRestsWithoutTrembling(HoldKind kind)
+        public void BodyRestsWithoutTrembling(HoldUse use)
         {
-            HoldTrial trial = HoldTrial.Get(kind);
+            HoldTrial trial = HoldTrial.Get(use);
             Assert.That(trial.RestSpeed, Is.LessThan(0.005f), trial.ToString());
             Assert.That(trial.RestTremble, Is.Zero, trial.ToString());
-            Assert.That(trial.SharedTremble, Is.EqualTo(trial.Spec.Data.TwoHands ? 0f : -1f), trial.ToString());
+            Assert.That(trial.SharedTremble, Is.EqualTo(use.Spec.Data.TwoHands ? 0f : -1f), trial.ToString());
         }
 
         /// <summary>One hand on a hold that is upside down, on large footholds: when the picture shows a trouble, it is the hand.</summary>
         [TestCaseSource(nameof(ForHands))]
-        public void BadHoldIsBlamedAndNotTheFeet(HoldKind kind)
+        public void BadHoldIsBlamedAndNotTheFeet(HoldUse use)
         {
-            HoldTrial trial = HoldTrial.Get(kind);
+            HoldTrial trial = HoldTrial.Get(use);
             // Under a hold that is upside down the body leans back, so the feet may really be closer to slipping.
             Assert.That(trial.BlamedFoot, Is.LessThan(0.2f), trial.ToString());
-            bool goodAnyway = kind == HoldKind.Jug || kind == HoldKind.MiniJug;
+            bool goodAnyway = use.Spec.Kind == HoldKind.Jug || use.Spec.Kind == HoldKind.MiniJug;
             Assert.That(trial.BlamedHand, goodAnyway ? Is.LessThan(0.2f) : Is.GreaterThan(0.5f), trial.ToString());
         }
 
@@ -120,6 +125,17 @@ namespace ClimbingSim.Core.Tests
             if (spec.Data.TwoHands) Assert.That(width, Is.GreaterThanOrEqualTo(0.12f), "two hands do not fit");
         }
 
+        /// <summary>A turned hold has the numbers of its type, so its card has only its results.</summary>
+        [Test]
+        public void TurnedHoldHasACard([ValueSource(nameof(Uses))] HoldUse use)
+        {
+            if (!use.IsTurned) Assert.Pass("checked with its type");
+            string row = Read("docs", "development", "chwyty", "README.md").Split('\n').Single(line => line.StartsWith($"| `{use.Name}`"));
+            string card = Read("docs", "development", "chwyty", Regex.Match(row, @"\[karta\]\((.+?)\)").Groups[1].Value);
+            Assert.That(card, Does.Contain($"`{use.Name}`"));
+            Assert.That(card, Does.Match(@"\*\*Stan:\*\* w grze"));
+        }
+
         /// <summary>For the cards: Temp/dev-tests/hold-table.txt.</summary>
         [Test]
         public void TableOfAllHolds()
@@ -127,7 +143,7 @@ namespace ClimbingSim.Core.Tests
             string folder = Path.Combine(Application.dataPath, "..", "Temp", "dev-tests");
             Directory.CreateDirectory(folder);
             File.WriteAllLines(Path.Combine(folder, "hold-table.txt"), HoldTrial.All.Select(trial => trial.ToString()).Concat(
-                from trial in HoldTrial.All from tempo in Tempos select $"{trial.Spec.Kind,-12} {tempo.Name,-14} {Ascents.Get(HoldLab.NameOf(trial.Spec.Kind), tempo)}"));
+                from trial in HoldTrial.All from tempo in Tempos select $"{trial.Use.Name,-14} {tempo.Name,-14} {Ascents.Get(trial.Use.Board, tempo)}"));
         }
 
         static string Cell(string card, string name) => Regex.Match(card, $@"(?m)^\| {name} \| (.+?) \|").Groups[1].Value;

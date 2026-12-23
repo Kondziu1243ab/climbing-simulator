@@ -31,13 +31,28 @@ Obie dłonie mieszczą się na chwycie z `TwoHands`: klamie i krawądce 20 mm. M
 
 Miejsce dłoni zawsze bierz z `ClimberBody.GripPoint`, a nie z pozycji chwytu.
 
+## Dłoń ustawia się do kierunku chwytu
+
+Boczny, odwrotny boczny i podchwyt to te same kształty po obrocie, ale ręka łapie je inaczej. `BodyMotion.GripOf` podaje, w którą stronę oddaje
+siłę chwyt w dłoni albo ten, do którego ona idzie. `SkeletonPose.SolveLimb` układa z tego nadgarstek i łokieć:
+
+| Chwyt | Nadgarstek (mierzony od palców) | Łokieć |
+|---|---|---|
+| klama, krawądka | 6–8 cm pod chwytem, przy brzuchu na jego wysokości | niżej niż bark |
+| boczny | 8 cm po wewnętrznej stronie | niżej niż bark |
+| odwrotny boczny | 8 cm po zewnętrznej stronie | 15 cm nad barkiem |
+| podchwyt | na wysokości chwytu, przy brzuchu 4 cm nad nim | niżej niż bark |
+
+- **Dłoń obraca się po drodze** (`GripSpeed`), a nie w chwili chwytu. Od klamy do podchwytu trwa to 0,3 s.
+- **To sam wygląd.** Trudność wynika tylko z liczb i obrotu chwytu.
+
 ## Dzisiejsze uproszczenia
 
 Zmieni je praca nad chwytami ([plan 4.4](../../plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md)):
 
 - Chwyt jest albo dla rąk, albo dla stóp (`ForHands`), więc stopa nie stanie na klamie.
 - Na jednym stopniu mieści się jedna stopa.
-- Dłoń trafia zawsze w jeden punkt, a nadgarstek ma jedno domyślne ustawienie, bez względu na kierunek chwytu.
+- Dłoń trafia zawsze w jeden punkt chwytu. Nie ma palców ani kciuka, więc nie widać, w którą stronę patrzy jej wnętrze (dopiero 5.4).
 
 ## Pułapki
 

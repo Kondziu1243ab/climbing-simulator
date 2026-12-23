@@ -23,9 +23,10 @@ public static class RecordRun
     static readonly float[] SheetRows = { 3f, 17f, 105f };
     const float SheetStep = 0.45f;
     // The group of holds that is worked on now. Every board gives a row of pictures, each taken after one of these moves (see HoldLab.Build).
-    // The boards with both hands on one hold show mostly that. The sixth one is also saved alone, for the card of the hold.
-    const HoldGroup Group = HoldGroup.JugsAndEdges;
-    static readonly int[] OneHand = { 2, 5, 9, 11, 13, 17, 19, 22 }, TwoHands = { 2, 9, 19, 21, 22, 23, 25, 27 };
+    // The boards with both hands on one hold show mostly that. One picture is also saved alone, for the card of the hold.
+    const HoldGroup Group = HoldGroup.Directions;
+    static readonly int[] OneHand = { 2, 5, 7, 9, 11, 17, 19, 22 }, TwoHands = { 2, 9, 19, 21, 22, 23, 25, 27 };
+    const int OneHandPhoto = 7, TwoHandsPhoto = 23;
     const int SheetColumns = 8, SheetWidth = 480;
 
     static Gamepad pad;
@@ -40,7 +41,8 @@ public static class RecordRun
     static float worst, trembling, boardBegin;
     static float[] pictures;
     static int[] shots;
-    static bool wanted;
+    static bool wanted, alone;
+    static int photoMove;
     static string photo;
     static Camera side;
 
@@ -74,25 +76,27 @@ public static class RecordRun
     public static async Task<string> Lab()
     {
         run = null;
-        HoldSpec[] specs = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(HoldCatalog.All, spec => spec.Group == Group));
+        HoldUse[] uses = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(HoldLab.Uses, use => use.Group == Group));
         climber = Object.FindAnyObjectByType<Climber>();
         if (climber == null || climber.Boards.Count != HoldLab.Boards.Count) return "STOP: otwórz scenę HoldLab i wejdź w Play Mode";
         TextMesh label = Label();
         side = SideCamera();
-        return await Record("lab", specs.Length, async () =>
+        return await Record("lab", uses.Length, async () =>
         {
             string all = "";
-            for (int i = 0; i < specs.Length; i++)
+            for (int i = 0; i < uses.Length; i++)
             {
-                label.text = specs[i].Name;
-                climber.SelectBoard(System.Linq.Enumerable.ToList(HoldLab.Boards).FindIndex(board => board.Name == HoldLab.NameOf(specs[i].Kind)));
+                label.text = uses[i].Title;
+                climber.SelectBoard(System.Linq.Enumerable.ToList(HoldLab.Boards).FindIndex(board => board.Name == uses[i].Board));
                 last = null;
                 boardBegin = Time.time;
                 taken = i * SheetColumns;
-                shots = specs[i].Data.TwoHands ? TwoHands : OneHand;
-                photo = $"Recordings/{specs[i].Kind}.jpg";
+                bool shared = uses[i].Spec.Data.TwoHands && !uses[i].IsTurned;
+                shots = shared ? TwoHands : OneHand;
+                photoMove = shared ? TwoHandsPhoto : OneHandPhoto;
+                photo = $"Recordings/{uses[i].Name}.jpg";
                 for (int k = 0; k < FramesPerSecond; k++) await Frame();
-                all += $"{specs[i].Name}: {await Climb(HoldLab.Boards[climber.BoardIndex])}, {Clock:F0} s; ";
+                all += $"{uses[i].Title}: {await Climb(HoldLab.Boards[climber.BoardIndex])}, {Clock:F0} s; ";
             }
             return all;
         });
@@ -151,6 +155,7 @@ public static class RecordRun
             if (shots != null && System.Array.IndexOf(shots, moves) >= 0)
             {
                 wanted = true;
+                alone = moves == photoMove;
                 await Frame();
             }
             moves++;
@@ -274,7 +279,7 @@ public static class RecordRun
         pixels.Apply();
         RenderTexture.active = null;
         if (onSheet) AddToSheet();
-        if (onSheet && run == null && taken % SheetColumns == 6) File.WriteAllBytes(photo, pixels.EncodeToJPG(85));
+        if (onSheet && alone) File.WriteAllBytes(photo, pixels.EncodeToJPG(85));
         if (!onFilm) return;
         film.AddFrame(pixels);
         filmed++;

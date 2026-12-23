@@ -19,7 +19,7 @@ namespace ClimbingSim.Core.Tests
         public void ClimbEverythingOnce()
         {
             Ascents.Prepare(Names, Tempos);
-            Ascents.Prepare(QuickBoards, Tempo.Quick);
+            Ascents.Prepare(QuickBoards, Tempo.Quick, Tempo.FastRace);
         }
 
         [TestCaseSource(nameof(Names))]
@@ -42,7 +42,10 @@ namespace ClimbingSim.Core.Tests
             Assert.That(report.ReachedTop, Is.EqualTo(!TooHardForSlowHands.Contains(name)), report.ToString());
         }
 
-        static IEnumerable<Ascent> AllOf(string name) => (QuickBoards.Contains(name) ? Tempos.Append(Tempo.Quick) : Tempos).Select(tempo => Ascents.Get(name, tempo));
+        static IEnumerable<Ascent> AllOf(string name) => (QuickBoards.Contains(name) ? Tempos.Append(Tempo.Quick).Append(Tempo.FastRace) : Tempos).Select(tempo => Ascents.Get(name, tempo));
+
+        /// <summary>Steep boards on which an elbow still comes too close to the wall, until plan 8.2.</summary>
+        static readonly string[] ElbowNextToTheWall = { "P5p", "P7", "P7o" };
 
         [TestCaseSource(nameof(Names))]
         public void BodyStaysWhole(string name)
@@ -53,7 +56,6 @@ namespace ClimbingSim.Core.Tests
         /// <summary>
         /// Puzzle 1: an elbow used to jump by half a metre in one step, whenever two places for it were almost equally good.
         /// A slow throw to the other side is as bad, unless the hand itself moves that far.
-        /// P4 goes sideways under an overhang with the hands next to the shoulders. It has more throws until plan 8.2.
         /// </summary>
         [TestCaseSource(nameof(Names))]
         public void ElbowsAndKneesDoNotJump(string name)
@@ -61,7 +63,8 @@ namespace ClimbingSim.Core.Tests
             foreach (Ascent climb in AllOf(name))
             {
                 Assert.That(climb.JointJump, Is.LessThan(0.051f), climb.ToString());
-                Assert.That(climb.ElbowThrows, Is.LessThanOrEqualTo(name == "P4" ? 2 : 1), climb.ToString());
+                Assert.That(climb.ElbowThrows, Is.LessThanOrEqualTo(1), climb.ToString());
+                if (!ElbowNextToTheWall.Contains(name)) Assert.That(climb.BadJoint, Is.Null, climb.ToString());
             }
         }
 

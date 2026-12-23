@@ -24,6 +24,14 @@ Dziś to osiem typów. Kolejne mają już karty i wchodzą do gry grupa po grupi
 Kierunek liczymy względem ściany: x w prawo, y w górę, z do gracza. Boczny po obrocie o 180° oddaje w lewo.
 Grupy to kolejność prac: 1 klamy i krawądki, 2 kierunki, 3 stopy, 4 oblaki.
 
+**Te same chwyty po obrocie.** Nie są osobnymi typami i nie mają własnych liczb. Mają jednak własne plansze i próby, bo ręka łapie je inaczej.
+
+| Plansza | Nazwa | Co to jest | Karta |
+|---|---|---|---|
+| `Gaston` | odwrotny boczny | `Side` obrócony o 180° | [karta](odwrotny-boczny.md) |
+| `JugUndercling` | podchwyt z klamy | `Jug` obrócona o 180° | [karta](podchwyt.md) |
+| `EdgeUndercling` | podchwyt z krawądki | `Edge` obrócona o 180° | [karta](podchwyt.md) |
+
 ## Jak dodać chwyt
 
 1. Karta z [szablonu](szablon.md): wygląd, sposób łapania, liczby ze źródłem ([badania](badania.md)).
@@ -36,20 +44,25 @@ Grupy to kolejność prac: 1 klamy i krawądki, 2 kierunki, 3 stopy, 4 oblaki.
 
 Testy z grupy `Holds` pokażą, czego brakuje. Bez kształtu nie zbuduje się scena.
 
+Chwyt, który jest tylko obrotem innego, dopisz do `HoldLab.Uses` i do tabeli obrotów wyżej. Dostanie planszę i próby bez zmian w `HoldCatalog`.
+
 ## Laboratorium
 
-Scena `HoldLab` ma po jednej pionowej planszy na chwyt: prosto w górę, chwyt obrócony, para z klamą, para z małą krawądką, a na chwytach dla dwóch rąk jeszcze dwa pojedyncze chwyty na środku. Plansze buduje `HoldLab`
-prosto z `HoldCatalog`, więc nowy chwyt dostaje planszę i cały zestaw prób bez pisania kodu. Próby są w `HoldLabTests`:
+Scena `HoldLab` ma po jednej pionowej planszy na chwyt i na każdy obrót z tabeli wyżej, razem 11: prosto w górę, chwyt przekręcony, para z klamą,
+para z małą krawądką, a na chwytach dla dwóch rąk jeszcze dwa pojedyncze chwyty na środku. Plansze buduje `HoldLab` prosto z `HoldCatalog`,
+więc nowy chwyt dostaje planszę i cały zestaw prób bez pisania kodu. Próby są w `HoldLabTests`, a ustawienie dłoni sprawdza `GripTests`:
 
 | Próba | Warunek |
 |---|---|
 | Przejście w trzech tempach | góra |
 | Zdrowa sylwetka | staw najwyżej 5 cm na krok, najwyżej 1 przerzut łokcia, łokieć poza ścianą i tułowiem, nadgarstek do 80° (tyle zgina człowiek) |
 | Obrót co 45° | najlepszy, gdy oddaje w górę, najgorszy do góry nogami |
+| Ręka w każdym obrocie | łokieć poza ścianą i tułowiem, nadgarstek do 80° |
 | Trudność na jednej ręce | w grupie rośnie z każdym chwytem: w pionie o co najmniej 10%, w 20° o co najmniej 5% |
 | Postój | bez ruchu i bez drżenia |
 | Zły chwyt | obraz wini rękę, a nie stopy. Klama i miniklama trzymają nawet odwrócone, więc nie winią nikogo |
 | Dwie ręce na jednym chwycie | tylko tam, gdzie karta mówi „tak": zmiana rąk się udaje, łokcie się nie spotykają |
+| Boczny, odwrotny boczny, podchwyt | nadgarstek z właściwej strony, łokieć wyżej przy odwrotnym, podchwyt najlżejszy przy brzuchu |
 | Komplet | karta i kształt istnieją, a liczby w karcie są takie jak w grze |
 
 Chwyt, który jeszcze nie przechodzi, jest na liście `Unfinished` z numerem grupy, w której się nim zajmiemy. Test pilnuje, żeby z niej zniknął.

@@ -13,8 +13,8 @@ dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa
 **Kolejność:** główny tryb → **chwyty (etap 4)** → zmęczenie i upadek (etap 3) → grafika → dźwięk, ściany i menu → drugi gracz → faza 2.
 Chwyty są przed zmęczeniem (decyzja z 2026-12-23): zmęczenie liczy się względem siły chwytu, a prawdziwe chwyty sprawdzą sylwetkę, zanim dojdzie reszta.
 
-**W toku:** chwyty grupa po grupie, kolejność opisuje [4.5](plans/etap-4/4.5-poligon-chwytow.md). Laboratorium działa, a **grupa 1 (klamy i krawądki) czeka na ocenę właściciela**.
-Po ocenie grupa 2: boczny, odwrotny boczny i podchwyt.
+**W toku:** chwyty grupa po grupie, kolejność opisuje [4.5](plans/etap-4/4.5-poligon-chwytow.md). Laboratorium działa, grupa 1 (klamy i krawądki)
+jest oceniona, a **grupa 2 (boczny, odwrotny boczny, podchwyt) czeka na ocenę właściciela**. Po ocenie grupa 3: stopy.
 **W główny tryb da się już grać:** scena `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
 Obok jest 13 plansz testowych i 8 typów chwytów, a automatyczny gracz przechodzi je i główną ścianę w testach.
 Jak działa fizyka i co w niej naprawiliśmy: [docs/development](development/README.md).
@@ -100,7 +100,7 @@ Podpunkt 2.9 czeka na pada, a 2.8 może poczekać. Oba nie blokują etapów 3 i 
 - [ ] [4.4](plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md) Dłoń i stopa na chwycie
 - [ ] [4.5](plans/etap-4/4.5-poligon-chwytow.md) Poligon: laboratorium i ściana ze wszystkimi chwytami
 
-Po zatwierdzeniu listy 4.2–4.4 robimy **grupa po grupie**, z nagraniem do oceny po każdej. Grupa 1 zrobiona 2026-12-23, [wyniki](plans/etap-4/4.5-poligon-chwytow.md#wyniki-grup).
+Po zatwierdzeniu listy 4.2–4.4 robimy **grupa po grupie**, z nagraniem do oceny po każdej. Grupy 1 i 2 zrobione 2026-12-23, [wyniki](plans/etap-4/4.5-poligon-chwytow.md#wyniki-grup).
 
 **Gotowe, gdy:** każdy zatwierdzony chwyt ma kartę, zachowuje się zgodnie z nią w rękach postaci i jest na ścianie ze wszystkimi chwytami.
 Czy różnicę między chwytami czuć w ręku, sprawdzi pad.
@@ -219,6 +219,7 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 | 2026-12-23 | Finałem etapu 4 jest osobna ściana ze wszystkimi chwytami. Główna ściana zostaje bez zmian. |
 | 2026-12-23 | Nagranie do oceny po każdej grupie chwytów. |
 | 2026-12-23 | Lista chwytów zatwierdzona: 14 typów w 6 grupach, mocniejsza mała krawądka (0,45 → 0,6) i stopa na chwytach po ręce (4.1). |
+| 2026-12-23 | Grupa 1 chwytów (klamy i krawądki) oceniona dobrze. |
 
 ## Jak aktualizować
 

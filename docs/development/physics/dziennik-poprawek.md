@@ -38,6 +38,9 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Objaw | Przyczyna | Poprawka | Test |
 |---|---|---|---|
 | Dłoń wykręcona przy barku, nadgarstek zgięty do 131° ([4.5](../../plans/etap-4/4.5-poligon-chwytow.md)) | dłoń zawsze stała pionowo, bez względu na łokieć | dłoń przechyla się do łokcia (`MaxWristBend`). Zniknęły też przerzuty łokcia na głównej ścianie z [2.13](../../plans/etap-2/2.13-nogi-wypychaja-cialo.md) | `BodyStaysHealthyOnTheBoard` |
+| Ręka na bocznym, odwrotnym bocznym i podchwycie wygląda jak na klamie ([4.4](../../plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md#wynik-grupy-2-2026-12-23)) | nadgarstek miał jedno ustawienie | dłoń ustawia się do kierunku chwytu (`GripOf`), a łokieć przy odwrotnym unosi się | `SidepullIsTakenFromTheInsideAndGastonFromTheOutside`, `GastonLiftsTheElbow`, `HandDoesNotHangFromAnUndercling` |
+| Dłoń przenoszona tuż przy barku wbija łokieć w ścianę, 2,9 cm od niej (4.4, grupa 2) | złożona ręka odpycha nadgarstek od barku, a kierunek bywał przypadkowy, także w ścianę | ustępuje w bok (`OffTheWall`) | `BodyStaysHealthyOnTheBoard` (krawądka) |
+| Łokieć szarpie w dół, choć nic go nie popycha (4.4, grupa 2) | opadał do wygodnego miejsca z pełną prędkością | opada wolniej (`Unpushed`), a pełną prędkość ma tylko przy ścianie i tułowiu. Na 39 przejściach 2 przerzuty zamiast 13 | `BodyStaysHealthyOnTheBoard` |
 | Przy dwóch rękach na jednej klamie łokcie spotykają się przed klatką ([4.4](../../plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md)) | ciało stało tak blisko ściany jak zwykle | odchyla się o 20 cm (`SharedRoom`) | `BodyStaysHealthyOnTheBoard` |
 | Ręka idąca do środka wbija łokieć w ścianę, do 1,5 cm od niej (4.4) | dłoń sunęła po ścianie tuż przy barku | odsuwa się tam o dodatkowe 5 cm (`HandLift`) | `BodyStaysHealthyOnTheBoard` |
 | Przycisk na mecie zatrzymuje zegar 1,7 s po dotknięciu (4.4) | meta liczyła tylko dłoń tuż przy ścianie, a przy barku dłoń jest od niej odsunięta | próg mety uwzględnia `HandLift` | `ButtonNextToTheShoulderStopsTheClock` |
@@ -79,4 +82,15 @@ Nie próbuj ich ponownie bez nowego powodu:
 - **Miękka ściana dla łokcia** (kara już od 8–12 cm) i **mocniejsze odpychanie** (4.4): łokieć dalej od ściany, ale więcej przerzutów albo skoki powyżej 5 cm.
 - **Większy łuk dłoni przy barku,** 10–20 cm zamiast 5 (4.4): nadgarstek zgina się ponad 80°, a stawy skaczą nawet o 40 cm.
 - **Złożony łokieć trzymany z tyłu** (4.4): łokieć dalej od ściany, ale do 2 przerzutów na planszy klamy i P4.
+- **Osobna kara dla barku przy odwrotnym bocznym** (4.4, grupa 2): niepotrzebna, większą trudność daje sam kierunek.
+- **Wspólny podchwyt dla dwóch rąk na planszach** (4.4, grupa 2): spokojnie stoi, ale przy 0,6 s na ruch łokcie przeskakują do 2 razy, a nadgarstek
+  zgina się do 132°.
+- **Łokieć pchany przy podchwycie w tył lub do środka** (4.4, grupa 2): do 46 przerzutów zamiast 17 na tych samych planszach.
+- **Natychmiastowy obrót dłoni** (4.4, grupa 2): nadgarstek zgina się do 90° zamiast 75°, a staw skacze o 5,7 cm zamiast 4,3. Pilnuje tego
+  `ElbowsAndKneesDoNotJump` (P4).
+- **Próg zysku dla skoku planu bioder o 50 cm** (4.4, grupa 2): na P4 ciało nurkuje czasem o pół metra tuż przed ruchem ręki, bo dwa odległe miejsca
+  kosztują prawie tyle samo. Próg wyglądał dobrze na jednym zestawie liczb, a na dwóch zestawach po 13 wariantów nic nie dawał albo szkodził.
+- **Ogólnie wolniejszy łokieć** (4.4, grupa 2), 120–240° na sekundę także przy ścianie i tułowiu: łokieć 6–8 cm od osi tułowia.
+- **Dłoń przy barku odsunięta od ściany mocniej niż w bok** (4.4, grupa 2): stawy skaczą o 7–25 cm, a nadgarstek zgina się do 158°.
+- **Łokieć, który sam wybiera bliższą stronę wokół ręki** (4.4, grupa 2): do 7 przerzutów na głównej ścianie zamiast 3.
 - **Blokowanie zbyt bliskiego chwytu** (etap 1): psuło ruch. Zamiast tego odwraca się nadgarstek.

@@ -24,8 +24,10 @@ Tylko z ciałem nisko pod chwytem i dobrymi stopniami. W przewieszeniu nie do ut
 
 | Próba (2026-12-23) | Wynik |
 |---|---|
-| Plansza w laboratorium | spokojnie: spada w 10., wyścig 0,6 s: spada w 8., wyścig 1 s: spada w 4. |
+| Plansza w laboratorium | spokojnie: spada w 11., wyścig 0,6 s: spada w 8., wyścig 1 s: spada w 4. |
 | Jedna ręka: pion / przewieszenie 20° | 100% / 132% granicy |
+| Jedna ręka w pionie: przy brzuchu / nad głową | 107% / 100% |
+| Obie ręce w pionie | 73% |
 | Obrót co 45°, ciało w miejscu, 20° | 126 · 125 · 130 · 135 · 135 · 135 · 127 · 124% |
 | Postój | spokojny, drży (26% najmocniejszego) |
 

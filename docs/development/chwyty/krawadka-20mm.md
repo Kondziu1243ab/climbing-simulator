@@ -1,6 +1,6 @@
 # Krawądka 20 mm (edge)
 
-**Kod:** `Edge` · **Grupa:** 1 · **Dla:** ręki · **Stan:** w grze
+**Kod:** `Edge` · **Grupa:** 1 · **Dla:** ręki · **Stan:** w grze, oceniony przez właściciela 2026-12-23
 
 ![Obie dłonie na jednej krawądce. Z prawej ten sam moment z boku](zdjecia/krawadka-20mm.jpg)
 
@@ -28,6 +28,8 @@ Z ciałem pod chwytem. Ciągnięcie od ściany szybko ją psuje, dlatego w przew
 |---|---|
 | Plansza w laboratorium | spokojnie: góra, wyścig 0,6 s: góra, wyścig 1 s: góra |
 | Jedna ręka: pion / przewieszenie 20° | 44% / 70% granicy |
-| Obrót co 45°, ciało w miejscu, 20° | 36 · 39 · 53 · 100 · 100 · 75 · 45 · 37% |
+| Jedna ręka w pionie: przy brzuchu / nad głową | 48% / 31% |
+| Obie ręce w pionie | 24% |
+| Obrót co 45°, ciało w miejscu, 20° | 36 · 39 · 54 · 100 · 100 · 76 · 45 · 37% |
 | Postój | spokojny, bez drżenia |
 | Dwie ręce na jednym chwycie | mieszczą się, bez drżenia |

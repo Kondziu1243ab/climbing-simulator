@@ -56,8 +56,10 @@ namespace ClimbingSim.Core
         const float ChestWeight = 600f;
         /// <summary>Elbows, knees and wrists turn at most this fast (degrees per second), and need this long to settle.</summary>
         const float JointSpeed = 360f, JointTime = 0.1f;
-        /// <summary>An elbow pushed by the wall may turn faster.</summary>
-        const float PushedByWall = 2f;
+        /// <summary>An elbow pushed by the wall may turn faster. One that nothing pushes sinks slowly, or it looks like a twitch.</summary>
+        const float PushedByWall = 2f, Unpushed = 0.4f;
+        /// <summary>How fast the hand gets ready for a hold that pushes another way (per second, 2 is the way from a jug to an undercling).</summary>
+        public const float GripSpeed = 6f;
 
         public Vector3 Hips, Neck, HeadTop, CenterOfMass;
         /// <summary>Where the belly points: at the wall, unless the body is turned.</summary>
@@ -122,18 +124,19 @@ namespace ClimbingSim.Core
         }
 
         /// <summary>Solves both arms and legs and the centre of mass from the hips, their turn, torso rotation and limb tips.</summary>
+        /// <param name="grips">For both hands: which way the hold pushes, in the plane of the wall. Shorter than 1 on the way from one hold to another.</param>
         /// <param name="dt">Time since the last pose. Elbows, knees and wrists go on from there. Without it the pose is a new one.</param>
-        public void Build(Vector3 hips, Quaternion body, Quaternion torso, Vector3[] tips, float dt = float.PositiveInfinity)
+        public void Build(Vector3 hips, Quaternion body, Quaternion torso, Vector3[] tips, Vector3[] grips = null, float dt = float.PositiveInfinity)
         {
             Hips = hips;
             Facing = body * Vector3.back;
             Neck = hips + torso * new Vector3(0f, BodyModel.Torso, 0f);
             HeadTop = Neck + Quaternion.Slerp(body, torso, 0.5f) * new Vector3(0f, BodyModel.Head, 0f);
-            for (int i = 0; i < 4; i++) SolveLimb((Limb)i, hips + torso * BodyModel.Root((Limb)i), tips[i], body, dt);
+            for (int i = 0; i < 4; i++) SolveLimb((Limb)i, hips + torso * BodyModel.Root((Limb)i), tips[i], i < 2 && grips != null ? grips[i] : Vector3.up, body, dt);
             CenterOfMass = ComputeCenterOfMass();
         }
 
-        void SolveLimb(Limb limb, Vector3 root, Vector3 tip, Quaternion body, float dt)
+        void SolveLimb(Limb limb, Vector3 root, Vector3 tip, Vector3 grip, Quaternion body, float dt)
         {
             int i = (int)limb;
             bool hand = limb.IsHand();
@@ -145,9 +148,13 @@ namespace ClimbingSim.Core
             float whole = toRoot.magnitude;
             toRoot /= whole;
 
-            // The wrist hangs below the hold, or rises above it when the arm presses from above. The heel sits off the wall.
-            float above = hand ? Mathf.InverseLerp(-0.4f, 0.6f, toRoot.y) : 0f;
-            Vector3 rest = hand ? new Vector3(0f, Mathf.Lerp(-0.8f, 0.3f, above), Mathf.Lerp(0.6f, 0.95f, above)) : new Vector3(0f, 0.35f, 0.95f);
+            // The fingers hook the side that holds, so the wrist is on the other one: below a jug, on the inner side of a side pull.
+            // It comes over the hold when the shoulder is on the side that holds. Under an undercling the hand lies almost flat, palm up.
+            // The heel sits off the wall.
+            float over = Mathf.InverseLerp(-0.4f, 0.6f, Vector3.Dot(toRoot, grip)), flat = Mathf.Lerp(1f, 0.3f, -grip.y);
+            Vector3 rest = hand
+                ? grip * (Mathf.Lerp(-0.8f, 0.3f, over) * flat) + Vector3.forward * Mathf.Lerp(0.6f, 0.95f, over)
+                : new Vector3(0f, 0.35f, 0.95f);
             // A stretched limb pulls them into its line, a folded one pushes them away from the body.
             float fold = (hand ? BodyModel.MinElbowAngle : BodyModel.MinKneeAngle) * Mathf.Deg2Rad;
             float narrow = Opening(Mathf.Sqrt(upper * upper + lower * lower - 2f * upper * lower * Mathf.Cos(fold)));
@@ -156,13 +163,23 @@ namespace ClimbingSim.Core
                 Mathf.Acos(Mathf.Clamp((whole * whole + tipLength * tipLength - length * length) / (2f * whole * tipLength), -1f, 1f));
             Vector3 Fit(Vector3 way) => Quaternion.AngleAxis(
                 Mathf.Clamp(Vector3.Angle(toRoot, way), narrow * Mathf.Rad2Deg, wide * Mathf.Rad2Deg), Vector3.Cross(toRoot, way)) * toRoot;
-            Vector3 along = Fit(rest);
+            // Next to the shoulder a folded arm has to push the wrist away from the body. Then it goes to the side and not into the wall.
+            Vector3 OffTheWall(Vector3 way)
+            {
+                Vector3 off = Vector3.ProjectOnPlane(Vector3.forward, toRoot);
+                float slope = off.magnitude, part = Vector3.Dot(way, toRoot);
+                if (!hand || way.z >= 0f || slope < 1e-3f) return way;
+                Vector3 across = way - toRoot * part, aside = Vector3.Cross(toRoot, off /= slope);
+                float size = across.magnitude, lift = Mathf.Min(-part * toRoot.z / slope, size);
+                return toRoot * part + off * lift + aside * (Mathf.Sign(Vector3.Dot(across, aside)) * Mathf.Sqrt(size * size - lift * lift));
+            }
+            Vector3 along = OffTheWall(Fit(rest));
             if (hand && lastBend.sqrMagnitude > 1e-6f)
             {
                 // With the hand next to the shoulder the elbow is out to the side. The hand leans over to it before the wrist bends too far.
                 Vector3 elbow = root + lastBend - tip;
                 float tooMuch = Vector3.Angle(along, elbow - along * tipLength) - BodyModel.MaxWristBend;
-                if (tooMuch > 0f) along = Fit(Vector3.RotateTowards(along, elbow.normalized, tooMuch * Mathf.Deg2Rad, 0f));
+                if (tooMuch > 0f) along = OffTheWall(Fit(Vector3.RotateTowards(along, elbow.normalized, tooMuch * Mathf.Deg2Rad, 0f)));
             }
             if (lastTip.sqrMagnitude > 1e-6f) along = Fit(Vector3.RotateTowards(lastTip.normalized, along, Swing(dt), 0f));
 
@@ -170,8 +187,10 @@ namespace ClimbingSim.Core
             Tip[i] = tip;
             End[i] = tip + along * tipLength;
             // Down and outwards. An elbow above a low hand points back as well, a knee points away from the wall.
+            // A hold that pushes towards the middle of the body needs the elbow out and high.
+            float gaston = Mathf.Max(0f, -grip.x * limb.Side());
             Vector3 hint = body * (hand
-                ? new Vector3(limb.Side() * 0.6f, -0.8f, 0.5f * Mathf.Clamp01(toRoot.y))
+                ? new Vector3(limb.Side() * (0.6f + 0.6f * gaston), -0.8f + gaston, 0.5f * Mathf.Clamp01(toRoot.y) + 0.3f * gaston)
                 : new Vector3(limb.Side() * 0.8f, 0.3f, 1f));
             Middle[i] = SolveJoint(root, End[i], upper, lower, hint.normalized, lastBend, dt, hand);
         }
@@ -250,6 +269,7 @@ namespace ClimbingSim.Core
             float before = Cost(wanted - step), after = Cost(wanted + step), bend = before - 2f * lowest + after;
             if (bend > 1e-6f) wanted = Bound(wanted + Mathf.Clamp(0.5f * step * (before - after) / bend, -step, step));
 
+            if (elbow && swing < Mathf.PI && ArmClearance(center + At(start) * height, end) >= BodyModel.TorsoClearance) swing *= Unpushed;
             return center + At(start + pushed + Mathf.Clamp((wanted - start) * (1f - Mathf.Exp(-dt / JointTime)), -swing, swing)) * height;
         }
 

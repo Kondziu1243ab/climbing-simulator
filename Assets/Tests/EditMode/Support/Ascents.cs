@@ -30,7 +30,8 @@ namespace ClimbingSim.Core.Tests
         /// <summary>A person needs up to a second to find the hold. Calm lets go at once and hides hard moves.</summary>
         public static readonly Tempo SlowHand = new Tempo("sekunda w powietrzu", 1f, 1f);
         /// <summary>No rest between the moves, with the hand in the air for as long as the name says.</summary>
-        public static readonly Tempo Race = new Tempo("wyścig 0,6 s", 0f, 0.6f), SlowRace = new Tempo("wyścig 1 s", 0f, 1f);
+        public static readonly Tempo FastRace = new Tempo("wyścig 0,3 s", 0f, 0.3f), Race = new Tempo("wyścig 0,6 s", 0f, 0.6f),
+            SlowRace = new Tempo("wyścig 1 s", 0f, 1f);
     }
 
     /// <summary>

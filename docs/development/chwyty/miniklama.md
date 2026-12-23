@@ -1,6 +1,6 @@
 # Miniklama (mini jug)
 
-**Kod:** `MiniJug` · **Grupa:** 1 · **Dla:** ręki · **Stan:** w grze
+**Kod:** `MiniJug` · **Grupa:** 1 · **Dla:** ręki · **Stan:** w grze, oceniony przez właściciela 2026-12-23
 
 ![Ręka na miniklamie. Z prawej ten sam moment z boku](zdjecia/miniklama.jpg)
 
@@ -28,5 +28,7 @@ Jak klama, tylko mniej wybacza ciągnięcie od ściany.
 |---|---|
 | Plansza w laboratorium | spokojnie: góra, wyścig 0,6 s: góra, wyścig 1 s: góra |
 | Jedna ręka: pion / przewieszenie 20° | 32% / 57% granicy |
-| Obrót co 45°, ciało w miejscu, 20° | 25 · 27 · 34 · 52 · 65 · 42 · 30 · 26% |
+| Jedna ręka w pionie: przy brzuchu / nad głową | 53% / 24% |
+| Obie ręce w pionie | 19% |
+| Obrót co 45°, ciało w miejscu, 20° | 25 · 27 · 34 · 53 · 65 · 42 · 30 · 26% |
 | Postój | spokojny, bez drżenia |
