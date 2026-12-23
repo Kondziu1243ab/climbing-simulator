@@ -13,9 +13,10 @@ dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa
 **Kolejność:** główny tryb → **chwyty (etap 4)** → zmęczenie i upadek (etap 3) → grafika → dźwięk, ściany i menu → drugi gracz → faza 2.
 Chwyty są przed zmęczeniem (decyzja z 2026-12-23): zmęczenie liczy się względem siły chwytu, a prawdziwe chwyty sprawdzą sylwetkę, zanim dojdzie reszta.
 
-**W toku:** laboratorium chwytów i grupa 1 (klamy i krawądki), [lista chwytów](plans/etap-4/4.1-research-chwytow.md#lista-chwytów) jest zatwierdzona. Kolejność prac nad chwytami opisuje [4.5](plans/etap-4/4.5-poligon-chwytow.md).
+**W toku:** chwyty grupa po grupie, kolejność opisuje [4.5](plans/etap-4/4.5-poligon-chwytow.md). Laboratorium działa, a **grupa 1 (klamy i krawądki) czeka na ocenę właściciela**.
+Po ocenie grupa 2: boczny, odwrotny boczny i podchwyt.
 **W główny tryb da się już grać:** scena `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
-Obok jest 13 plansz testowych i 7 typów chwytów, a automatyczny gracz przechodzi je i główną ścianę w testach.
+Obok jest 13 plansz testowych i 8 typów chwytów, a automatyczny gracz przechodzi je i główną ścianę w testach.
 Jak działa fizyka i co w niej naprawiliśmy: [docs/development](development/README.md).
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
@@ -99,7 +100,7 @@ Podpunkt 2.9 czeka na pada, a 2.8 może poczekać. Oba nie blokują etapów 3 i 
 - [ ] [4.4](plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md) Dłoń i stopa na chwycie
 - [ ] [4.5](plans/etap-4/4.5-poligon-chwytow.md) Poligon: laboratorium i ściana ze wszystkimi chwytami
 
-Po zatwierdzeniu listy 4.2–4.4 robimy **grupa po grupie**, z nagraniem do oceny po każdej.
+Po zatwierdzeniu listy 4.2–4.4 robimy **grupa po grupie**, z nagraniem do oceny po każdej. Grupa 1 zrobiona 2026-12-23, [wyniki](plans/etap-4/4.5-poligon-chwytow.md#wyniki-grup).
 
 **Gotowe, gdy:** każdy zatwierdzony chwyt ma kartę, zachowuje się zgodnie z nią w rękach postaci i jest na ścianie ze wszystkimi chwytami.
 Czy różnicę między chwytami czuć w ręku, sprawdzi pad.

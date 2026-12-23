@@ -13,6 +13,8 @@ namespace ClimbingSim.Core
         public Vector3 Tip, HangVelocity;
         /// <summary>Distance from the shoulder or the hip to the tip of a free limb.</summary>
         public float HangLength;
+        /// <summary>From 0 in the middle of the hold to 1 at the side of this hand, which makes room for the other one. A hand that has moved aside stays there.</summary>
+        public float Aside;
         /// <summary>Time spent on the way to a chosen hold.</summary>
         public float PlaceTime;
 
@@ -34,7 +36,11 @@ namespace ClimbingSim.Core
     sealed class ClimberBody
     {
         public const float Hover = 0.05f, ReachMargin = 0.002f;
+        /// <summary>A hand that passes next to its shoulder comes off the wall this much more. Without it the folded arm drives its elbow into the wall.</summary>
+        public const float HandLift = 0.05f;
         const float HangLength = 0.93f;  // a free limb hangs almost straight
+        // Half of the distance between two hands on one hold.
+        const float HandRoom = 0.04f;
 
         public readonly IReadOnlyList<HoldData> Holds;
         public readonly Vector3 Up;
@@ -88,7 +94,28 @@ namespace ClimbingSim.Core
         public Vector3 Root(LimbData limb) => Rotation * BodyModel.Root(limb.Id);
 
         /// <summary>Where a limb that is not free belongs: at its goal or on its hold.</summary>
-        public Vector3 Target(LimbData limb) => limb.State == LimbState.Moving ? Goal : Holds[limb.Hold].Position;
+        public Vector3 Target(LimbData limb) => limb.State == LimbState.Moving ? Goal : GripPoint(limb, limb.Hold);
+
+        /// <summary>The other hand has this hold too. Then there is room only at the sides.</summary>
+        public bool IsShared(LimbData limb, int hold)
+        {
+            if (hold < 0 || !limb.Id.IsHand() || !Holds[hold].TwoHands) return false;
+            LimbData other = Limbs[1 - (int)limb.Id];
+            return other.Hold == hold && other.State != LimbState.Moving;
+        }
+
+        /// <summary>Where on the hold this limb is or would be.</summary>
+        public Vector3 GripPoint(LimbData limb, int hold)
+        {
+            HoldData h = Holds[hold];
+            bool here = limb.Hold == hold && limb.State != LimbState.Moving;
+            float aside = here ? limb.Aside : IsShared(limb, hold) ? 1f : 0f;
+            if (aside == 0f) return h.Position;
+            // The left hand is on the left, and on a hold turned sideways it is the lower one.
+            Vector3 along = new Vector3(h.Direction.y, -h.Direction.x, 0f).normalized;
+            if (along.x + 0.01f * along.y < 0f) along = -along;
+            return h.Position + along * (limb.Id.Side() * aside * HandRoom);
+        }
 
         public static float HangReach(LimbData limb) => limb.Reach * HangLength;
 
@@ -106,9 +133,9 @@ namespace ClimbingSim.Core
         public Contact ContactOf(LimbData limb, int hold, Vector3 root)
         {
             HoldData h = Holds[hold];
-            Vector3 axis = h.Position - root;
+            Vector3 point = GripPoint(limb, hold), axis = point - root;
             float q = GripQuality.Evaluate(h.Direction, h.Friction, limb.Id.IsHand() ? axis : -axis);
-            return new Contact { Position = h.Position, Direction = h.Direction, Friction = h.Friction, Capacity = h.Capacity * q };
+            return new Contact { Position = point, Direction = h.Direction, Friction = h.Friction, Capacity = h.Capacity * q };
         }
 
         /// <summary>Moves the hips until every planted limb reaches its hold.</summary>

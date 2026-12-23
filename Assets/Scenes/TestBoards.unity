@@ -11786,8 +11786,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 923472395}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.13917312, y: 0, z: 0, w: 0.9902681}
-  m_LocalPosition: {x: 64, y: 0.41345602, z: 2}
+  m_LocalRotation: {x: -0.22069743, y: 0, z: 0, w: 0.97534233}
+  m_LocalPosition: {x: 64, y: 0.6457666, z: 2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -16714,7 +16714,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9a6442b2b33fbf4093add4c4fbba4f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ClimbingSim.Game::ClimbingSim.Game.Board
-  title: "P7: ma\u0142e kraw\u0105dki, przewieszenie 16\xB0"
+  title: "P7: ma\u0142e kraw\u0105dki, przewieszenie 25,5\xB0"
   start:
   - {fileID: 175641252}
   - {fileID: 1447580137}
@@ -16730,8 +16730,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1370237211}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.13917312, y: 0, z: 0, w: 0.9902681}
-  m_LocalPosition: {x: 58, y: 0.41345602, z: 2}
+  m_LocalRotation: {x: -0.22069743, y: 0, z: 0, w: 0.97534233}
+  m_LocalPosition: {x: 58, y: 0.6457666, z: 2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

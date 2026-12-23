@@ -17,6 +17,7 @@ Tylko z ciałem nisko pod chwytem i dobrymi stopniami. W przewieszeniu nie do ut
 | Kierunek | (0, 0,82, 0,57) | wynika z pochylenia 35° |
 | Tarcie | 1,0 | szacunek |
 | Siła | 0,6 BW | szacunek z pomiaru proporcji: przy 40° zostaje ok. 70% siły ([Amca 2015](badania.md#oblaki-kąt-i-wielkość)) |
+| Dwie ręce | nie | do sprawdzenia w grupie 4 |
 | Trudność | 100% i brakuje równowagi | najtrudniejszy z całej listy |
 
 ## Wyniki prób

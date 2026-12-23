@@ -239,8 +239,8 @@ BOARDS = {
     "P6k krawadki 20 mm, 30 st.": (*L("Edge", "Foothold", 5), 30),
     "P8w jak P6k, ruch trwa 2 s zamiast 1 s": (*L("Edge", "Foothold", 5), 30, 2),
     "P8s jak P6k, ruch trwa 0,4 s": (*L("Edge", "Foothold", 5), 30, .4),
-    "P7  male krawadki 16 st., bez odpoczynku": (*CRUX, 16),
-    "P7o jak P7, klamy i 10 s postoju w 3. rzedzie": (CRUX[0], rest_row(CRUX[1], 2, "Jug", 10), 16),
+    "P7  male krawadki 25,5 st., bez odpoczynku": (*CRUX, 25.5),
+    "P7o jak P7, klamy i 10 s postoju w 3. rzedzie": (CRUX[0], rest_row(CRUX[1], 2, "Jug", 10), 25.5),
     "P8x spam na malych krawadkach 30 st.": (*L("SmallEdge", "Foothold", 4), 30, .3),
     "P9  daleki chwyt, stopy nisko": (L("Jug", "Foothold", 0)[0], [("RH", Hold("Jug", .25, 2.15))]),
     "P9w daleki chwyt, najpierw stopy wyzej": (L("Jug", "Foothold", 0)[0], [

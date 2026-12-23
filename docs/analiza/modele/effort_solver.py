@@ -135,6 +135,7 @@ def hand_share(deg):
 
 def main():
     com = np.array([0, 1.0, .25])
+    weak = ((0, 1, -0.2), 0.45, 0.45)      # za slaby, zeby na nim wisiec; w grze nie ma takiego chwytu
     cases = {
         "A: 4 dobre chwyty, biodra blisko": (make(), com),
         "B: jak A, biodra odsuniete 0.5 m": (make(), np.array([0, 1.0, .50])),
@@ -144,11 +145,11 @@ def main():
         "F: LH+LF, ta sama strona": (make(rh=None, rf=None), com),
         "G: LH+RF, po przekatnej": (make(rh=None, lf=None), com),
         "H: zwis na rekach": (make(lf=None, rf=None), np.array([0, .9, 0])),
-        "I: krawadki + stopy na tarcie": (make(HOLDS["SmallEdge"], HOLDS["SmallEdge"], HOLDS["Smear"], HOLDS["Smear"]), com),
+        "I: slabe chwyty + stopy na tarcie": (make(weak, weak, HOLDS["Smear"], HOLDS["Smear"]), com),
         "J: jak A, przewieszenie 30 st.": overhang(make(), com, 30),
         "L: jak F, przewieszenie 30 st.": overhang(make(rh=None, rf=None), com, 30),
         "M: jak G, przewieszenie 30 st.": overhang(make(rh=None, lf=None), com, 30),
-        "K: krawadki, zwis na rekach": (make(HOLDS["SmallEdge"], HOLDS["SmallEdge"], None, None), np.array([0, .9, 0])),
+        "K: slabe chwyty, zwis na rekach": (make(weak, weak, None, None), np.array([0, .9, 0])),
     }
     print(f"{'przypadek':36} {'LH':>5} {'RH':>5} {'LF':>5} {'RF':>5}  residual wobble")
     out = {}
@@ -181,7 +182,7 @@ if __name__ == "__main__":
             min(o[k][2] for k in "FG") > .02 > max(o[k][2] for k in "ACD"),
         "barn door rosnie z przewieszeniem (L > F)": o["L"][1] > .05 + o["F"][1],
         "w przewieszeniu przekatna lepsza niz ta sama strona (M < L)": o["M"][1] < o["L"][1],
-        "zwis na krawadkach puszcza (K)": o["K"][1] > .05,
+        "zwis na slabych chwytach puszcza (K)": o["K"][1] > .05,
         "im bardziej stromo, tym wiecej niosa rece": hand_share(0) < hand_share(10) < hand_share(30),
     }
     print("\nUdzial rak w ciezarze: model "

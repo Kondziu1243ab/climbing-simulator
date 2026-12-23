@@ -8,13 +8,14 @@ Każdy chwyt w grze ma tu kartę: jak wygląda, jak się go łapie, jakie ma lic
 ## Wszystkie chwyty
 
 To jedyna tabela z liczbami w dokumentacji. Test porównuje ją z grą (`HoldCatalog`) i z modelem w Pythonie (`modele/chwyty.py`).
-Dziś to siedem typów startowych. Siedem kolejnych ma już karty i wchodzi do gry grupa po grupie: [zatwierdzona lista](../../plans/etap-4/4.1-research-chwytow.md#lista-chwytów).
+Dziś to osiem typów. Kolejne mają już karty i wchodzą do gry grupa po grupie: [zatwierdzona lista](../../plans/etap-4/4.1-research-chwytow.md#lista-chwytów).
 
 | Kod | Nazwa | Grupa | Dla | Kierunek | Tarcie | Siła | Skąd siła | Karta |
 |---|---|---|---|---|---|---|---|---|
 | `Jug` | klama | 1 | ręka | (0, 1, −0,5) | 0,9 | 1,0 | szacunek | [karta](klama.md) |
+| `MiniJug` | miniklama | 1 | ręka | (0, 1, −0,3) | 0,75 | 0,9 | szacunek | [karta](miniklama.md) |
 | `Edge` | krawądka 20 mm | 1 | ręka | (0, 1, −0,2) | 0,6 | 0,74 | **pomiar** (Giles 2019) | [karta](krawadka-20mm.md) |
-| `SmallEdge` | mała krawądka | 1 | ręka | (0, 1, −0,2) | 0,45 | 0,45 | szacunek | [karta](mala-krawadka.md) |
+| `SmallEdge` | mała krawądka | 1 | ręka | (0, 1, −0,2) | 0,5 | 0,6 | **pomiar** proporcji (Amca 2015) | [karta](mala-krawadka.md) |
 | `Side` | boczny | 2 | ręka | (1, 0, −0,3) | 0,6 | 0,7 | szacunek | [karta](boczny.md) |
 | `Foothold` | stopień | 3 | stopa | (0, 1, 0,5) | 0,8 | 1,5 | dobrana do rozkładu ręce–nogi | [karta](duzy-stopien.md) |
 | `Smear` | tarcie o ścianę | 3 | stopa | (0, 0, 1) | 0,7 | 0,8 | szacunek | [karta](tarcie.md) |
@@ -30,23 +31,25 @@ Grupy to kolejność prac: 1 klamy i krawądki, 2 kierunki, 3 stopy, 4 oblaki.
 3. Nazwa w `HoldKind` i wiersz w `HoldCatalog.All`.
 4. Kształt i kolor w `Assets/Editor/HoldPrefabs.cs`, potem menu *Climbing → Rebuild …*.
 5. Wiersz w tabeli wyżej.
-6. `bash Tools/dev/test.sh Holds`, potem `python Tools/dev/hold_cards.py <data>`: próby i ich wyniki w karcie. Na koniec nagranie grupy do oceny właściciela.
+6. `bash Tools/dev/test.sh Holds`, potem `python Tools/dev/hold_cards.py <data>`: próby i ich wyniki w karcie. Na koniec nagranie
+   grupy (`bash Tools/dev/play.sh RecordRun Lab`) do oceny właściciela.
 
 Testy z grupy `Holds` pokażą, czego brakuje. Bez kształtu nie zbuduje się scena.
 
 ## Laboratorium
 
-Scena `HoldLab` ma po jednej pionowej planszy na chwyt: prosto w górę, chwyt obrócony, para z klamą, para z małą krawądką. Plansze buduje `HoldLab`
+Scena `HoldLab` ma po jednej pionowej planszy na chwyt: prosto w górę, chwyt obrócony, para z klamą, para z małą krawądką, a na chwytach dla dwóch rąk jeszcze dwa pojedyncze chwyty na środku. Plansze buduje `HoldLab`
 prosto z `HoldCatalog`, więc nowy chwyt dostaje planszę i cały zestaw prób bez pisania kodu. Próby są w `HoldLabTests`:
 
 | Próba | Warunek |
 |---|---|
 | Przejście w trzech tempach | góra |
-| Zdrowa sylwetka | staw najwyżej 5 cm na krok, najwyżej 1 przerzut łokcia, łokieć poza ścianą i tułowiem, nadgarstek do 72° |
+| Zdrowa sylwetka | staw najwyżej 5 cm na krok, najwyżej 1 przerzut łokcia, łokieć poza ścianą i tułowiem, nadgarstek do 80° (tyle zgina człowiek) |
 | Obrót co 45° | najlepszy, gdy oddaje w górę, najgorszy do góry nogami |
-| Trudność na jednej ręce, 20° przewieszenia | w grupie rośnie o co najmniej 10% z każdym chwytem |
+| Trudność na jednej ręce | w grupie rośnie z każdym chwytem: w pionie o co najmniej 10%, w 20° o co najmniej 5% |
 | Postój | bez ruchu i bez drżenia |
-| Zły chwyt | obraz wini rękę, a nie stopy |
+| Zły chwyt | obraz wini rękę, a nie stopy. Klama i miniklama trzymają nawet odwrócone, więc nie winią nikogo |
+| Dwie ręce na jednym chwycie | tylko tam, gdzie karta mówi „tak": zmiana rąk się udaje, łokcie się nie spotykają |
 | Komplet | karta i kształt istnieją, a liczby w karcie są takie jak w grze |
 
 Chwyt, który jeszcze nie przechodzi, jest na liście `Unfinished` z numerem grupy, w której się nim zajmiemy. Test pilnuje, żeby z niej zniknął.
@@ -57,6 +60,7 @@ Wynik ponad 100% granicy w karcie znaczy, że w tym miejscu postać odpada.
 - **Kierunek:** w którą stronę chwyt oddaje siłę. Obrót chwytu na ścianie obraca też kierunek, więc podchwyt to zwykle ta sama krawądka do góry nogami.
 - **Tarcie:** jak daleko od tego kierunku wolno ciągnąć.
 - **Siła:** ile najwyżej utrzyma, w ciężarach ciała.
+- **Dwie ręce:** czy mieszczą się obok siebie. Każda bierze wtedy swoją połowę i ma pełną siłę chwytu, bo siła to granica jednej dłoni.
 
 Trudność ma wynikać z tych liczb i z obrotu, a nie z osobnych reguł w kodzie. Większy chwyt to osobny typ, nigdy przeskalowany.
 

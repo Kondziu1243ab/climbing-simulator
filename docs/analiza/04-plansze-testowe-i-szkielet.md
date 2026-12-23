@@ -41,19 +41,19 @@ Chwyty co 0,35 m w pionie, ręce ±0,25 m, stopnie ±0,20 m od osi. Ruch 1 s i 0
 | Plansza | Uczy / sprawdza | Wynik w symulacji |
 |---|---|---|
 | **P1** Drabinka z klam, pion | Samo poruszanie. Ma być przyjemne i prawie bez zmęczenia | Góra, energia 0,99 |
-| **P2** Krawądki 20 mm / małe | Mniejszy chwyt męczy szybciej | Góra, 0,95 / 0,86 |
+| **P2** Krawądki 20 mm / małe | Mniejszy chwyt męczy szybciej | Góra, 0,95 / 0,94 |
 | **P3** Klamy, stopy na gładkiej ścianie | Nogi są ważniejsze od rąk | Spada w 6. ruchu (Unity z tym samym zmęczeniem też, bez niego góra) |
 | **P4** Zegar: ten sam chwyt obrócony co 45° | **Orientacja decyduje** | Wykorzystanie 0,24 prosto, 0,41–0,67 od 90° w górę (15°). W Unity 8° i klamy między parami: 0,21 prosto, 0,30–0,45 |
 | **P5** Oblaki, pion / 15° | Trzymają, dopóki ciało jest pod nimi | Góra resztką sił, 0,36 / spada od razu |
 | **P6** Przewieszenie: klamy 45°, krawądki 30° | Przewieszenie obciąża ręce | Góra, 0,82 / 0,62 |
-| **P7** Małe krawądki 16°, bez / z odpoczynkiem | Po co szukać klam i strzepywać ręce | Spada w 22. z 28 / góra |
+| **P7** Małe krawądki 25,5°, bez / z odpoczynkiem | Po co szukać klam i strzepywać ręce | Spada w 18. z 28 / góra |
 | **P8** To samo co P6 w różnym tempie | Za wolno męczy, za szybko zrywa | 2 s: 0,48 · 1 s: 0,62 · 0,4 s: spada |
 | **P9** Daleki chwyt | Najpierw nogi wyżej, potem ręka | Nie sięga / sięga |
 | **P10** Drzwi od stodoły, 30° | Przesunięcie bioder ratuje równowagę | Brak równowagi 0,11 → 0 (Unity 0,10 → 0, automat bioder robi to sam) |
 | **P11** Komin | Rozpieranie między ścianami | Trzyma bez specjalnego kodu (0,00, na jednej ścianie 0,82). Unity: tylko test solvera |
 
 Kolejność budowy: P1 → P9 → P4 → P3 → P2 → P6 → P10 → P7 → P8 → P5 → P11. Najpierw ruch i zasięg, potem siły, na końcu tempo.
-P7 rozróżnia oba warianty tylko w zakresie ok. 16–17,5°. Niżej przechodzą oba, wyżej spadają oba.
+P7 rozróżnia oba warianty tylko w zakresie ok. 25–26° (przed wzmocnieniem małej krawądki 2026-12-23: 16–17,5°). Niżej przechodzą oba, wyżej spadają oba.
 
 ## 3. Co symulacja już znalazła
 

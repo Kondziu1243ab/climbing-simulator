@@ -43,6 +43,7 @@ namespace ClimbingSim.Editor
             type.friction = data.Friction;
             type.capacity = data.Capacity;
             type.forHands = data.ForHands;
+            type.twoHands = data.TwoHands;
             type.color = ColorOf(kind);
             EditorUtility.SetDirty(type);
 
@@ -70,6 +71,7 @@ namespace ClimbingSim.Editor
         static Color ColorOf(HoldKind kind) => kind switch
         {
             HoldKind.Jug => new Color(0.95f, 0.80f, 0.25f),
+            HoldKind.MiniJug => new Color(0.97f, 0.92f, 0.68f),
             HoldKind.Edge => new Color(0.66f, 0.45f, 0.88f),
             HoldKind.SmallEdge => new Color(0.95f, 0.50f, 0.75f),
             HoldKind.Sloper => new Color(0.72f, 0.50f, 0.32f),
@@ -85,6 +87,11 @@ namespace ClimbingSim.Editor
             HoldKind.Jug => new[]
             {
                 Cube("Shape", 0f, -0.03f, -0.035f, 0.12f, 0.06f, 0.07f), Cube("Lip", 0f, 0.004f, -0.065f, 0.12f, 0.024f, 0.014f, true)
+            },
+            // Room for the fingers only.
+            HoldKind.MiniJug => new[]
+            {
+                Cube("Shape", 0f, -0.021f, -0.0175f, 0.08f, 0.042f, 0.035f), Cube("Lip", 0f, 0.003f, -0.032f, 0.08f, 0.016f, 0.01f, true)
             },
             HoldKind.Edge => new[]
             {

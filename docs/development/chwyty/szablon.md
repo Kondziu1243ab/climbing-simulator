@@ -2,7 +2,7 @@
 
 **Kod:** `HoldKind` · **Grupa:** – · **Dla:** ręki / stopy · **Stan:** w opisie / w grze / oceniony przez właściciela
 
-`![Zdjęcie z planszy](zdjecia/nazwa.png)`
+`![Zdjęcie z planszy](zdjecia/nazwa.jpg)`
 
 ## Jak wygląda i jak się go łapie
 

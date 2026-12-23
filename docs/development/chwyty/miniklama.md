@@ -1,10 +1,12 @@
 # Miniklama (mini jug)
 
-**Kod:** `MiniJug` (nowy) · **Grupa:** 1 · **Dla:** ręki · **Stan:** zatwierdzony, jeszcze nie w grze
+**Kod:** `MiniJug` · **Grupa:** 1 · **Dla:** ręki · **Stan:** w grze
+
+![Ręka na miniklamie. Z prawej ten sam moment z boku](zdjecia/miniklama.jpg)
 
 ## Jak wygląda i jak się go łapie
 
-Jak klama, ale mieści same palce bez dłoni: ok. 8 cm szerokości i 3–4 cm głębokości, z małą krawędzią.
+Jak klama, ale mieści same palce bez dłoni: 8 cm szerokości i 3,5 cm głębokości, z małą krawędzią.
 
 ## Kiedy trzyma dobrze
 
@@ -17,8 +19,14 @@ Jak klama, tylko mniej wybacza ciągnięcie od ściany.
 | Kierunek | (0, 1, −0,3) | szacunek, między klamą a krawądką |
 | Tarcie | 0,75 | szacunek, jak wyżej |
 | Siła | 0,9 BW | szacunek: przy 3–4 cm głębokości siła już nie rośnie, więc odejmujemy mało |
+| Dwie ręce | nie | 8 cm to szerokość jednej dłoni |
 | Trudność | 39% | trudniejsza niż klama, łatwiejsza niż krawądka |
 
 ## Wyniki prób
 
-Jeszcze ich nie ma. Próby z laboratorium opisuje [plan 4.5](../../plans/etap-4/4.5-poligon-chwytow.md).
+| Próba (2026-12-23) | Wynik |
+|---|---|
+| Plansza w laboratorium | spokojnie: góra, wyścig 0,6 s: góra, wyścig 1 s: góra |
+| Jedna ręka: pion / przewieszenie 20° | 32% / 57% granicy |
+| Obrót co 45°, ciało w miejscu, 20° | 25 · 27 · 34 · 52 · 65 · 42 · 30 · 26% |
+| Postój | spokojny, bez drżenia |

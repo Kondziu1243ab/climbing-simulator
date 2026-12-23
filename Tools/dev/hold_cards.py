@@ -18,19 +18,24 @@ def percent(text):
     return " ".join(f"{float(value.replace(',', '.')) * 100:.0f}" for value in text.split())
 
 
+def trembling(text):
+    return "bez drżenia" if float(text.replace(",", ".")) == 0 else f"drży ({percent(text)}% najmocniejszego)"
+
+
 def results(kind, table, date):
     mine = [line for line in table if line.split()[0] == kind]
-    trial = re.search(r"pion ([\d,]+), 20° ([\d,]+), obrót co 45°: ([\d, ]+?)\s+postój: (\d+) mm/s, drżenie ([\d,]+)", mine[0])
+    trial = re.search(r"pion ([\d,]+), 20° ([\d,]+), obrót co 45°: ([\d, ]+?)\s+postój: (\d+) mm/s, drżenie ([\d,]+), dwie ręce na jednym (-?[\d,]+)", mine[0])
     climbs = []
     for line in mine[1:]:
         tempo, ends = re.search(kind + r"\s+(.+?)\s{2,}(góra|spada w \d+\.|nie sięga w \d+\.)", line).groups()
         climbs.append(f"{tempo}: {ends}")
     calm = "spokojny" if int(trial[4]) < 5 else f"ciało rusza się, {trial[4]} mm/s"
-    trembles = "bez drżenia" if float(trial[5].replace(",", ".")) == 0 else f"drży ({percent(trial[5])}% najmocniejszego)"
+    # Minus one means that there is no room for the second hand.
+    shared = [] if trial[6].startswith("-") else [f"| Dwie ręce na jednym chwycie | mieszczą się, {trembling(trial[6])} |"]
     return "\n".join([
         f"| Próba ({date}) | Wynik |", "|---|---|", f"| Plansza w laboratorium | {', '.join(climbs)} |",
         f"| Jedna ręka: pion / przewieszenie 20° | {percent(trial[1])}% / {percent(trial[2])}% granicy |",
-        f"| Obrót co 45°, ciało w miejscu, 20° | {percent(trial[3]).replace(' ', ' · ')}% |", f"| Postój | {calm}, {trembles} |"])
+        f"| Obrót co 45°, ciało w miejscu, 20° | {percent(trial[3]).replace(' ', ' · ')}% |", f"| Postój | {calm}, {trembling(trial[5])} |"] + shared)
 
 
 def main():

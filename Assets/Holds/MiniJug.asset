@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6ef1089775b8d24eb430d230342a275, type: 3}
+  m_Name: MiniJug
+  m_EditorClassIdentifier: ClimbingSim.Game::ClimbingSim.Game.HoldType
+  direction: {x: 0, y: 1, z: -0.3}
+  friction: 0.75
+  capacity: 0.9
+  forHands: 1
+  twoHands: 0
+  color: {r: 0.97, g: 0.92, b: 0.68, a: 1}

@@ -12,6 +12,8 @@ namespace ClimbingSim.Core
         const float Extended = 0.96f;
         // With a hand on its way the legs push the body up past the other hand, whose elbow then needs more room.
         const float ReachingRoom = 2f;
+        // With both hands on one hold the elbows meet in front of the chest. The body leans back this much further from the wall.
+        const float SharedRoom = 0.2f;
         // Without the long steps the hips stay low under a hold that is good only from above.
         // The first one is for a body on four holds: with a limb in the air such a jump would tear off the rest.
         static readonly float[] Sizes = { 0.5f, 0.25f, 0.12f, 0.06f, 0.03f, 0.015f };
@@ -66,7 +68,7 @@ namespace ClimbingSim.Core
             float strain = Mathf.InverseLerp(0.3f, 1f, balance.StillStrain), comfort = 1f - strain;
             float armRoom = comfort * tuning.armRoomWeight * (body.HandsPlanted ? 1f : ReachingRoom);
             float cost = 0f, effort = -tuning.heightWeight * strain * hips.y;
-            float tight = Mathf.Max(0f, tuning.wallRoom - hips.z);
+            float wallRoom = tuning.wallRoom + (HandsShare() ? SharedRoom : 0f), tight = Mathf.Max(0f, wallRoom - hips.z);
             effort += comfort * tuning.wallRoomWeight * tight * tight;
             float legEffort = comfort * tuning.legEffort;
             foreach (LimbData limb in body.Limbs)
@@ -105,6 +107,13 @@ namespace ClimbingSim.Core
             if (soon == 4 && cost < limit) cost += tuning.hipAssist * tuning.readyWeight * MissingWithoutOne(hips + body.ComOffset, isPlan);
             withoutIsWarm = soon == 4;
             return cost;
+        }
+
+        /// <summary>Both hands are on one hold, or the second one is on its way to it.</summary>
+        bool HandsShare()
+        {
+            LimbData left = body.Limbs[0], right = body.Limbs[1];
+            return body.IsShared(left, body.NextHold(left)) || body.IsShared(right, body.NextHold(right));
         }
 
         /// <summary>

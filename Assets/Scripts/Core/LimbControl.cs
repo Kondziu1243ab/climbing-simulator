@@ -11,6 +11,10 @@ namespace ClimbingSim.Core
         const float PlaceLimit = 1f;
         // A fully stretched limb is exactly at its limit. Rounding must not decide whether it reaches its own hold.
         const float ReachRounding = 1e-4f;
+        // A hand makes room for the other one in this time.
+        const float AsideTime = 0.2f;
+        // The magnet prefers a free hold to one that the other hand has. In radii of the magnet.
+        const float SharedPenalty = 0.5f;
 
         readonly ClimberBody body;
 
@@ -43,7 +47,11 @@ namespace ClimbingSim.Core
         void Release()
         {
             LimbData limb = body.Limbs[body.ActiveLimb];
-            if (Candidate >= 0) limb.Hold = Candidate;
+            if (Candidate >= 0)
+            {
+                limb.Aside = body.IsShared(limb, Candidate) ? 1f : 0f;
+                limb.Hold = Candidate;
+            }
             limb.PlaceTime = 0f;
             if (limb.Hold >= 0) limb.State = LimbState.Placing;
             else LetGo(limb);
@@ -65,10 +73,17 @@ namespace ClimbingSim.Core
             {
                 Vector3 root = body.Hips + body.Root(limb);
                 float reach = limb.Reach - ClimberBody.ReachMargin;
+                if (limb.State != LimbState.Moving && body.IsShared(limb, limb.Hold)) MakeRoom(limb, dt);
                 if (limb.State == LimbState.Free) Hang(limb, dt);
                 else if (limb.State == LimbState.Moving) Steer(limb, root, reach, stick, dt);
                 else if (limb.State == LimbState.Placing) Place(limb, root, reach, dt);
             }
+        }
+
+        void MakeRoom(LimbData limb, float dt)
+        {
+            limb.Aside = Mathf.MoveTowards(limb.Aside, 1f, dt / AsideTime);
+            if (limb.State == LimbState.Planted) limb.Tip = body.GripPoint(limb, limb.Hold);
         }
 
         /// <summary>BodyMotion then keeps the limb at its length, once it knows where the shoulder is.</summary>
@@ -94,19 +109,20 @@ namespace ClimbingSim.Core
             // The magnet works for the body as well. Otherwise it stops with the aim, a few centimetres short of the hold.
             // An aim that has run ahead of the hold means that the player wants to go on.
             int meant = Candidate >= 0 ? Candidate : OutOfReach;
-            body.Aimed = meant >= 0 && (body.Holds[meant].Position - body.Aim).magnitude <= tuning.magnetRadius ? meant : -1;
-            body.Goal = body.Aimed >= 0 ? body.Holds[body.Aimed].Position : body.Aim;
+            body.Aimed = meant >= 0 && (body.GripPoint(limb, meant) - body.Aim).magnitude <= tuning.magnetRadius ? meant : -1;
+            body.Goal = body.Aimed >= 0 ? body.GripPoint(limb, body.Aimed) : body.Aim;
 
             Vector3 tip = reachable;
-            if (Candidate >= 0) tip = Vector3.Lerp(reachable, body.Holds[Candidate].Position, 0.35f);
+            if (Candidate >= 0) tip = Vector3.Lerp(reachable, body.GripPoint(limb, Candidate), 0.35f);
             tip.z = ClimberBody.Hover;
+            if (limb.Id.IsHand()) tip.z += ClimberBody.HandLift * Mathf.InverseLerp(0.45f, 0.3f, Vector3.Distance(tip, root));
             tip = ClimberBody.ClampToSphere(PastTheJoint(limb.Id, tip, root), root, reach);
             limb.Tip = Vector3.MoveTowards(limb.Tip, tip, tuning.placeSpeed * dt);
         }
 
         void Place(LimbData limb, Vector3 root, float reach, float dt)
         {
-            Vector3 target = body.Holds[limb.Hold].Position;
+            Vector3 target = body.GripPoint(limb, limb.Hold);
             limb.Tip = Vector3.MoveTowards(limb.Tip, ClimberBody.ClampToSphere(target, root, reach), body.Tuning.placeSpeed * dt);
             if ((limb.Tip - target).sqrMagnitude > 1e-6f)
             {
@@ -130,13 +146,13 @@ namespace ClimbingSim.Core
             {
                 HoldData hold = body.Holds[h];
                 if (hold.ForHands != hand || IsTaken(h, limb)) continue;
-                float distance = (hold.Position - body.Aim).magnitude;
-                Vector3 axis = hold.Position - root;
+                Vector3 point = body.GripPoint(limb, h), axis = point - root;
+                float distance = (point - body.Aim).magnitude;
                 bool inReach = axis.magnitude <= limb.Reach - ClimberBody.ReachMargin + ReachRounding;
-                if (inReach) distance = Mathf.Min(distance, (hold.Position - reachable).magnitude);
+                if (inReach) distance = Mathf.Min(distance, (point - reachable).magnitude);
                 if (distance > magnet) continue;
                 float grip = GripQuality.Evaluate(hold.Direction, hold.Friction, hand ? axis : -axis);
-                float score = distance / magnet - 0.3f * grip;
+                float score = distance / magnet - 0.3f * grip + (body.IsShared(limb, h) ? SharedPenalty : 0f);
                 if (inReach)
                 {
                     if (score < best) { best = score; Candidate = h; CandidateQuality = grip; }
@@ -148,6 +164,7 @@ namespace ClimbingSim.Core
 
         bool IsTaken(int hold, LimbData except)
         {
+            if (body.Holds[hold].TwoHands) return false;
             foreach (LimbData limb in body.Limbs)
                 if (limb != except && limb.Hold == hold) return true;
             return false;

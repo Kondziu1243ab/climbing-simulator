@@ -19,8 +19,10 @@ namespace ClimbingSim.Core.Tests
     static class TestClimb
     {
         public const float Dt = 0.01f;
-        /// <summary>Degrees. A number of its own: a test that asks the code for the limit would accept any.</summary>
-        const float MaxWristBend = 72f;
+        /// <summary>Degrees that a person can reach. Not read from the code: such a test would accept any limit.</summary>
+        const float MaxWristBend = 80f;
+        /// <summary>As thick as in the picture. For a moment an arm may touch the wall, but not go into it.</summary>
+        const float ArmRadius = 0.035f;
         public static readonly ClimberInput LiftRightHand = new ClimberInput { Selected = Limb.RightHand };
 
         public static ClimberSimulation Create(BoardLayout board, ClimberTuning tuning = null) =>
@@ -88,7 +90,9 @@ namespace ClimbingSim.Core.Tests
                 if (IsNot(pose.Root[i], pose.Middle[i], hand ? 0.28f : 0.42f)) return $"{limb}: length of the upper bone";
                 if (IsNot(pose.Middle[i], pose.End[i], hand ? 0.27f : 0.43f)) return $"{limb}: length of the lower bone";
                 if (IsNot(pose.End[i], pose.Tip[i], hand ? 0.10f : 0.09f)) return $"{limb}: length of the hand or foot";
-                if (sim.State(limb) == LimbState.Planted && Vector3.Distance(pose.Tip[i], holds[sim.HoldOf(limb)].Position) > 0.001f) return $"{limb} slipped off its hold";
+                // Two hands on one hold keep to its sides.
+                float aside = sim.State(limb) == LimbState.Planted && holds[sim.HoldOf(limb)].TwoHands ? 0.04f : 0f;
+                if (sim.State(limb) == LimbState.Planted && Vector3.Distance(pose.Tip[i], holds[sim.HoldOf(limb)].Position) > aside + 0.001f) return $"{limb} slipped off its hold";
             }
             return null;
         }
@@ -101,7 +105,7 @@ namespace ClimbingSim.Core.Tests
                 var limb = (Limb)i;
                 float bend = sim.Bend(limb), toWall = sim.Pose.Middle[i].z;
                 if (bend < (i < 2 ? BodyModel.MinElbowAngle : BodyModel.MinKneeAngle) - 1f) return $"{limb} bends too far: {bend:F0} degrees";
-                if (toWall < BodyModel.JointClearance - 0.01f) return $"{limb}: joint {toWall * 100f:F1} cm from the wall";
+                if (toWall < ArmRadius - 0.005f) return $"{limb}: joint {toWall * 100f:F1} cm from the wall";
                 if (i < 2 && sim.WristBend(limb) > MaxWristBend) return $"{limb}: wrist bent by {sim.WristBend(limb):F0} degrees";
             }
             return null;

@@ -114,6 +114,23 @@ namespace ClimbingSim.Core.Tests
             Assert.That(Vector2.Distance(climber.Simulation.Tip(Limb.RightHand), button), Is.LessThan(Player.Radius + 0.02f), "the hand stays");
         }
 
+        /// <summary>Next to the shoulder the hand comes off the wall, and the button has to work there too.</summary>
+        [Test]
+        public void ButtonNextToTheShoulderStopsTheClock()
+        {
+            Vector3 shoulder = new Player(Vector2.zero).Simulation.Pose.Root[(int)Limb.RightHand];
+            var button = new Vector2(shoulder.x, shoulder.y - 0.13f);
+            var climber = new Player(button);
+            climber.Start();
+            Assert.That(climber.Run.State, Is.EqualTo(RunState.Running), "the hand must not touch it at once");
+            for (int i = 0; i < 100 && climber.Run.State == RunState.Running; i++)
+            {
+                Vector2 way = button - (Vector2)climber.Simulation.Aim;
+                climber.Step(new ClimberInput { Selected = Limb.RightHand, Move = i == 0 ? Vector2.zero : Vector2.ClampMagnitude(way * 12f, 1f) });
+            }
+            Assert.That(climber.Run.State, Is.EqualTo(RunState.Finished), $"hand at {climber.Simulation.Tip(Limb.RightHand):F3}, button at {button:F3}");
+        }
+
         [Test]
         public void HandNextToTheButtonAndFeetOnItDoNotStopTheClock()
         {

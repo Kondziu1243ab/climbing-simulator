@@ -22,23 +22,6 @@ namespace ClimbingSim.Core.Tests
             Assert.That(sim.HoldOf(Limb.LeftHand), Is.EqualTo(0));
         }
 
-        /// <summary>Today a hold has room for one limb (plan 4.4 is going to change it for jugs).</summary>
-        [Test]
-        public void TwoHandsNeverShareAHold()
-        {
-            var holds = BoardLayouts.Get("P1").Data().GetRange(0, 4);
-            ClimberSimulation sim = Create(holds).Wait(1f);
-            for (int i = 0; i < 100; i++)
-            {
-                Vector2 way = holds[1].Position - sim.Aim;
-                sim.Step(new ClimberInput { Selected = Limb.LeftHand, Move = i == 0 ? Vector2.zero : Vector2.ClampMagnitude(way * 12f, 1f) }, Dt);
-                Assert.That(sim.Candidate, Is.Not.EqualTo(1), "offered a hold of the other hand");
-            }
-            Assert.That(Vector2.Distance(sim.Aim, holds[1].Position), Is.LessThan(0.05f), "the hand must really aim at it");
-            sim.Wait(1f);
-            Assert.That(sim.HoldOf(Limb.LeftHand), Is.EqualTo(0));
-        }
-
         [Test]
         public void SelectedHandReactsImmediately()
         {

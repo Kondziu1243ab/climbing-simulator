@@ -38,6 +38,9 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Objaw | Przyczyna | Poprawka | Test |
 |---|---|---|---|
 | Dłoń wykręcona przy barku, nadgarstek zgięty do 131° ([4.5](../../plans/etap-4/4.5-poligon-chwytow.md)) | dłoń zawsze stała pionowo, bez względu na łokieć | dłoń przechyla się do łokcia (`MaxWristBend`). Zniknęły też przerzuty łokcia na głównej ścianie z [2.13](../../plans/etap-2/2.13-nogi-wypychaja-cialo.md) | `BodyStaysHealthyOnTheBoard` |
+| Przy dwóch rękach na jednej klamie łokcie spotykają się przed klatką ([4.4](../../plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md)) | ciało stało tak blisko ściany jak zwykle | odchyla się o 20 cm (`SharedRoom`) | `BodyStaysHealthyOnTheBoard` |
+| Ręka idąca do środka wbija łokieć w ścianę, do 1,5 cm od niej (4.4) | dłoń sunęła po ścianie tuż przy barku | odsuwa się tam o dodatkowe 5 cm (`HandLift`) | `BodyStaysHealthyOnTheBoard` |
+| Przycisk na mecie zatrzymuje zegar 1,7 s po dotknięciu (4.4) | meta liczyła tylko dłoń tuż przy ścianie, a przy barku dłoń jest od niej odsunięta | próg mety uwzględnia `HandLift` | `ButtonNextToTheShoulderStopsTheClock` |
 | Łokieć przeskakuje o pół metra (2.3, 2.7, C1) | kierunek szukany co krok od nowa, głowa nie była przeszkodą, ciało za blisko ściany | staw pamięta, gdzie był, omija głowę, ma miejsce | `ElbowsAndKneesDoNotJump` |
 | Łokieć wchodzi w tułów (2.3) | nic go nie omijało | 16 cm od osi tułowia | `TraverseKeepsElbowsOutOfTheTorsoAndEndsUnderTheLastHolds` |
 | Kolano podnoszonej nogi skacze (2.7) | stopa przechodziła przez biodro | omija je z boku | `LiftedFootGoesAroundTheHip` |
@@ -73,4 +76,7 @@ Nie próbuj ich ponownie bez nowego powodu:
 - **Słabsza gotowość** (2.7): pomaga na planszy P4 z fazy 2, a psuje główną ścianę.
 - **`legEffort` 3 i więcej** (2.13): nogi jeszcze prostsze, ale w przewieszeniu ciało staje 10 cm wyżej i bardziej obciąża ręce (0,34 zamiast 0,29).
 - **Samo usunięcie ulgi dla nóg** albo mocniejsza wygoda tylko z ręką w drodze (2.13): nogi proste, ale P4 spada w 5–6 z 13 wariantów.
+- **Miękka ściana dla łokcia** (kara już od 8–12 cm) i **mocniejsze odpychanie** (4.4): łokieć dalej od ściany, ale więcej przerzutów albo skoki powyżej 5 cm.
+- **Większy łuk dłoni przy barku,** 10–20 cm zamiast 5 (4.4): nadgarstek zgina się ponad 80°, a stawy skaczą nawet o 40 cm.
+- **Złożony łokieć trzymany z tyłu** (4.4): łokieć dalej od ściany, ale do 2 przerzutów na planszy klamy i P4.
 - **Blokowanie zbyt bliskiego chwytu** (etap 1): psuło ruch. Zamiast tego odwraca się nadgarstek.

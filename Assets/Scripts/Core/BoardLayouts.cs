@@ -87,8 +87,8 @@ namespace ClimbingSim.Core
             Ladder("P5p", "oblaki, przewieszenie 15° (nie do przejścia)", 15f, HoldKind.Sloper, impossible: true),
             Ladder("P6", "klamy, przewieszenie 45°", 45f, HoldKind.Jug),
             Ladder("P6k", "krawądki 20 mm, przewieszenie 30°", 30f, HoldKind.Edge),
-            Ladder("P7", "małe krawądki, przewieszenie 16°", 16f, HoldKind.SmallEdge, rows: 7),
-            Ladder("P7o", "jak P7, z odpoczynkiem na klamach", 16f, HoldKind.SmallEdge, rows: 7, restRow: 3),
+            Ladder("P7", "małe krawądki, przewieszenie 25,5°", 25.5f, HoldKind.SmallEdge, rows: 7),
+            Ladder("P7o", "jak P7, z odpoczynkiem na klamach", 25.5f, HoldKind.SmallEdge, rows: 7, restRow: 3),
             FarHold(),
             BarnDoor()
         };

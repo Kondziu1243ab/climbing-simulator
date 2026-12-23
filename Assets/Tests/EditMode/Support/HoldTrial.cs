@@ -36,6 +36,8 @@ namespace ClimbingSim.Core.Tests
         /// <summary>Four limbs on the vertical wall: speed of the hips and the strongest trembling.</summary>
         public float RestSpeed { get; private set; }
         public float RestTremble { get; private set; }
+        /// <summary>The strongest trembling with both hands on one hold, or -1 when they do not fit.</summary>
+        public float SharedTremble { get; private set; } = -1f;
         /// <summary>One hand on the overhang and the hold upside down: what the picture blames, from 0 to 1.</summary>
         public readonly float BlamedHand, BlamedFoot;
 
@@ -47,16 +49,15 @@ namespace ClimbingSim.Core.Tests
             OneHandSteep = Strain(Rest(0f, Steep, right: -1));
 
             ClimberSimulation still = Rest(0f, 0f);
-            var feedback = new ClimberFeedback();
-            still.Hold(default, 50, () =>
+            RestTremble = Tremble(still, () => RestSpeed = Mathf.Max(RestSpeed, still.Velocity.magnitude));
+            if (spec.Data.TwoHands)
             {
-                feedback.Step(still, Dt);
-                for (int i = 0; i < 4; i++) RestTremble = Mathf.Max(RestTremble, feedback.Tremble((Limb)i));
-                RestSpeed = Mathf.Max(RestSpeed, still.Velocity.magnitude);
-            });
+                List<HoldData> holds = Station(new HoldPlacement(spec.Kind, 0f, HandHeight), new HoldPlacement(spec.Kind, 0f, HandHeight));
+                SharedTremble = Tremble(Create(holds, 0f, new[] { 0, 0, 2, 3 }).Wait(3f));
+            }
 
             ClimberSimulation wrong = Rest(180f, Steep);
-            feedback = new ClimberFeedback();
+            var feedback = new ClimberFeedback();
             wrong.Hold(LiftRightHand, 100, () => feedback.Step(wrong, Dt));
             BlamedHand = feedback.Slip(Limb.LeftHand);
             BlamedFoot = Mathf.Max(feedback.Slip(Limb.LeftFoot), feedback.Slip(Limb.RightFoot));
@@ -75,9 +76,22 @@ namespace ClimbingSim.Core.Tests
             return Create(holds.Select(hold => hold.ToData()).ToList(), overhang, new[] { 0, right, 2, 3 }, tuning).Wait(3f);
         }
 
+        static float Tremble(ClimberSimulation sim, Action check = null)
+        {
+            var feedback = new ClimberFeedback();
+            float strongest = 0f;
+            sim.Hold(default, 50, () =>
+            {
+                feedback.Step(sim, Dt);
+                for (int i = 0; i < 4; i++) strongest = Mathf.Max(strongest, feedback.Tremble((Limb)i));
+                check?.Invoke();
+            });
+            return strongest;
+        }
+
         static float Strain(ClimberSimulation sim) => sim.HandUse() + Mathf.Max(0f, sim.Residual - sim.Tuning.residualTolerance);
 
         public override string ToString() => $"{Spec.Kind,-12} jedna ręka: pion {OneHand:F2}, 20° {OneHandSteep:F2}, obrót co 45°: {string.Join(" ", Dial.Select(use => $"{use:F2}"))}   " +
-            $"postój: {RestSpeed * 1000f:F0} mm/s, drżenie {RestTremble:F2}   odwrócony: wina ręki {BlamedHand:F2}, stopy {BlamedFoot:F2}";
+            $"postój: {RestSpeed * 1000f:F0} mm/s, drżenie {RestTremble:F2}, dwie ręce na jednym {SharedTremble:F2}   odwrócony: wina ręki {BlamedHand:F2}, stopy {BlamedFoot:F2}";
     }
 }

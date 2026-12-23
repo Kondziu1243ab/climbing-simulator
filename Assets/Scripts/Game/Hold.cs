@@ -23,7 +23,8 @@ namespace ClimbingSim.Game
                 Direction = board.DirectionToWall(transform.TransformDirection(new Vector3(d.x, d.y, -d.z))),
                 Friction = type.friction,
                 Capacity = type.capacity,
-                ForHands = type.forHands
+                ForHands = type.forHands,
+                TwoHands = type.twoHands
             };
         }
 

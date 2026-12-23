@@ -11,6 +11,8 @@ namespace ClimbingSim.Core
         public float Friction;
         public float Capacity;
         public bool ForHands;
+        /// <summary>Wide enough for both hands next to each other.</summary>
+        public bool TwoHands;
     }
 
     public struct ClimberInput
@@ -95,11 +97,12 @@ namespace ClimbingSim.Core
         {
             Vector3 middle = Vector3.zero;
             int held = 0;
+            foreach (LimbData limb in body.Limbs) limb.Hold = startHolds[(int)limb.Id];
             foreach (LimbData limb in body.Limbs)
             {
-                limb.Hold = startHolds[(int)limb.Id];
                 if (limb.Hold < 0) { limb.State = LimbState.Free; continue; }
-                limb.Tip = body.Holds[limb.Hold].Position;
+                limb.Aside = body.IsShared(limb, limb.Hold) ? 1f : 0f;
+                limb.Tip = body.GripPoint(limb, limb.Hold);
                 bool hand = limb.Id.IsHand();
                 middle += limb.Tip + new Vector3((hand ? -0.25f : -0.2f) * limb.Id.Side(), hand ? -0.86f : 0.54f, 0f);
                 held++;

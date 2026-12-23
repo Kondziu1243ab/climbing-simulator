@@ -29,29 +29,50 @@ namespace ClimbingSim.Core
             return new HoldPlacement(kind, side * x, y, side > 0f ? turn : (sideways ? 180f : 0f) - turn);
         }
 
-        /// <summary>Straight up, turned, next to an easy hold, next to a hard one, and jugs or large footholds at both ends.</summary>
+        /// <summary>
+        /// Straight up, turned, next to an easy hold, next to a hard one, and jugs or large footholds at both ends.
+        /// A hold with room for two hands also gets two rows where the hands have to share it and take turns.
+        /// </summary>
         static BoardLayout Build(HoldSpec spec)
         {
             bool hands = spec.Data.ForHands;
             HoldKind tested = spec.Kind, easy = hands ? EasyHand : EasyFoot, hard = hands ? HardHand : HardFoot;
-            var rows = new (HoldKind Left, HoldKind Right, float Turn)[]
-            {
-                (easy, easy, 0f), (tested, tested, 0f), (tested, tested, 0f), (tested, tested, Slant(spec)), (tested, easy, 0f), (hard, tested, 0f), (easy, easy, 0f)
-            };
             var holds = new List<HoldPlacement>();
             var moves = new List<ClimbMove>();
-            for (int i = 0; i < rows.Length; i++)
+            int row = 0;
+
+            void Row(HoldKind left, HoldKind right, float turn = 0f, bool shared = false)
             {
-                (HoldKind left, HoldKind right, float turn) = rows[i];
-                float hand = FirstHand + i * Rise, foot = FirstFoot + i * Rise;
-                holds.Add(Place(hands ? left : EasyHand, -1f, hand, hands ? turn : 0f));
-                holds.Add(Place(hands ? right : EasyHand, 1f, hand, hands ? turn : 0f));
-                holds.Add(Place(hands ? EasyFoot : left, -1f, foot, hands ? 0f : turn));
-                holds.Add(Place(hands ? EasyFoot : right, 1f, foot, hands ? 0f : turn));
-                if (i == 0) continue;
-                foreach (Limb limb in new[] { Limb.RightFoot, Limb.RightHand, Limb.LeftFoot, Limb.LeftHand })
-                    moves.Add(new ClimbMove(limb, 4 * i + (int)limb));
+                float hand = FirstHand + row * Rise, foot = FirstFoot + row * Rise;
+                float handTurn = hands ? turn : 0f, footTurn = hands ? 0f : turn;
+                int first = holds.Count, rightHand = shared ? first : first + 1;
+                if (shared) holds.Add(new HoldPlacement(left, 0f, hand));
+                else
+                {
+                    holds.Add(Place(hands ? left : EasyHand, -1f, hand, handTurn));
+                    holds.Add(Place(hands ? right : EasyHand, 1f, hand, handTurn));
+                }
+                holds.Add(Place(hands ? EasyFoot : left, -1f, foot, footTurn));
+                holds.Add(Place(hands ? EasyFoot : right, 1f, foot, footTurn));
+                if (row++ == 0) return;
+                moves.Add(new ClimbMove(Limb.RightFoot, rightHand + 2));
+                moves.Add(new ClimbMove(Limb.RightHand, rightHand));
+                moves.Add(new ClimbMove(Limb.LeftFoot, rightHand + 1));
+                moves.Add(new ClimbMove(Limb.LeftHand, first));
             }
+
+            Row(easy, easy);
+            Row(tested, tested);
+            Row(tested, tested);
+            Row(tested, tested, Slant(spec));
+            Row(tested, easy);
+            Row(hard, tested);
+            if (spec.Data.TwoHands)
+            {
+                Row(tested, tested, shared: true);
+                Row(tested, tested, shared: true);
+            }
+            Row(easy, easy);
             return new BoardLayout(NameOf(tested), "Laboratorium: " + spec.Name, 0f, holds, moves);
         }
 

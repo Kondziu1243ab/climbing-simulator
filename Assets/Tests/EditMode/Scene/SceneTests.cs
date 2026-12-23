@@ -79,6 +79,7 @@ namespace ClimbingSim.Core.Tests
             Assert.That(actual.Friction, Is.EqualTo(expected.Friction), $"{what}: friction");
             Assert.That(actual.Capacity, Is.EqualTo(expected.Capacity), $"{what}: capacity");
             Assert.That(actual.ForHands, Is.EqualTo(expected.ForHands), $"{what}: limb");
+            Assert.That(actual.TwoHands, Is.EqualTo(expected.TwoHands), $"{what}: room for two hands");
         }
     }
 }

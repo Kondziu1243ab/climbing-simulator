@@ -142,7 +142,7 @@ Wyniki (siły w BW; LH = lewa ręka, RF = prawa stopa itd.):
 | Oderwana prawa stopa | 0,27 | 0,25 | 0,55 | – | 0 | 0 |
 | 4 dobre chwyty, przewieszenie 30° | 0,25 | 0,25 | 0,30 | 0,30 | 0 | 0 |
 | Zwis na dobrych chwytach | 0,50 | 0,50 | – | – | 0 | 0,06 |
-| Zwis na małych krawądkach | 0,45 | 0,45 | – | – | **0,10** | 0,12 |
+| Zwis na za słabych chwytach (siła 0,45) | 0,45 | 0,45 | – | – | **0,10** | 0,12 |
 | LH + LF, pion | 0,36 | – | 0,72 | – | 0,01 | 0,03 |
 | LH + LF, przewieszenie 30° | 0,50 | – | 0,61 | – | **0,12** | 0,14 |
 | LH + RF, przewieszenie 30° | 0,49 | – | – | 0,60 | 0,08 | 0,11 |

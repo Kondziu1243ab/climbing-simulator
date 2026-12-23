@@ -16,4 +16,5 @@ MonoBehaviour:
   friction: 0.6
   capacity: 0.74
   forHands: 1
+  twoHands: 1
   color: {r: 0.66, g: 0.45, b: 0.88, a: 1}

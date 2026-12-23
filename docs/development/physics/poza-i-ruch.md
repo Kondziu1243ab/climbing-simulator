@@ -23,6 +23,7 @@ Koszt miejsca składa się z części:
 - **Wygoda znika na trudnych chwytach.** Od 30% granicy maleje, przy 100% liczy się samo utrzymanie.
 - **Ręka w drodze:** nogi pracują tak samo, więc wypychają ciało wyżej. Druga ręka zostaje wtedy tuż przy barku, dlatego miejsce na jej łokieć
   liczy się podwójnie (`ReachingRoom`).
+- **Dwie ręce na jednym chwycie:** biodra stoją 20 cm dalej od ściany (`SharedRoom`), żeby łokcie nie spotkały się przed klatką.
 - **Gotowość liczy też kończynę, która dopiero dochodzi do chwytu.** Gracz bez przerw prawie nigdy nie stoi na czterech.
 - **Nowe miejsce musi być wyraźnie lepsze** (o 0,002), inaczej ciało by drgało.
 - Odległość w bok pomijamy w koszcie nóg i rąk. Inaczej postać robi krok w bok, żeby je wyprostować, i stoi obok swoich stopni.
@@ -49,7 +50,7 @@ i biodro sięgającej strony, do 10°.
 
 - **Pamiętają, gdzie były** i idą do najbliższego dobrego miejsca, najwyżej 360° na sekundę. Szukane od nowa w całym kole przeskakiwały o pół metra,
   bo dwa równie dobre miejsca wygrywały na zmianę.
-- **Omijają** ścianę (5 cm), a łokieć i środek przedramienia także tułów i głowę (16 cm od osi).
+- **Omijają** ścianę (5 cm, w szybkim ruchu na chwilę 3–4 cm), a łokieć i środek przedramienia także tułów i głowę (16 cm od osi).
 - **Prawie prosta kończyna** zatrzymuje się na 99,5% długości i jej kości trochę ustępują. Inaczej 1 mm ruchu przesuwa staw o 2 cm.
 - **Najmocniejsze zgięcie:** łokieć 35°, kolano 30°. Gdy chwyt jest jeszcze bliżej, odwraca się nadgarstek albo pięta.
 - **Nadgarstek zgina się najwyżej o ok. 65°** (`MaxWristBend`). Gdy dłoń jest tuż przy barku, łokieć leży z boku, więc dłoń przechyla się w jego stronę.

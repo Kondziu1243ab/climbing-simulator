@@ -46,6 +46,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `run.sh StepCost` | czas jednego kroku. Nie uruchamiaj niczego obok |
 | `run.sh Scenes Rebuild` | buduje sceny z kodu |
 | `play.sh RecordRun` | cały bieg w Play Mode z wirtualnym padem, nagranie w `Recordings/`, sprzątanie po sobie |
+| `play.sh RecordRun Lab` | plansze jednej grupy chwytów w Play Mode: film, arkusz klatek i zdjęcie do każdej karty. Grupę ustawia `Group` w skrypcie |
 | `python Tools/dev/hold_cards.py 2026-12-23` | wpisuje do kart wyniki prób z ostatniego `test.sh Holds`, z podaną datą |
 | `python Tools/dev/hold_difficulty.py` | trudność każdego chwytu w modelu, także tych z propozycji |
 | `python Tools/dev/check_docs.py` | sprawdza linki w dokumentacji i plany |
@@ -57,7 +58,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | Czy da się przejść? | `AutoClimber` w trzech tempach: 0,3, 0,6 i 1 s ręki w powietrzu |
 | Jak blisko upadku? | zużyty zapas łaski, limit 0,8 s |
 | Czy ciało ma ciężar? | miara lewitacji, [poza i ruch](poza-i-ruch.md#jak-ciało-tam-idzie) |
-| Czy sylwetka jest zdrowa? | największy skok stawu w kroku (dziś 4 cm), przerzuty łokcia, kąt kolana stojącej nogi |
+| Czy sylwetka jest zdrowa? | największy skok stawu w kroku (dziś do 4,6 cm), przerzuty łokcia, kąt kolana stojącej nogi |
 | Czy poradzi sobie człowiek? | gracz z martwą strefą gałki, różną czułością i przerwami: 8 wariantów |
 | Ile to kosztuje? | średni czas kroku, limit 1 ms w edytorze (2026-12-23: 0,59 ms) |
 
@@ -72,5 +73,6 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 - Bieg w Play Mode zapisuje rekord. `play.sh` usuwa go po próbie.
 - Prawdziwy log edytora to `Logs/Editor.log`.
 - Pomiary uruchamiane równolegle z testami zawyżają czas kroku.
+- W Pythonie na Windows `bash` to nie Git Bash. Podaj pełną ścieżkę, bo skrypt cicho nie zrobi nic.
 - **Test nie bierze limitu z kodu, który sprawdza.** Limit nadgarstka czytany z `BodyModel` przyjąłby każdą liczbę.
 - Pythona uruchamiaj z pliku. `python -` zawiesza się w tym środowisku.

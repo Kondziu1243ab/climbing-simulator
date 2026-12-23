@@ -12,6 +12,8 @@ namespace ClimbingSim.Game
         [Tooltip("Maximum force in body weights.")]
         public float capacity = 1f;
         public bool forHands = true;
+        [Tooltip("Wide enough for both hands next to each other.")]
+        public bool twoHands;
         public Color color = Color.white;
     }
 }

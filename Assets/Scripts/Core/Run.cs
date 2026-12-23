@@ -18,7 +18,7 @@ namespace ClimbingSim.Core
         }
 
         public bool IsTouchedBy(Vector3 hand) =>
-            hand.z <= ClimberBody.Hover + 0.01f && ((Vector2)hand - Position).sqrMagnitude <= Radius * Radius;
+            hand.z <= ClimberBody.Hover + ClimberBody.HandLift + 0.01f && ((Vector2)hand - Position).sqrMagnitude <= Radius * Radius;
     }
 
     /// <summary>
