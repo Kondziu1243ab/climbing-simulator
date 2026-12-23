@@ -20,7 +20,7 @@ namespace ClimbingSim.Core.Tests
             return holds;
         }
 
-        [TestCase(HoldKind.Jug, 0f), TestCase(HoldKind.Edge, 0f), TestCase(HoldKind.Jug, 45f), TestCase(HoldKind.Jug, -90f)]
+        [TestCase(HoldKind.Jug, 0f), TestCase(HoldKind.Edge, 0f), TestCase(HoldKind.SloperEasy, 0f), TestCase(HoldKind.Sloper, 0f), TestCase(HoldKind.Jug, 45f), TestCase(HoldKind.Jug, -90f)]
         public void HandsChangeOnOneHold(HoldKind kind, float turn)
         {
             List<HoldData> holds = Wall(kind, turn);

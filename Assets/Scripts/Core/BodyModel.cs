@@ -56,6 +56,8 @@ namespace ClimbingSim.Core
         const float ChestWeight = 600f;
         /// <summary>Elbows, knees and wrists turn at most this fast (degrees per second), and need this long to settle.</summary>
         const float JointSpeed = 360f, JointTime = 0.1f;
+        /// <summary>A hold that slopes away from the wall by 20 degrees or more is held with the whole palm. A sine.</summary>
+        const float PalmSlope = 0.34f;
         /// <summary>An elbow pushed by the wall may turn faster. One that nothing pushes sinks slowly, or it looks like a twitch.</summary>
         const float PushedByWall = 2f, Unpushed = 0.4f;
         /// <summary>How fast the hand gets ready for a hold that pushes another way (per second, 2 is the way from a jug to an undercling).</summary>
@@ -124,7 +126,7 @@ namespace ClimbingSim.Core
         }
 
         /// <summary>Solves both arms and legs and the centre of mass from the hips, their turn, torso rotation and limb tips.</summary>
-        /// <param name="grips">For every limb: which way its hold pushes, for a hand in the plane of the wall. Shorter than 1 on the way from one hold to another.</param>
+        /// <param name="grips">For every limb: which way its hold pushes, for a hand never towards the wall. Shorter than 1 on the way from one hold to another.</param>
         /// <param name="dt">Time since the last pose. Elbows, knees and wrists go on from there. Without it the pose is a new one.</param>
         public void Build(Vector3 hips, Quaternion body, Quaternion torso, Vector3[] tips, Vector3[] grips = null, float dt = float.PositiveInfinity)
         {
@@ -151,10 +153,13 @@ namespace ClimbingSim.Core
             // The fingers hook the side that holds, so the wrist is on the other one: below a jug, on the inner side of a side pull.
             // It comes over the hold when the shoulder is on the side that holds. Under an undercling the hand lies almost flat, palm up.
             // The heel sits off the wall: on an edge a bit above the toes, on a flat wall below them, so that the front of the shoe lies on it.
-            float over = Mathf.InverseLerp(-0.4f, 0.6f, Vector3.Dot(toRoot, grip)), flat = Mathf.Lerp(1f, 0.3f, -grip.y);
+            Vector3 push = new Vector3(grip.x, grip.y, 0f);
+            float over = Mathf.InverseLerp(-0.4f, 0.6f, Vector3.Dot(toRoot, push)), flat = Mathf.Lerp(1f, 0.3f, -grip.y);
             Vector3 rest = hand
-                ? grip * (Mathf.Lerp(-0.8f, 0.3f, over) * flat) + Vector3.forward * Mathf.Lerp(0.6f, 0.95f, over)
+                ? push * (Mathf.Lerp(-0.8f, 0.3f, over) * flat) + Vector3.forward * Mathf.Lerp(0.6f, 0.95f, over)
                 : new Vector3(0f, Mathf.Lerp(0.35f, -0.5f, Mathf.InverseLerp(0.5f, 1f, grip.z)), 0.95f);
+            // On a sloper there is nothing to hook, so the whole palm lies along its surface.
+            if (hand && grip.z > 0f) rest = Vector3.Lerp(rest, Vector3.forward * push.magnitude - push.normalized * grip.z, grip.z / PalmSlope);
             // A stretched limb pulls them into its line, a folded one pushes them away from the body.
             float fold = (hand ? BodyModel.MinElbowAngle : BodyModel.MinKneeAngle) * Mathf.Deg2Rad;
             float narrow = Opening(Mathf.Sqrt(upper * upper + lower * lower - 2f * upper * lower * Mathf.Cos(fold)));

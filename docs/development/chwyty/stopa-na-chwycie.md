@@ -1,6 +1,6 @@
 # Stopa na chwycie po ręce
 
-**Kod:** każdy chwyt dla rąk, plansze `JugStep` i `EdgeStep` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze. To zasada, nie nowy typ
+**Kod:** każdy chwyt dla rąk, plansze `JugStep` i `EdgeStep` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze, oceniona przez właściciela 2026-12-23. To zasada, nie nowy typ
 
 ![Stopy na klamach, które przed chwilą trzymały ręce. Z prawej buty z boku](zdjecia/stopa-na-chwycie.jpg)
 
@@ -10,7 +10,7 @@ Chwyt, którego przed chwilą trzymała ręka, staje się stopniem. Tak działa 
 
 ## Kiedy trzyma dobrze
 
-Na klamie jak na dużym stopniu, na krawądce jak na małym. Na oblaku i na małej krawądce wyraźnie słabiej. Na bocznym tak źle jak na tarciu, bo oddaje
+Na klamie jak na dużym stopniu, na krawądce jak na małym. Na łagodnym oblaku prawie jak na krawądce, na stromym i na małej krawądce wyraźnie słabiej. Na bocznym tak źle jak na tarciu, bo oddaje
 w bok, a na podchwycie wcale, bo oddaje w dół. Ściskacz i dziurka mają być słabe (grupy 5 i 6).
 
 ## Liczby

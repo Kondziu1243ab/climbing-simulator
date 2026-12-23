@@ -42,6 +42,25 @@ Tekst podaje tylko najmniejszą i największą średnią (25,2 i 49,1 kg). Pozos
 
 **Do gry:** o trudności oblaka ma decydować kierunek, a nie mała siła. Pod chwytem trzyma pewnie, z boku i z góry ucieka.
 
+## Tarcie skóry
+
+Na oblaku nie ma za co zahaczyć palców, więc trzyma tylko tarcie. Na pochyleniu 35° dłoń bez poślizgu wymaga tarcia co najmniej 0,7,
+a na 45° co najmniej 1,0. Ludzie wiszą na oblakach 45° [B2], więc prawdziwe tarcie musi tam sięgać 1,0.
+
+🟢 [Clarke i in. 2024][C24]: tarcie statyczne opuszka palca o skałę, nacisk 5–15 N, palec jednej osoby. Wartości **odczytaliśmy z wykresu**
+dla suchej skóry z magnezją:
+
+| Skała | Tarcie |
+|---|---|
+| jasny wapień | 0,8–0,9 |
+| piaskowiec | 0,9–1,1 |
+| ciemny wapień | 1,2–1,3 |
+| granit | 1,7–1,9 |
+
+- 🟡 Magnezja podnosi tarcie o ok. 20% ([Amca i in. 2012][A12], tylko streszczenie). Inna praca, [Li i in. 2001][L01], znalazła spadek.
+- 🔴 Pomiaru na chwycie z żywicy nie znaleźliśmy. Chwyty mają chropowatą powierzchnię, jak skała.
+- **Do gry:** oba oblaki dostają **1,2**. To szacunek: mieści się w pomiarach, trochę poniżej środka zakresu. Przedtem było 1,0, wpisane bez źródła.
+
 ## Ściskacze: szerokość
 
 🟡 [Hao i in. 2025][H25]: 22 zaawansowanych wspinaczy, klama i dwa ściskacze. Siła ciągnięcia względem klamy: **szeroki −6…−19%, wąski −31…−46%**.
@@ -85,7 +104,7 @@ w miejscu łapania.
 
 ## Czego nadal nie wiemy
 
-Siły na dziurkach · siły bocznych i podchwytów · tarcia skóry o żywicę · siły stopy na małych stopniach · szerokości badanych ściskaczy.
+Siły na dziurkach · siły bocznych i podchwytów · tarcia skóry o żywicę (mamy tylko skałę) · siły stopy na małych stopniach · szerokości badanych ściskaczy.
 Te liczby będą szacunkami i dostroimy je na planszach ([4.5](../../plans/etap-4/4.5-poligon-chwytow.md)).
 
 [A15]: https://ojs.ub.uni-konstanz.de/cpa/article/view/6511/5876
@@ -95,6 +114,8 @@ Te liczby będą szacunkami i dostroimy je na planszach ([4.5](../../plans/etap-
 [Q11]: https://www.researchgate.net/publication/47813503_The_Thumb_During_the_Crimp_Grip
 [G21]: https://sportrxiv.org/index.php/server/preprint/view/91
 [E24]: https://eprints.whiterose.ac.uk/id/eprint/217285/
+[C24]: https://eprints.whiterose.ac.uk/id/eprint/214893
+[L01]: https://research.birmingham.ac.uk/en/publications/use-of-chalk-in-rock-climbing-sine-qua-non-or-myth/
 [B2]: https://rockrun.com/products/beastmaker-2000
 [REI]: https://www.rei.com/learn/expert-advice/climbing-holds.html
 [AT]: https://atomikclimbingholds.com/how-to-use-the-nine-basic-types-of-climbing-handholds

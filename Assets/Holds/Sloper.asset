@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Sloper
   m_EditorClassIdentifier: ClimbingSim.Game::ClimbingSim.Game.HoldType
   direction: {x: 0, y: 0.82, z: 0.57}
-  friction: 1
-  handCapacity: 0.6
+  friction: 1.2
+  handCapacity: 0.7
   footCapacity: 0.8
-  twoHands: 0
+  twoHands: 1
   color: {r: 0.72, g: 0.5, b: 0.32, a: 1}

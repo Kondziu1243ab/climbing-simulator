@@ -1,6 +1,6 @@
 # Tarcie o ścianę (smear)
 
-**Kod:** `Smear` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze
+**Kod:** `Smear` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze, oceniony przez właściciela 2026-12-23
 
 ![Obie stopy na tarciu. Z prawej buty z boku: pięta w dole, przód przylega do ściany](zdjecia/tarcie.jpg)
 

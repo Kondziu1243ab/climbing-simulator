@@ -14,6 +14,9 @@ namespace ClimbingSim.Core
         const float ReachingRoom = 2f;
         // With both hands on one hold the elbows meet in front of the chest. The body leans back this much further from the wall.
         const float SharedRoom = 0.2f;
+        // A hand this far on the other side of its shoulder lies across the whole chest. With a foot in the air almost every place costs
+        // the same, so without this the body drifts even 40 cm aside.
+        const float CrossedArm = 2f * BodyModel.ShoulderHalfWidth + 0.07f, CrossedArmWeight = 2f;
         // Without the long steps the hips stay low under a hold that is good only from above.
         // The first one is for a body on four holds: with a limb in the air such a jump would tear off the rest.
         static readonly float[] Sizes = { 0.5f, 0.25f, 0.12f, 0.06f, 0.03f, 0.015f };
@@ -82,6 +85,11 @@ namespace ClimbingSim.Core
                 float tooFar = Mathf.Max(0f, distance - (planted ? reach : reach * 0.95f));
                 float tooClose = Mathf.Max(0f, BodyModel.Fold(limb.Id) - distance);
                 cost += tuning.reachWeight * (tooFar * tooFar + tooClose * tooClose);
+                if (limb.Id.IsHand())
+                {
+                    float across = Mathf.Max(0f, limb.Id.Side() * (root.x - body.Target(limb).x) - CrossedArm);
+                    effort += CrossedArmWeight * across * across;
+                }
                 if (!planted) continue;
                 // Without the sideways part: a body that steps aside to make room or to stretch its legs is off its feet.
                 Vector3 line = body.Target(limb) - root;

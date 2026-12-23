@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace ClimbingSim.Core
 {
-    public enum HoldKind { Jug, MiniJug, Edge, SmallEdge, Sloper, Side, Foothold, SmallFoothold, Smear }
+    public enum HoldKind { Jug, MiniJug, Edge, SmallEdge, SloperEasy, Sloper, Side, Foothold, SmallFoothold, Smear }
 
     /// <summary>Holds that are developed and tested together (docs/plans/etap-4).</summary>
     public enum HoldGroup { JugsAndEdges = 1, Directions, Feet, Slopers }
@@ -43,7 +43,9 @@ namespace ClimbingSim.Core
             Hand(HoldKind.MiniJug, "miniklama", HoldGroup.JugsAndEdges, new Vector3(0f, 1f, -0.3f), 0.75f, 0.9f, 1.2f),
             Hand(HoldKind.Edge, "krawądka 20 mm", HoldGroup.JugsAndEdges, new Vector3(0f, 1f, -0.2f), 0.6f, 0.74f, 1f, twoHands: true),
             Hand(HoldKind.SmallEdge, "mała krawądka", HoldGroup.JugsAndEdges, new Vector3(0f, 1f, -0.2f), 0.5f, 0.6f, 0.8f),
-            Hand(HoldKind.Sloper, "oblak", HoldGroup.Slopers, new Vector3(0f, 0.82f, 0.57f), 1f, 0.6f, 0.8f),
+            // They fall away from the wall by 20 and by 35 degrees, so they hold only a hand that pulls down.
+            Hand(HoldKind.SloperEasy, "oblak łagodny", HoldGroup.Slopers, new Vector3(0f, 0.94f, 0.34f), 1.2f, 0.9f, 1.2f, twoHands: true),
+            Hand(HoldKind.Sloper, "oblak stromy", HoldGroup.Slopers, new Vector3(0f, 0.82f, 0.57f), 1.2f, 0.7f, 0.8f, twoHands: true),
             // Pushes to the right. Turned by 180 degrees it pushes to the left.
             Hand(HoldKind.Side, "boczny", HoldGroup.Directions, new Vector3(1f, 0f, -0.3f), 0.6f, 0.7f, 0.8f),
             Foot(HoldKind.Foothold, "stopień", HoldGroup.Feet, new Vector3(0f, 1f, 0.5f), 0.8f, 1.5f),

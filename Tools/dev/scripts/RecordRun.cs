@@ -24,7 +24,7 @@ public static class RecordRun
     const float SheetStep = 0.45f;
     // The group of holds that is worked on now. Every board gives a row of pictures, each taken after one of these moves (see HoldLab.Build).
     // The boards with both hands on one hold show mostly that. One picture is also saved alone, for the card of the hold.
-    const HoldGroup Group = HoldGroup.Feet;
+    const HoldGroup Group = HoldGroup.Slopers;
     static readonly int[] OneHand = { 2, 5, 7, 9, 11, 17, 19, 22 }, TwoHands = { 2, 9, 19, 21, 22, 23, 25, 27 };
     const int OneHandPhoto = 7, TwoHandsPhoto = 23;
     const int SheetColumns = 8, SheetWidth = 480;

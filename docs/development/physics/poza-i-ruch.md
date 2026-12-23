@@ -17,6 +17,7 @@ Koszt miejsca składa się z części:
 | zgięta noga pod obciążeniem | `legEffort` 2 | nogi prostują się i wypychają ciało, także pod ręką w drodze |
 | zgięta ręka blisko granicy | `armEffort` 1 | ręka z całym ciężarem się prostuje |
 | miejsce na łokieć: bark–dłoń 36 cm, biodra–ściana 30 cm | `armRoomWeight` 10, `wallRoomWeight` 15 | łokieć ma gdzie się zgiąć |
+| ręka w poprzek klatki: dłoń ponad 45 cm po drugiej stronie swojego barku | 2, stała `CrossedArmWeight` | ciało nie odjeżdża w bok |
 | gotowość: ile równowagi zabraknie bez każdej z kończyn | `readyWeight` 8 | da się ruszyć dowolną |
 | wysokość bioder na trudnych chwytach | `heightWeight` 1,2 | jedna ręka by ich potem nie podniosła |
 
@@ -24,6 +25,8 @@ Koszt miejsca składa się z części:
 - **Ręka w drodze:** nogi pracują tak samo, więc wypychają ciało wyżej. Druga ręka zostaje wtedy tuż przy barku, dlatego miejsce na jej łokieć
   liczy się podwójnie (`ReachingRoom`).
 - **Dwie ręce na jednym chwycie:** biodra stoją 20 cm dalej od ściany (`SharedRoom`), żeby łokcie nie spotkały się przed klatką.
+- **Z jedną stopą w powietrzu prawie każde miejsce w poziomie kosztuje tyle samo,** od −40 do +35 cm. Ciało potrafiło odjechać o 36 cm w bok,
+  a ręka krzyżowała się przed klatką. Stąd mała kara za rękę w poprzek.
 - **Gotowość liczy też kończynę, która dopiero dochodzi do chwytu.** Gracz bez przerw prawie nigdy nie stoi na czterech.
 - **Nowe miejsce musi być wyraźnie lepsze** (o 0,002), inaczej ciało by drgało.
 - Odległość w bok pomijamy w koszcie nóg i rąk. Inaczej postać robi krok w bok, żeby je wyprostować, i stoi obok swoich stopni.

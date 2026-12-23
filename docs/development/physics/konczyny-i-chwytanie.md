@@ -60,8 +60,11 @@ siłę chwyt w dłoni albo ten, do którego ona idzie. `SkeletonPose.SolveLimb` 
 | boczny | 8 cm po wewnętrznej stronie | niżej niż bark |
 | odwrotny boczny | 8 cm po zewnętrznej stronie | 15 cm nad barkiem |
 | podchwyt | na wysokości chwytu, przy brzuchu 4 cm nad nim | niżej niż bark |
+| oblak | 4–6 cm niżej i 8–9 cm od ściany: cała dłoń leży na powierzchni | niżej niż bark |
 
 - **Dłoń obraca się po drodze** (`GripSpeed`), a nie w chwili chwytu. Od klamy do podchwytu trwa to 0,3 s.
+- **Na oblaku nie ma czego hakować.** Chwyt, który opada od ściany o 20° lub więcej, dłoń przykrywa (`PalmSlope`). Przedtem zwisała jak z klamy
+  i wbijała się w środek chwytu.
 - **To sam wygląd.** Trudność wynika tylko z liczb i obrotu chwytu.
 
 ## Dzisiejsze uproszczenia

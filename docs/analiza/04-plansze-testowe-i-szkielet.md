@@ -44,7 +44,7 @@ Chwyty co 0,35 m w pionie, ręce ±0,25 m, stopnie ±0,20 m od osi. Ruch 1 s i 0
 | **P2** Krawądki 20 mm / małe | Mniejszy chwyt męczy szybciej | Góra, 0,95 / 0,94 |
 | **P3** Klamy, stopy na gładkiej ścianie | Nogi są ważniejsze od rąk | Spada w 6. ruchu (Unity z tym samym zmęczeniem też, bez niego góra) |
 | **P4** Zegar: ten sam chwyt obrócony co 45° | **Orientacja decyduje** | Wykorzystanie 0,24 prosto, 0,41–0,67 od 90° w górę (15°). W Unity 8° i klamy między parami: 0,21 prosto, 0,30–0,45 |
-| **P5** Oblaki, pion / 15° | Trzymają, dopóki ciało jest pod nimi | Góra resztką sił, 0,36 / spada od razu |
+| **P5** Oblaki, pion / 15° | Trzymają, dopóki ciało jest pod nimi | Góra, 0,64 (przed grupą 4: 0,36) / spada od razu |
 | **P6** Przewieszenie: klamy 45°, krawądki 30° | Przewieszenie obciąża ręce | Góra, 0,82 / 0,62 |
 | **P7** Małe krawądki 25,5°, bez / z odpoczynkiem | Po co szukać klam i strzepywać ręce | Spada w 18. z 28 / góra |
 | **P8** To samo co P6 w różnym tempie | Za wolno męczy, za szybko zrywa | 2 s: 0,48 · 1 s: 0,62 · 0,4 s: spada |

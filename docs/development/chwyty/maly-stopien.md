@@ -1,6 +1,6 @@
 # Mały stopień (foot chip)
 
-**Kod:** `SmallFoothold` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze
+**Kod:** `SmallFoothold` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze, oceniony przez właściciela 2026-12-23
 
 ![Obie stopy na małych stopniach. Z prawej buty z boku](zdjecia/maly-stopien.jpg)
 

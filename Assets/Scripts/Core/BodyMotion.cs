@@ -208,7 +208,7 @@ namespace ClimbingSim.Core
         }
 
         /// <summary>
-        /// Which way the hold of a limb pushes. For a hand only in the plane of the wall: the rest does not turn it.
+        /// Which way the hold of a limb pushes. A hand hooks every hold that is cut in the same way, only one that slopes away from the wall is different.
         /// Without a hold the limb is ready for an ordinary one.
         /// </summary>
         Vector3 GripOf(LimbData limb)
@@ -216,7 +216,7 @@ namespace ClimbingSim.Core
             int hold = body.NextHold(limb);
             if (limb.State == LimbState.Free || hold < 0) return Vector3.up;
             Vector3 way = body.Holds[hold].DirectionFor(limb.Id);
-            if (limb.Id.IsHand()) way.z = 0f;
+            if (limb.Id.IsHand()) way.z = Mathf.Max(0f, way.z);
             return way.magnitude < 0.1f ? Vector3.up : way.normalized;
         }
 

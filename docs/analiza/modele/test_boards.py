@@ -244,6 +244,7 @@ BOARDS = {
     "P4n krawadki odwrocone (180 st.)": (*L("Edge", "Foothold", 5, hand_rot=(180, 180)),),
     "P5  oblaki, pion": (*L("Sloper", "Foothold", 5),),
     "P5p oblaki, przewieszenie 15 st.": (*L("Sloper", "Foothold", 5), 15),
+    "P5l oblaki lagodne, przewieszenie 15 st.": (*L("SloperEasy", "Foothold", 5), 15),
     "P6  klamy, przewieszenie 45 st.": (*L("Jug", "Foothold", 5), 45),
     "P6k krawadki 20 mm, 30 st.": (*L("Edge", "Foothold", 5), 30),
     "P8w jak P6k, ruch trwa 2 s zamiast 1 s": (*L("Edge", "Foothold", 5), 30, 2),
@@ -294,7 +295,8 @@ def main():
             and R["P3k"].status == R["P3e"].status == R["P3m"].status == "gora",
         "orientacja: odwrocony chwyt meczy wyraznie mocniej": R["P4n"].min_energy < R["P2"].min_energy - .1,
         "zegar: obrot o 90 st. i wiecej jest wyraznie gorszy": min(dial[90], dial[135], dial[180]) > 1.5 * dial[0],
-        "oblak trzyma w pionie dluzej niz w przewieszeniu": R["P5"].step > R["P5p"].step,
+        "stromy oblak trzyma tylko w pionie, lagodny takze w przewieszeniu":
+            (R["P5"].status, R["P5p"].status, R["P5l"].status) == ("gora", "spada", "gora"),
         "przewieszenie meczy bardziej niz pion": R["P6k"].min_energy < R["P2"].min_energy,
         "za wolno = zmeczenie, za szybko = zerwanie":
             R["P8w"].min_energy < R["P6k"].min_energy and R["P8s"].status == "spada",

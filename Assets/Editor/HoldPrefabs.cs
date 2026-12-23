@@ -74,6 +74,7 @@ namespace ClimbingSim.Editor
             HoldKind.MiniJug => new Color(0.97f, 0.92f, 0.68f),
             HoldKind.Edge => new Color(0.66f, 0.45f, 0.88f),
             HoldKind.SmallEdge => new Color(0.95f, 0.50f, 0.75f),
+            HoldKind.SloperEasy => new Color(0.93f, 0.66f, 0.42f),
             HoldKind.Sloper => new Color(0.72f, 0.50f, 0.32f),
             HoldKind.Side => new Color(0.40f, 0.45f, 0.85f),
             HoldKind.Foothold => new Color(0.45f, 0.75f, 0.80f),
@@ -102,11 +103,9 @@ namespace ClimbingSim.Editor
             {
                 Cube("Shape", 0f, -0.011f, -0.006f, 0.07f, 0.022f, 0.012f), Cube("Lip", 0f, 0f, -0.007f, 0.07f, 0.005f, 0.014f, true)
             },
-            HoldKind.Sloper => new[]
-            {
-                new Part { Name = "Shape", Shape = PrimitiveType.Sphere, Position = new Vector3(0f, -0.06f, 0f), Size = new Vector3(0.22f, 0.13f, 0.16f) },
-                Cube("Lip", 0f, -0.008f, -0.047f, 0.08f, 0.01f, 0.012f, true)
-            },
+            // Domes that sit half inside the wall. Where the hand lies, they fall away from it by 20 and by 35 degrees.
+            HoldKind.SloperEasy => new[] { Dome(-0.078f, 0.069f, 0.36f, 0.18f, 0.28f), Cube("Lip", 0f, -0.007f, -0.02f, 0.16f, 0.012f, 0.014f, true) },
+            HoldKind.Sloper => new[] { Dome(-0.08f, 0.067f, 0.28f, 0.2f, 0.22f), Cube("Lip", 0f, -0.009f, -0.014f, 0.1f, 0.012f, 0.012f, true) },
             HoldKind.Side => new[]
             {
                 Cube("Shape", -0.02f, 0f, -0.02f, 0.04f, 0.13f, 0.04f), Cube("Lip", 0f, 0f, -0.021f, 0.006f, 0.13f, 0.042f, true)
@@ -117,6 +116,11 @@ namespace ClimbingSim.Editor
             // A painted square: nothing sticks out.
             HoldKind.Smear => new[] { Cube("Shape", 0f, 0f, -0.001f, 0.16f, 0.16f, 0.004f) },
             _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, "has no shape")
+        };
+
+        static Part Dome(float y, float z, float width, float height, float depth) => new Part
+        {
+            Name = "Shape", Shape = PrimitiveType.Sphere, Position = new Vector3(0f, y, z), Size = new Vector3(width, height, depth)
         };
 
         static Part Cube(string name, float x, float y, float z, float width, float height, float depth, bool grip = false) => new Part

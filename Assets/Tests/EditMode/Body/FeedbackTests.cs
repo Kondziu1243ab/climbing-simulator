@@ -169,7 +169,7 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void BodyWithoutReserveSwaysAndOpenDoorOpens()
         {
-            Assert.That(new Player("P5p").Step(default, 200).Feedback.Sway, Is.GreaterThan(0.8f));
+            Assert.That(new Player("P5p").Step(default, 200).Step(LiftRightHand, 150).Feedback.Sway, Is.GreaterThan(0.8f));
             var door = new Player("P10", helper: 0f).Step(new ClimberInput { Move = Vector2.left }, 200);
             Assert.That(door.Feedback.Opening, Is.LessThan(0.1f));
             door.Step(new ClimberInput { Move = Vector2.right }, 150);

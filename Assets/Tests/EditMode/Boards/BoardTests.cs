@@ -32,14 +32,11 @@ namespace ClimbingSim.Core.Tests
             }
         }
 
-        // Slopers are at their limit even in the best pose, so a slow hand falls. Tuned in plan 3.8.
-        static readonly string[] TooHardForSlowHands = { "P5", "P5p" };
-
         [TestCaseSource(nameof(Names))]
         public void BoardCanBeClimbedWithASecondInTheAir(string name)
         {
             AutoClimberReport report = Ascents.Get(name, Tempo.SlowHand).Report;
-            Assert.That(report.ReachedTop, Is.EqualTo(!TooHardForSlowHands.Contains(name)), report.ToString());
+            Assert.That(report.ReachedTop, Is.EqualTo(!BoardLayouts.Get(name).Impossible), report.ToString());
         }
 
         static IEnumerable<Ascent> AllOf(string name) => (QuickBoards.Contains(name) ? Tempos.Append(Tempo.Quick).Append(Tempo.FastRace) : Tempos).Select(tempo => Ascents.Get(name, tempo));

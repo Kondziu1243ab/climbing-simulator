@@ -1,6 +1,6 @@
 # Duży stopień (foothold)
 
-**Kod:** `Foothold` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze
+**Kod:** `Foothold` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze, oceniony przez właściciela 2026-12-23
 
 ![Obie stopy na dużych stopniach. Z prawej buty z boku: stoją czubkiem](zdjecia/duzy-stopien.jpg)
 
