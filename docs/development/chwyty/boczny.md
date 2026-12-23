@@ -1,6 +1,6 @@
 # Boczny (sidepull)
 
-**Kod:** `Side` · **Grupa:** 2 · **Dla:** ręki · **Stan:** w grze
+**Kod:** `Side` · **Grupa:** 2 · **Dla:** ręki · **Stan:** w grze, oceniony przez właściciela 2026-12-23
 
 ![Obie ręce na bocznych, łokcie nisko. Z prawej ten sam moment z boku](zdjecia/boczny.jpg)
 

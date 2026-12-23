@@ -1,6 +1,6 @@
 # Odwrotny boczny (gaston)
 
-**Kod:** `Side` obrócony na zewnątrz, plansza `Gaston` · **Grupa:** 2 · **Dla:** ręki · **Stan:** w grze. To obrót, nie nowy typ
+**Kod:** `Side` obrócony na zewnątrz, plansza `Gaston` · **Grupa:** 2 · **Dla:** ręki · **Stan:** w grze, oceniony przez właściciela 2026-12-23. To obrót, nie nowy typ
 
 ![Obie ręce na odwrotnych bocznych, łokcie na wysokości barków. Z prawej ten sam moment z boku](zdjecia/odwrotny-boczny.jpg)
 

@@ -1,6 +1,6 @@
 # Podchwyt (undercling)
 
-**Kod:** `Jug` albo `Edge` obrócone o 180°, plansze `JugUndercling` i `EdgeUndercling` · **Grupa:** 2 · **Dla:** ręki · **Stan:** w grze. To obrót, nie nowy typ
+**Kod:** `Jug` albo `Edge` obrócone o 180°, plansze `JugUndercling` i `EdgeUndercling` · **Grupa:** 2 · **Dla:** ręki · **Stan:** w grze, oceniony przez właściciela 2026-12-23. To obrót, nie nowy typ
 
 ![Obie ręce na podchwytach z klam. Z prawej ten sam moment z boku](zdjecia/podchwyt-klama.jpg)
 
