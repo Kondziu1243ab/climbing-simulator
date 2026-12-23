@@ -14,6 +14,18 @@ Zasady wiążące dla kodu wspinaczki. Uzasadnienia i źródła:
 - `docs/analiza/modele/*.py`: działające modele z testami (`python3`, numpy), wzorzec do portu na C#. **Zmiana wzoru zaczyna się
   tutaj**, a dopiero potem trafia do Unity. Po zmianie uruchom wszystkie trzy.
 
+Jak działa dzisiejszy kod (`docs/development/`). Przeczytaj plik o tym, co zmieniasz, i popraw go w tym samym commicie:
+
+| Pracujesz nad | Przeczytaj |
+|---|---|
+| czymkolwiek w `Assets/Scripts/Core` | `physics/README.md` (mapa kroku) i `physics/dziennik-poprawek.md` (czego nie cofnąć) |
+| solverem, równowagą, jakością chwytu | `physics/sily-i-rownowaga.md` |
+| biodrami, opadaniem, łokciami, kolanami | `physics/poza-i-ruch.md` |
+| wyborem kończyny, celowaniem, magnesem | `physics/konczyny-i-chwytanie.md` |
+| drżeniem, okręgami, kołysaniem | `physics/sygnaly.md` |
+| testami i pomiarami | `physics/jak-testowac.md` |
+| chwytami | `chwyty/README.md` i karta danego chwytu |
+
 ## Model w skrócie
 
 Dwa współpracujące moduły, jak w Cairn:

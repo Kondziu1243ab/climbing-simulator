@@ -1,0 +1,20 @@
+# Dokumentacja techniczna
+
+Opisuje **jak działa dzisiejszy kod i co już naprawiliśmy**. Zajrzyj tu, zanim zmienisz fizykę albo chwyty.
+
+| Katalog | Co zawiera |
+|---|---|
+| [physics/](physics/README.md) | Jak symulacja liczy pozę, siły i sygnały, jak to testować i dziennik poprawek |
+| [chwyty/](chwyty/README.md) | Katalog chwytów: karta każdego typu, jego liczby i wyniki prób |
+
+## Co gdzie pisać
+
+| Pytanie | Gdzie |
+|---|---|
+| **Jak** to działa w kodzie? Co się psuło i czemu? | tutaj |
+| **Dlaczego** tak zdecydowaliśmy? Skąd wzór i liczba? | [docs/analiza](../analiza/README.md) |
+| **Co** robimy teraz i z jakim testem? | [docs/plans](../plans/README.md) |
+| Co budziło **wątpliwości** właściciela? | [docs/concerns](../concerns/README.md) |
+
+Każda informacja ma jedno miejsce, reszta do niej linkuje. Zmieniasz zachowanie? Popraw opis w tym samym commicie, a naprawiony błąd
+dopisz do [dziennika](physics/dziennik-poprawek.md).

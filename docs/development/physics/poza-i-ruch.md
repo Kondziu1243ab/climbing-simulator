@@ -1,0 +1,56 @@
+# Poza i ruch ciała
+
+Kod: `HipPlanner` (gdzie mają być biodra), `BodyMotion` (jak tam idą), `SkeletonPose` (stawy). Uzasadnienia: [dokument 02](../../analiza/02-fizyka-w-naszej-grze.md), sekcja 3.
+
+## Gdzie mają być biodra
+
+`HipPlanner.Search` próbuje sześciu kierunków wokół planu i bierze najtańszy. Krok kurczy się od 50 cm do 1,5 cm i wraca do największego.
+Krok 50 cm jest tylko dla ciała na czterech chwytach. Bez długich kroków biodra zostawały nisko pod podchwytem, choć pół metra wyżej było dużo lżej.
+
+Koszt miejsca składa się z części:
+
+| Część | Waga w `ClimberTuning` | Po co |
+|---|---|---|
+| zasięg: każda kończyna sięga, i nie jest za blisko | `reachWeight` 1000 | warunek prawie twardy |
+| wysiłek chwytów, suma `use²` | 1 | odciąża słabe chwyty |
+| brak równowagi | `residualWeight` 20 | najpierw nie spaść |
+| zgięta noga pod obciążeniem | `legEffort` 1 | postać stoi, a nie kuca |
+| zgięta ręka blisko granicy | `armEffort` 1 | ręka z całym ciężarem się prostuje |
+| miejsce na łokieć: bark–dłoń 36 cm, biodra–ściana 30 cm | `armRoomWeight` 10, `wallRoomWeight` 15 | łokieć ma gdzie się zgiąć |
+| gotowość: ile równowagi zabraknie bez każdej z kończyn | `readyWeight` 8 | da się ruszyć dowolną |
+| wysokość bioder na trudnych chwytach | `heightWeight` 1,2 | jedna ręka by ich potem nie podniosła |
+
+- **Wygoda znika na trudnych chwytach.** Od 40% granicy maleje, przy 100% liczy się samo utrzymanie.
+- **Z ręką w powietrzu** zgięcie nóg kosztuje pięć razy mniej, bo druga ręka potrzebuje ciała tam, gdzie je utrzyma.
+- **Gotowość liczy też kończynę, która dopiero dochodzi do chwytu.** Gracz bez przerw prawie nigdy nie stoi na czterech.
+- **Nowe miejsce musi być wyraźnie lepsze** (o 0,002), inaczej ciało by drgało.
+- Odległość w bok pomijamy w koszcie nóg i rąk. Inaczej postać robi krok w bok, żeby je wyprostować, i stoi obok swoich stopni.
+
+## Jak ciało tam idzie
+
+`BodyMotion.Move` to sprężyna z ograniczeniami:
+
+1. **Mięśnie** ciągną biodra do celu, najwyżej 3 m/s². Im bliżej granicy są chwyty, tym wolniej.
+2. **Ruch, który sam zabiera równowagę, słabnie** (`pushLimit` 0,06 BW), aż do 10%.
+3. **Oderwana kończyna zostawia dziurę** (`MissingForce`), którą inne przejmują w ok. 0,12 s. Wtedy ciało opada.
+4. **Brak równowagi ponad 0,08 BW** ściąga ciało ze ściany. Poniżej nie robi nic.
+5. **Obciążone ciało wisi niżej,** najwyżej 5 cm (`sag`) i nigdy tak nisko, żeby ruszająca się kończyna straciła cel (`SpareReach`).
+6. **Napięta kończyna zatrzymuje ciało jak lina.** Szarpnięcie rozkłada się na 0,05 s.
+7. **Ciało nie odchodzi od chwytu, który kończyna właśnie łapie** (`StayWithTheHold`).
+
+Przyspieszenie mięśni wraca do solvera jako `Push`, więc chwyty muszą je zapłacić. Pilnuje tego **miara lewitacji**: `|a/g + góra − Σf|`,
+czyli siła, która porusza ciałem, a nie pochodzi z chwytów. Na P1 średnio (RMS) musi być poniżej 0,05 BW. Kiedyś było 0,20, teraz 0,02.
+
+**Obrót całego ciała** (drzwi od stodoły) rusza, gdy moment siły w spoczynku przekroczy 0,08. Najwyżej 60°. **Daleki sięg** zbliża do ściany bark
+i biodro sięgającej strony, do 10°.
+
+## Łokcie i kolana
+
+- **Pamiętają, gdzie były** i idą do najbliższego dobrego miejsca, najwyżej 360° na sekundę. Szukane od nowa w całym kole przeskakiwały o pół metra,
+  bo dwa równie dobre miejsca wygrywały na zmianę.
+- **Omijają** ścianę (5 cm), a łokieć i środek przedramienia także tułów i głowę (16 cm od osi).
+- **Prawie prosta kończyna** zatrzymuje się na 99,5% długości i jej kości trochę ustępują. Inaczej 1 mm ruchu przesuwa staw o 2 cm.
+- **Najmocniejsze zgięcie:** łokieć 35°, kolano 30°. Gdy chwyt jest jeszcze bliżej, odwraca się nadgarstek albo pięta.
+- **Podnoszona stopa omija biodro z boku** (`LimbControl.PastTheJoint`), bo noga nie złoży się do zera.
+
+To prawie sam wygląd. Siły zależą od chwytów i środka ciężkości, a łokcie i kolana przesuwają go tylko trochę.

@@ -1,0 +1,42 @@
+# Siły i równowaga
+
+Kod: `EffortSolver`, `Balance`, `GripQuality`. Wzór i jego uzasadnienie: [dokument 02](../../analiza/02-fizyka-w-naszej-grze.md), sekcja 4.
+
+## Solver
+
+Dostaje kontakty (pozycja, kierunek, tarcie, siła), środek ciężkości i siłę, którą trzeba dać. Zwraca siłę na każdej kończynie i `residual`, czyli ile
+równowagi brakuje. Szuka rozkładu, który najmniej wykorzystuje chwyty, więc **sam woli nogi i dobre chwyty**. Nie trzeba do tego reguł.
+
+| Gdzie | Kroki (zewnętrzne × wewnętrzne) |
+|---|---|
+| Zmiana trzymających kończyn, start od zera | 10 × 50 |
+| Zwykły krok, start z poprzedniego wyniku | 3 × 20 |
+| Próba innego miejsca bioder | 4 × 20 |
+| Próba „a gdyby puścić tę kończynę" | 3 × 15 |
+| Pchnięcie dla `wobble`, jedno z czterech na krok | 5 × 25 |
+
+## Dwa rachunki w każdym kroku
+
+`Balance` liczy te same kontakty dwa razy:
+
+- **w ruchu** (`Push` dodany do ciężaru): `Force`, `Use`, `Slip` i `Residual`, czyli to, co widzi gracz,
+- **w spoczynku** (`Still`): plan bioder, obrót ciała i ocena stabilności. Liczone z ruchem wprawiały ciało w drgania.
+
+| Miara | Co znaczy | Do czego |
+|---|---|---|
+| `Use` = obciążenie / siła chwytu teraz | blisko granicy | drżenie, później zmęczenie |
+| `Slip` = kąt siły / kąt tarcia | blisko poślizgu | tylko obraz: winna stopa |
+| `Quality` 0,35–1 | czy ciało stoi tak, jak chwyt lubi | mnoży siłę chwytu |
+| `Residual` | ile równowagi brakuje | zapas łaski. Do 0,08 BW nic się nie dzieje |
+| `Wobble` | brak równowagi przy pchnięciu 0,1 BW | kołysanie |
+
+## Pułapki
+
+- **Rozwiązanie dla innych kończyn to zły start.** Po każdej zmianie zestawu liczymy od zera.
+- **Mnożniki rosną, dopóki brakuje równowagi.** Bez limitu (`MaxLambda` 0,5) solver jeszcze długo twierdził, że jej nie ma, choć już wróciła.
+  Ciało w równowadze potrzebuje mniej niż 0,25.
+- **Próba przerwana za wcześnie udaje brak równowagi.** Przy 30 krokach biodra stawały w złym miejscu. Dlatego jest ich 80, a pierwsze 0,005 BW
+  (przy próbach puszczenia 0,02) pomijamy.
+- **Każda próba startuje z tych samych sił.** Gdy jedna startowała z drugiej, dwa miejsca wygrywały na zmianę i ciało się wahało.
+- **Bilans sił nie wie, w którą stronę ciągnie ręka.** Dlatego istnieje `GripQuality`. Bez niej chwyt do góry nogami trzyma jak prosty.
+- **Dwa punkty podparcia prawie nigdy nie mają pełnej równowagi,** bo model pomija skręt dłoni i stopy. Stąd tolerancja 0,08.

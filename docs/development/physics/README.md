@@ -1,0 +1,43 @@
+# Fizyka wspinacza: mapa
+
+Cała symulacja to czysty C# w `Assets/Scripts/Core`, bez `MonoBehaviour`. Gra (`Assets/Scripts/Game`) podaje jej wejście i pokazuje wynik.
+
+**Układ:** x w prawo, y w górę po ścianie, z od ściany do gracza. Siły w ciężarach ciała (BW). Krok 0,01 s. Przewieszenie to pochylony wektor
+`Up`, a nie obrócona ściana. W symulacji nie ma losowości: to samo wejście daje ten sam wynik co do bitu.
+
+## Jeden krok
+
+Kolejność ustala `ClimberSimulation.Step`:
+
+| | Co się dzieje | Kto | Opis |
+|---|---|---|---|
+| 1 | Wybór kończyny, celowanie, chwytanie, zwis | `LimbControl` | [kończyny](konczyny-i-chwytanie.md) |
+| 2 | Zmienił się zestaw trzymających kończyn? Siły liczymy od nowa | `Balance` | [siły](sily-i-rownowaga.md) |
+| 3 | Gdzie mają być biodra: dwie rundy szukania | `HipPlanner` | [poza](poza-i-ruch.md) |
+| 4 | Ciało rusza się w tę stronę, z ciężarem i bezwładnością | `BodyMotion.Move` | [poza](poza-i-ruch.md) |
+| 5 | Tułów, łokcie, kolana, środek ciężkości | `BodyMotion.BuildPose`, `SkeletonPose` | [poza](poza-i-ruch.md) |
+| 6 | Siły na chwytach, brak równowagi i brak zapasu | `Balance` | [siły](sily-i-rownowaga.md) |
+
+Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Obraz, dźwięk i wibracje tylko je czytają i nigdy nie wpływają na symulację.
+
+## Kto co wie
+
+| Plik | Odpowiada za |
+|---|---|
+| `ClimberBody` | stan wspólny dla wszystkich części: biodra, kończyny, zasięg, chwyt pod celem |
+| `ClimberTuning` | wszystkie liczby do strojenia. Scena nie ma własnej kopii |
+| `BodyModel`, `SkeletonPose` | wymiary i kości, IK, limity stawów |
+| `EffortSolver` | sam rachunek sił, port `effort_solver.py` |
+| `GripQuality` | jak dobrze ustawienie ciała pasuje do chwytu |
+| `HoldPresets`, `BoardLayouts`, `SpeedWall` | chwyty, plansze testowe, główna ściana |
+| `AutoClimber` | automatyczny gracz do pomiarów. Używa tego samego wejścia co człowiek |
+
+## Zasady, których pilnuje kod
+
+- **Dłoń gracza reaguje od razu.** Wygładzamy tylko resztę ciała.
+- **Każdy ruch ciała płacą chwyty.** Bez tego postać lewituje.
+- **Jedna przyczyna odpadnięcia:** brak równowagi ponad tolerancją dłużej niż zapas łaski. Dziś mierzy to automat, a samo spadanie dojdzie w planie 3.5.
+- **Trzech miar nie mieszamy:** `use` to drżenie, `residual` brak równowagi teraz, `wobble` brak zapasu.
+
+Uzasadnienia są w [dokumencie 02](../../analiza/02-fizyka-w-naszej-grze.md). Testy i narzędzia: [jak testować](jak-testowac.md).
+Co się już psuło: [dziennik poprawek](dziennik-poprawek.md).

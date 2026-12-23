@@ -15,7 +15,8 @@ zadania i decyzje właściciela. Po skończonej pracy zaktualizuj ją w tym samy
 ## Skille
 
 - **`climbing-physics`** (`.claude/skills/climbing-physics/`): jak ma działać fizyka. **Załaduj go przed każdą pracą** nad
-  kończynami, IK, chwytami, siłami, zmęczeniem, upadkiem, sterowaniem wspinaczką lub budową ścianki.
+  kończynami, IK, chwytami, siłami, zmęczeniem, upadkiem, sterowaniem wspinaczką lub budową ścianki. Dotyczy to **każdej zmiany
+  w `Assets/Scripts/Core`**, także małej poprawki i samego debugowania. Skill wskaże też właściwy plik w `docs/development`.
 - **`unity:using-unity`** (plugin Unity): indeks skilli Unity. Użyj go przed każdym zadaniem w Unity. Przy rozgrywce,
   odczuciach, dźwięku i menu sięgnij w nim po `craft-game-floors`.
 
@@ -26,6 +27,8 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
 - `docs/ROADMAP.md`: etapy projektu, stan prac i decyzje właściciela.
 - `docs/plans/`: szczegółowy plan każdego podpunktu roadmapy. **Przeczytaj plan, zanim zaczniesz podpunkt.** Sposób pracy opisuje
   `docs/plans/README.md`.
+- `docs/development/`: jak działa dzisiejszy kod. `physics/` to fizyka i **dziennik poprawek** (przeczytaj go, zanim zmienisz zachowanie, żeby nie cofnąć
+  naprawionego błędu), a `chwyty/` to karta każdego chwytu. Popraw opis w tym samym commicie co kod.
 - `docs/concerns/`: wątpliwości właściciela, wyjaśnienia i ich stan. Zajrzyj tu przed zmianą tego, czego dotyczą, i popraw stan po zmianie.
 - `docs/analiza/`: research i decyzje projektowe, spis w `docs/analiza/README.md`. Nowe analizy trafiają tutaj.
 - `docs/analiza/modele/`: modele fizyki w Pythonie z testami, wzorce do portu na C#. Po każdej zmianie uruchom wszystkie trzy.

@@ -17,6 +17,8 @@ Aktualny etap prac jest w [roadmapie](../ROADMAP.md).
 | [modele/fatigue_model.py](modele/fatigue_model.py) | Zmęczenie i odpoczynek jednej kończyny |
 | [modele/test_boards.py](modele/test_boards.py) | Wszystko razem: szkielet wspina się po planszach testowych |
 
+Jak działa dzisiejszy kod i co w nim naprawiliśmy: [docs/development](../development/README.md).
+
 Skrót do codziennej pracy to skill `climbing-physics` (`.claude/skills/climbing-physics/SKILL.md`).
 
 **Zasady:** kolejny dokument dostaje następny numer i wiersz w tej tabeli. Fakty ze źródeł

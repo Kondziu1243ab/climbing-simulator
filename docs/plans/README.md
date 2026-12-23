@@ -1,13 +1,14 @@
 # Plany pracy
 
 Każdy podpunkt [roadmapy](../ROADMAP.md) ma tu swój plan. Roadmapa mówi **co i w jakiej kolejności** oraz co jest zrobione.
-Plan mówi **jak**: pliki, kroki, testy i liczby. Analizy (`docs/analiza/`) mówią **dlaczego**.
+Plan mówi **jak**: pliki, kroki, testy i liczby. Analizy (`docs/analiza/`) mówią **dlaczego**, a [dokumentacja techniczna](../development/README.md),
+jak działa dzisiejszy kod.
 
 | Katalog | Etap |
 |---|---|
 | [etap-2](etap-2/) | Siły i stabilność |
 | [etap-3](etap-3/) | Zmęczenie, tempo i upadek |
-| [etap-4](etap-4/) | Chwyty głównego trybu |
+| [etap-4](etap-4/) | Chwyty (robimy przed etapem 3) |
 | [etap-5](etap-5/) | Grafika |
 | [etap-6](etap-6/) | Odczucia, ściany i menu |
 | [etap-7](etap-7/) | Drugi gracz i wyścig |
@@ -22,7 +23,8 @@ Plan mówi **jak**: pliki, kroki, testy i liczby. Analizy (`docs/analiza/`) mów
 4. **Zmienia się wzór?** Najpierw Python (`docs/analiza/modele/`, wszystkie trzy skrypty), potem C#.
 5. **Najpierw test z liczbą** z sekcji „Testy", potem kod. Test musi umieć się nie udać: popsuj kod na próbę i sprawdź.
 6. **Sprawdź w edytorze** (niżej). Nie piszemy, że coś działa, jeśli tego nie zmierzono.
-7. **Zamknij jednym commitem:** kod, testy, odhaczony plan z sekcją „Wynik", roadmapa i poprawione dokumenty.
+7. **Zamknij jednym commitem:** kod, testy, odhaczony plan z sekcją „Wynik", roadmapa i poprawione dokumenty. Naprawiony błąd fizyki trafia
+   też do [dziennika poprawek](../development/physics/dziennik-poprawek.md).
 
 **Gdy pomiar przeczy planowi, zmieniamy plan** i zapisujemy dlaczego. Zmiana, która dotyka innego podpunktu, trafia też do jego planu.
 
@@ -32,7 +34,7 @@ Plan mówi **jak**: pliki, kroki, testy i liczby. Analizy (`docs/analiza/`) mów
 - **gotowy:** można zacząć pracę.
 - **zamknięty:** zrobione, sekcja „Wynik" zawiera datę i liczby.
 
-Etapy 4–8 to w większości szkice, celowo. Ich szczegóły zależą od tego, co wyjdzie wcześniej.
+Etapy 5–8 to w większości szkice, celowo. Ich szczegóły zależą od tego, co wyjdzie wcześniej.
 
 ## Najpierw jeden gracz
 
@@ -47,7 +49,7 @@ Przy każdej zmianie w `Assets/Scripts/Core`:
 | Co | Warunek |
 |---|---|
 | Testy EditMode | wszystkie przechodzą |
-| Miara lewitacji na P1 ([dokument 02](../analiza/02-fizyka-w-naszej-grze.md), sekcja 3) | RMS poniżej 0,05 BW |
+| Miara lewitacji na P1 ([poza i ruch](../development/physics/poza-i-ruch.md#jak-ciało-tam-idzie)) | RMS poniżej 0,05 BW |
 | Spokojne ciało na czterech chwytach | nie porusza się, w pionie i w 30° |
 | Losowe wejście | żadnej popsutej pozy, żadnej zablokowanej kończyny |
 | Tabela plansz (`BoardTests`) | nic się nie pogorszyło względem poprzedniego commita |

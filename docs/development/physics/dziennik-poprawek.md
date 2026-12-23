@@ -1,0 +1,71 @@
+# Dziennik poprawek
+
+Co się psuło, dlaczego i jaki test tego pilnuje. Zanim zmienisz fizykę, sprawdź, czy nie cofasz którejś z tych poprawek.
+Pomiary są w planach i w [concerns](../../concerns/README.md), tu jest tylko istota.
+
+**Nowy wpis:** objaw widziany w grze → prawdziwa przyczyna → poprawka → test. Bez testu błąd wróci.
+
+Gwiazdka przy teście: pilnuje poprawki tylko pośrednio. Czy naprawdę ją wykryje, sprawdzi [2.12](../../plans/etap-2/2.12-testy-i-tabela-chwytow.md).
+
+## Ciężar i równowaga
+
+| Objaw | Przyczyna | Poprawka | Test |
+|---|---|---|---|
+| Postać lewituje | ruchu ciała nikt nie płacił | przyspieszenie trafia do solvera, brak siły = opadanie | `HoldsCarryEveryMovementOfTheBody` |
+| Na trudnych planszach ciało nie nadąża ([2.1](../../plans/etap-2/2.1-cialo-nadaza-za-modelem.md)) | przyspieszało do 7 m/s² i samo zrywało się ze słabych chwytów | 3 m/s² | `ModelAscentEndsAsTheBoardPromises`* |
+| Ręka nie sięga, bo ciało opadło (2.1) | opadanie zabierało zasięg | opada najwyżej tak, żeby kończyna sięgała (`SpareReach`), 5 cm zamiast 10 | jak wyżej |
+| Ciało powoli odchodzi od ściany (2.1) | ściągał je nawet brak równowagi w granicach tolerancji | do 0,08 BW nic się nie dzieje | `RestingBodyIsStill`* |
+| Na trudnych chwytach biodra za nisko (2.1) | jedna ręka nie umiała ich potem podnieść | `heightWeight` | `ModelAscentEndsAsTheBoardPromises`* |
+| Każdy szybki ruch kręci postacią ([2.5](../../plans/etap-2/2.5-p10-drzwi-od-stodoly.md)) | obrót liczony z momentu ciała w ruchu | z momentu w spoczynku | `HelperKeepsTheDoorAlmostClosed`* |
+| Solver twierdzi, że brakuje równowagi, choć już wróciła (2.7) | mnożniki rosły bez końca | limit `MaxLambda` | `BalanceIsSeenAtOnceAfterALongLackOfIt` |
+| Ruch ciała sam zabiera równowagę (2.7) | mięśnie nie patrzyły na chwyty | `pushLimit` | `ModelAscentEndsAsTheBoardPromises`* |
+
+## Miejsce bioder
+
+| Objaw | Przyczyna | Poprawka | Test |
+|---|---|---|---|
+| Biodra utykają nisko pod podchwytem ([2.3](../../plans/etap-2/2.3-p4-zegar.md)) | szukanie krokiem 12 cm nie widziało miejsca pół metra wyżej | kroki 25 i 50 cm | `BodyRisesUnderAnUpsideDownHold` |
+| Postać kuca pod dobrymi chwytami (2.7, C6) | model nie wiedział, że zgięta noga męczy | `legEffort` | `ClimberStandsOnStraightLegsUnderGoodHolds` |
+| Ręka z całym ciężarem mocno zgięta (2.7, C2) | nic to nie kosztowało | `armEffort` i przesunięcie nad pewną stopę | brak osobnego testu |
+| Dwa miejsca wygrywają na zmianę, ciało się waha (2.7) | próby startowały jedna z drugiej | każda startuje z sił planu | `BodyRestsInTheMiddleOfSymmetricHolds`* |
+| Gracz bez przerw traci równowagę na bocznych (2.7, C10) | ciało szykowało się dopiero na czterech chwytach | gotowość liczy kończynę w drodze | `BodyGetsReadyWhileALimbIsOnItsWayToAHold` |
+| Dłoń nie łapie chwytu 3 cm dalej (2.7, C10) | ciało szło za celownikiem | idzie do chwytu pod celownikiem (`Goal`) | `BodyComesToTheHoldEvenWhenTheStickIsLetGoNearIt` |
+
+## Łokcie, kolana, kończyny
+
+| Objaw | Przyczyna | Poprawka | Test |
+|---|---|---|---|
+| Łokieć przeskakuje o pół metra (2.3, 2.7, C1) | kierunek szukany co krok od nowa, głowa nie była przeszkodą, ciało za blisko ściany | staw pamięta, gdzie był, omija głowę, ma miejsce | `ElbowsAndKneesDoNotJump` |
+| Łokieć wchodzi w tułów (2.3) | nic go nie omijało | 16 cm od osi tułowia | `TraverseKeepsTheBodyIntact` |
+| Kolano podnoszonej nogi skacze (2.7) | stopa przechodziła przez biodro | omija je z boku | `LiftedFootGoesAroundTheHip` |
+| Drży ręka, która nic nie trzyma (2.7, C8) | nadgarstek prostował się w 10 skokach | płynne prostowanie, stała długość zwisu | `HangingLimbSwingsWithoutChangingItsLength`, `JointMovesSmoothlyWhenTheLimbStraightens` |
+| Tułów skręca się w złą stronę przy sięganiu (2.5) | błędny znak | obrót do sięgającej strony | `FarReachTurnsHipsAndShouldersTowardsTheWall` |
+| Własny chwyt „poza zasięgiem" w 1,3% naciśnięć ([2.10](../../plans/etap-2/2.10-glowny-tryb.md)) | zaokrąglenie na granicy zasięgu | zapas 0,1 mm | `PressingAButtonNeverPutsTheOwnHoldOutOfReach` |
+
+## Sygnały
+
+| Objaw | Przyczyna | Poprawka | Test |
+|---|---|---|---|
+| Drżenie za mocne (2.7, C3) | pięć ruchów naraz na jednej ręce | łokieć 6 mm, dłoń 1,5 cm, okrąg nieruchomy | `TremblingIsFaintUntilTheLimitIsNear` |
+| Nie wiadomo, czemu ręka drży (2.7, C2) | cierpiący ruszał się mocniej niż winny | winna stopa zjeżdża o 8 cm | `SlippingFootGoesDownFromItsHoldAndMovesNothingElse` |
+| Stopa dostaje winę za zły kąt ręki (2.7, C7) | znak nie patrzył na jakość chwytu | wina stóp tylko przy dobrym ustawieniu ręki | `BadAngleDoesNotBlameTheFeet` |
+| Żółty okrąg wygląda jak utrata staminy (2.7, C5) | dwa okręgi o różnym znaczeniu | został tylko czerwony, dla powodu | – (sam wygląd) |
+
+## Pomiary i narzędzia
+
+| Objaw | Przyczyna | Poprawka |
+|---|---|---|
+| Plansze wyglądały na łatwiejsze, niż są ([2.4](../../plans/etap-2/2.4-p3-stopy-na-tarcie.md)) | automat puszczał przycisk od razu | `airTime`: ręka 0,6–1 s w powietrzu, jak u człowieka |
+| Suwaki i kod mówiły co innego (2.1) | scena miała własną kopię parametrów | parametry tylko w `ClimberTuning` |
+| Refaktor zmienił 5 z 52 przebiegów ([2.11](../../plans/etap-2/2.11-porzadki-w-kodzie.md)) | wynik zależał od ostatniej cyfry | wzorzec co do bitu przed każdym refaktorem |
+| Pomiar „kucak jest rzadki" był fałszywy (2.7, C6) | sprawdzony na sztucznej scenie | mierzymy na głównej ścianie |
+
+## Sprawdzone i odrzucone
+
+Nie próbuj ich ponownie bez nowego powodu:
+
+- **Szybsze biodra** i **osobny ogranicznik mięśni** (2.1): gorzej albo bez różnicy.
+- **Słabszy automat bioder** (2.5): przy 0,3 działa tak samo, a bez niego spada się na 6 z 10 plansz.
+- **Odchylenie bioder gałką tuż przed ruchem** (2.5): naprawia jeden ruch, psuje inne.
+- **Słabsza gotowość** (2.7): pomaga na planszy P4 z fazy 2, a psuje główną ścianę.
+- **Blokowanie zbyt bliskiego chwytu** (etap 1): psuło ruch. Zamiast tego odwraca się nadgarstek.

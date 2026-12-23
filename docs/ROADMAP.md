@@ -10,12 +10,14 @@ są w [docs/analiza](analiza/README.md).
 **Główny tryb** (decyzja właściciela z 2026-12-22): pionowa ściana na czas, jak na zawodach. Zawodnik pnie się prosto w górę, a zegar zatrzymuje
 dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa 2–5 minut. Trasy techniczne, nie na szybkość, to faza 2 (etap 8).
 
-**Kolejność:** refaktor → główny tryb → zmęczenie i upadek → chwyty na pionową ścianę → grafika → dźwięk, ściany i menu → drugi gracz → faza 2.
+**Kolejność:** główny tryb → **chwyty (etap 4)** → zmęczenie i upadek (etap 3) → grafika → dźwięk, ściany i menu → drugi gracz → faza 2.
+Chwyty są przed zmęczeniem (decyzja z 2026-12-23): zmęczenie liczy się względem siły chwytu, a prawdziwe chwyty sprawdzą sylwetkę, zanim dojdzie reszta.
 
-**Następny krok:** właściciel ocenia trzecią próbę zagadek z [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md). Poza i drżenie są poprawione
-(2026-12-23, [concerns](concerns/2026-12-22-zagadki-czemu-pozycja-jest-zla.md)). Potem etap 3, od [3.1 Zmęczenie](plans/etap-3/3.1-zmeczenie.md).
-Podpunkty 2.1–2.6, 2.10 i 2.11 zamknięte 2026-12-22. **W główny tryb da się już grać:** scena `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
+**Następny krok:** [2.12 Porządki w testach](plans/etap-2/2.12-testy-i-tabela-chwytow.md), potem [2.13 Nogi wypychają ciało](plans/etap-2/2.13-nogi-wypychaja-cialo.md)
+i chwyty od [4.1](plans/etap-4/4.1-research-chwytow.md). Kolejność prac nad chwytami opisuje [4.5](plans/etap-4/4.5-poligon-chwytow.md).
+**W główny tryb da się już grać:** scena `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
 Obok jest 13 plansz testowych i 7 typów chwytów, a automatyczny gracz przechodzi je i główną ścianę w testach.
+Jak działa fizyka i co w niej naprawiliśmy: [docs/development](development/README.md).
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
 sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSAD).
@@ -27,8 +29,8 @@ sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSA
 | 0 | Research i model fizyki | ✅ |
 | 1 | Unity, szkielet i ruch kończyn | ✅ |
 | 2 | Siły i stabilność | 🔵 |
+| 4 | Chwyty (przed etapem 3) | ⚪ |
 | 3 | Zmęczenie, tempo i upadek | ⚪ |
-| 4 | Chwyty głównego trybu | ⚪ |
 | 5 | Grafika | ⚪ |
 | 6 | Odczucia, ściany i menu | ⚪ |
 | 7 | Drugi gracz i wyścig | ⚪ |
@@ -37,8 +39,8 @@ sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSA
 ⚪ nie zaczęty · 🔵 w toku · ✅ gotowy
 
 Etap jest gotowy, gdy spełnia warunek „Gotowe, gdy". Etapy 1–4, 6 i 7 ocenia właściciel projektu z padem w ręku, a etap 5 na obrazie z gry.
-Podpunkty robimy po kolei, chyba że plan mówi inaczej w „Zależy od". Etapy 2 i 3 są zaplanowane do końca. Plany etapów 4–8 to w większości
-szkice, które uzupełniamy tuż przed rozpoczęciem.
+Podpunkty robimy w kolejności z tej strony, chyba że plan mówi inaczej w „Zależy od". Etapy 2–4 są zaplanowane do końca. Plany etapów 5–8
+to w większości szkice, które uzupełniamy tuż przed rozpoczęciem.
 
 **Do końca etapu 6 robimy grę dla jednego gracza.** Wszystko, co dotyczy drugiego, jest w etapie 7.
 
@@ -80,13 +82,28 @@ wracamy do wyboru architektury (dokument 02, sekcja 2), zanim powstanie reszta.
 - [x] [2.6](plans/etap-2/2.6-p11-komin-i-panele.md) P11 Komin: test solvera (ściana z kilku płaszczyzn przeszła do 8.3)
 - [x] [2.11](plans/etap-2/2.11-porzadki-w-kodzie.md) Porządki w kodzie (przed 2.10)
 - [x] [2.10](plans/etap-2/2.10-glowny-tryb.md) Główny tryb: ściana na czas (przed 2.7)
-- [ ] [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) Widać, czemu pozycja jest zła (poprawione, czeka na ocenę trzeciej próby)
+- [x] [2.7](plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) Widać, czemu pozycja jest zła
+- [ ] [2.12](plans/etap-2/2.12-testy-i-tabela-chwytow.md) Porządki w testach i jedna tabela chwytów
+- [ ] [2.13](plans/etap-2/2.13-nogi-wypychaja-cialo.md) Nogi wypychają ciało (przed chwytami)
 - [ ] [2.8](plans/etap-2/2.8-automatyczny-wybor-konczyny.md) Drugi tryb sterowania: automatyczny wybór kończyny
 - [ ] [2.9](plans/etap-2/2.9-test-na-padzie.md) Pierwszy test na padzie
 
-Podpunkt 2.9 czeka na pada i nie blokuje etapu 3.
+Podpunkt 2.9 czeka na pada, a 2.8 może poczekać. Oba nie blokują etapów 3 i 4.
 
 **Gotowe, gdy:** testy C# dają wyniki modelu, główny tryb da się przejść od startu do mety, a gracz bez tłumaczenia widzi, czemu pozycja jest zła.
+
+### 4. Chwyty (przed etapem 3)
+
+- [ ] [4.1](plans/etap-4/4.1-research-chwytow.md) Research: wszystkie chwyty siłowniane, lista do zatwierdzenia
+- [ ] [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) Specyfikacja fizyczna i model w Pythonie
+- [ ] [4.3](plans/etap-4/4.3-chwyty-w-unity.md) Chwyty w Unity
+- [ ] [4.4](plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md) Dłoń i stopa na chwycie
+- [ ] [4.5](plans/etap-4/4.5-poligon-chwytow.md) Poligon: laboratorium i ściana ze wszystkimi chwytami
+
+Po zatwierdzeniu listy 4.2–4.4 robimy **grupa po grupie**, z nagraniem do oceny po każdej.
+
+**Gotowe, gdy:** każdy zatwierdzony chwyt ma kartę, zachowuje się zgodnie z nią w rękach postaci i jest na ścianie ze wszystkimi chwytami.
+Czy różnicę między chwytami czuć w ręku, sprawdzi pad.
 
 ### 3. Zmęczenie, tempo i upadek
 
@@ -101,18 +118,6 @@ Podpunkt 2.9 czeka na pada i nie blokuje etapu 3.
 
 **Gotowe, gdy:** plansze w pionie zachowują się jak w dokumencie 04, upadek wydaje się sprawiedliwy, a jeden gracz może przejść
 główną ścianę od startu do mety w 2–5 minut.
-
-### 4. Chwyty głównego trybu
-
-- [ ] [4.1](plans/etap-4/4.1-research-chwytow.md) Research: chwyty na pionową ścianę
-- [ ] [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) Specyfikacja fizyczna i model w Pythonie
-- [ ] [4.3](plans/etap-4/4.3-chwyty-w-unity.md) Chwyty w Unity
-- [ ] [4.4](plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md) Dłoń i stopa na chwycie
-- [ ] [4.5](plans/etap-4/4.5-poligon-chwytow.md) Poligon: każdy chwyt i nasz bohater
-
-Research (4.1) nie zależy od kodu, więc można go zrobić wcześniej, równolegle z etapem 2 lub 3.
-
-**Gotowe, gdy:** każdy zatwierdzony chwyt ma kartę, zachowuje się zgodnie z nią w rękach postaci, a gracz czuje różnice między nimi.
 
 ### 5. Grafika
 
@@ -170,12 +175,11 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 
 | Pytanie | Nasza propozycja | Potrzebne przed |
 |---|---|---|
-| Czy w trzeciej próbie widać, kto ma kłopot i dlaczego? Czy drżenie nie jest za mocne albo za słabe? | Obejrzeć dwa nagrania w [concerns](concerns/2026-12-22-zagadki-czemu-pozycja-jest-zla.md) | [3.1](plans/etap-3/3.1-zmeczenie.md) |
 | Czy gracz może mieć w ruchu dwie kończyny naraz? | Nie, następna czeka, aż poprzednia złapie | [3.5](plans/etap-3/3.5-odpadniecie.md) |
 | Czy zostają biodra pod gałką? | Rozstrzyga test na padzie. W symulacji nie pomagają, bo automat robi to sam | [2.9](plans/etap-2/2.9-test-na-padzie.md) |
 | Dokąd cofa upadek? | Na ostatni dobry komplet chwytów, 1–2 m niżej | [3.7](plans/etap-3/3.7-lina-i-powrot.md) |
 | Nazwa gry i firmy | – | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |
-| Które chwyty wchodzą do gry? | Zaproponujemy listę po researchu | [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) |
+| Które chwyty wchodzą do gry? | Ok. 14 typów w 6 grupach, lista w [4.1](plans/etap-4/4.1-research-chwytow.md) | [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) |
 | Która postać? | Darmowa: MetaHuman, a zapasowo Mixamo | [5.2](plans/etap-5/5.2-wybor-postaci.md) |
 | Języki gry | – | [6.5](plans/etap-6/6.5-menu-i-ustawienia.md) |
 | Najsłabszy komputer docelowy i plan wydania | – | [6.7](plans/etap-6/6.7-wydajnosc-i-wersja-koncowa.md) |
@@ -211,6 +215,10 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 | 2026-12-22 | Etap 4 obejmuje tylko chwyty na pionową ścianę. Pełny katalog jest w fazie 2 (8.5). |
 | 2026-12-22 | Refaktor przed dalszą pracą (2.11), bez zmiany zachowania gry. |
 | 2026-12-22 | Ściana głównego trybu ma 25 m. |
+| 2026-12-23 | Drżenie i sygnały kłopotu są w porządku. Do poprawy praca nóg: postać chodzi jak pająk (2.13). |
+| 2026-12-23 | Chwyty przed zmęczeniem i upadkiem. Do gry wchodzą wszystkie chwyty siłowniane, a w fazie 2 zostają rysy, bryły i zahaczenia. Zmienia to decyzję z 2026-12-22 o samych chwytach na pionową ścianę. |
+| 2026-12-23 | Finałem etapu 4 jest osobna ściana ze wszystkimi chwytami. Główna ściana zostaje bez zmian. |
+| 2026-12-23 | Nagranie do oceny po każdej grupie chwytów. |
 
 ## Jak aktualizować
 

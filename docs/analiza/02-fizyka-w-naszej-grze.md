@@ -2,6 +2,7 @@
 
 Projekt oparty na [researchu o Cairn](01-cairn-fizyka-wspinaczki.md) i [biomechanice](03-biomechanika.md).
 To **nasze** decyzje i hipotezy, nie opis kodu Cairn. Liczby są punktem startu do strojenia na padzie.
+**Jak działa dzisiejszy kod** i co się w nim psuło, opisuje [dokumentacja techniczna](../development/physics/README.md).
 
 **Ustalone z właścicielem projektu (2026-12-21):**
 
@@ -57,11 +58,7 @@ Mózgi 2 i zmęczenie piszemy jako **czysty C# bez `MonoBehaviour`**. Da się je
 1. **Cel kończyny** sunie po powierzchni ściany z prędkością z gałki, ograniczony do zasięgu.
 2. **Biodra** dobieramy tak, by minimalizować `Σ (load/cap)² + 20·residual`, czyli wprost wynik mózgu 2, z poprawkami na wygodę (niżej).
    Warunek twardy: każda trzymająca kończyna sięga swojego chwytu, a ruszająca się sięga celu.
-   Szukanie po 6 kierunkach z malejącym krokiem (16 → 2 cm) wystarcza we wszystkich planszach testowych.
-   W C# szukanie rusza z bieżącej pozycji bioder i zmienia ją tylko przy wyraźnej poprawie, żeby ciało nie skakało.
-   C# próbuje też kroku 25 cm, a na czterech chwytach 50 cm: bez tego biodra zostawały nisko pod podchwytem, choć pół metra wyżej było dużo lżej.
-   Próby potrzebują ok. 80 kroków solvera. Przy 30 niedokładność udaje brak równowagi i biodra stają w złym miejscu.
-   Wszystkie próby startują z tych samych sił (z sił planu). Gdy startowały jedna z drugiej, dwa miejsca na zmianę wychodziły najlepsze.
+   Jak szuka tego kod i na co uważać: [poza i ruch](../development/physics/poza-i-ruch.md).
 3. **Kończyny:** analityczne IK dwóch kości, z podpowiedzią kierunku dla łokcia i kolana oraz limitami stawów.
    W Unity robi to `TwoBoneIKConstraint` z Animation Rigging albo własne kilkadziesiąt linii.
 4. **Wygładzanie** sprężyną krytycznie tłumioną. Dłoń gracza reaguje **natychmiast**, dogania ją tylko reszta ciała.
@@ -74,52 +71,26 @@ Każdy ruch ma trzy fazy, jak u prawdziwych wspinaczy: **przesuń ciężar → p
 Najpierw rusza się sama kończyna. Gdy cel jest za daleko, idą biodra, potem prostują się nogi, a na końcu ruch staje.
 Automatyczne odrywanie stopy zostawiamy na później, bo w wyścigu łatwo odebrać je jako błąd gry.
 
-**Ciało idzie do chwytu, nie do celownika.** Magnes obejmuje 12 cm wokół celownika, więc gracz może puścić gałkę kilka centymetrów przed
-chwytem. Dopóki chwyt jest pod celownikiem, to on jest celem ciała. Inaczej ciało stawało 2–3 cm za wcześnie i delikatny gracz utykał.
-Gdy celownik wyprzedzi chwyt, gracz chce iść dalej i ciało idzie za nim.
-Ciało nie odchodzi też od chwytu, który kończyna właśnie łapie.
+**Ciało idzie do chwytu, nie do celownika.** Magnes obejmuje 12 cm wokół celownika, więc gracz może puścić gałkę trochę przed chwytem i też złapie.
 
-**Limity stawów:** łokieć zgina się najmocniej do ok. 35°, kolano do ok. 30° (kąt wewnętrzny) i żadne z nich nie wchodzi w ścianę.
+**Limity stawów:** łokieć zgina się najmocniej do ok. 35°, kolano do ok. 30° (kąt wewnętrzny) i żadne z nich nie wchodzi w ścianę ani w tułów.
 Gdy chwyt jest bardzo blisko, odwraca się nadgarstek albo pięta. Chwytu nie blokujemy, bo to psuło ruch.
-Stopa podnoszona obok biodra omija je z boku, bo żadna noga nie złoży się do zera.
-Łokieć i przedramię omijają głowę i tułów (16 cm od jego osi), gdy dłoń trzyma chwyt po drugiej stronie ciała.
-**Łokieć i kolano pamiętają, gdzie były.** Szukają najlepszego kierunku w pobliżu poprzedniego, a nie od nowa w całym kole, bo wtedy dwa równie
-dobre kierunki wygrywały na zmianę i łokieć przeskakiwał o 40–50 cm. To tylko wygląd, siły liczymy bez tego.
 
 ### Wygoda, czyli czemu ciało nie kuca i nie wisi na zgiętych rękach
 
 Same siły nie wystarczą: na dobrych chwytach dziesiątki pozycji kosztują prawie tyle samo i ciało stawało w głębokim kucaku tuż przy ścianie.
-Dlatego do kosztu bioder dochodzą małe dodatki. Wszystkie wagi są w `ClimberTuning` i są **nasze**, nie z Cairn.
-
-| Dodatek | Co robi |
-|---|---|
-| zgięta noga: `load² · (prosta² − odległość²)` | postać stoi na prostych nogach, bo mięśnie zgiętej nogi trzymają więcej |
-| zgięta ręka, tak samo, ale dopiero blisko granicy | ręka z całym ciężarem się prostuje |
-| miejsce między barkiem a dłonią (36 cm) i między biodrami a ścianą (30 cm) | łokieć ma gdzie się zgiąć |
-| gotowość: ile równowagi zabraknie po puszczeniu każdej kończyny | ciało stoi tam, skąd da się ruszyć dowolną |
-
-**Gotowość liczymy już wtedy, gdy kończyna dochodzi do chwytu,** jakby go trzymała. Gracz bez przerw prawie nigdy nie stoi na czterech chwytach
-i bez tego tracił równowagę przy wejściu na chwyty boczne.
-
-**Wygoda znika na trudnych chwytach.** Od 40% granicy chwytu maleje, a przy 100% nie liczy się wcale. Liczy się wtedy samo utrzymanie i wysokość bioder.
-Odległość w bok pomijamy, bo inaczej postać robiła krok w bok, żeby wyprostować nogi, i stała obok swoich stopni.
+Dlatego do kosztu bioder dochodzą małe dodatki: za zgięte nogi, za zgiętą rękę z całym ciężarem, za brak miejsca na łokieć i za pozycję, z której nie da
+się ruszyć którejś kończyny. **Wygoda znika na trudnych chwytach,** bo tam liczy się samo utrzymanie. Wagi są nasze, nie z Cairn, i opisuje je
+[poza i ruch](../development/physics/poza-i-ruch.md#gdzie-mają-być-biodra).
 
 ### Ciężar ciała, czyli co chroni przed lewitacją
 
-1. **Każdy ruch ciała płacą chwyty.** Przyspieszenie bioder trafia do solvera jako `a/g`. Czego chwyty nie dadzą, o to
-   ciało nie przyspieszy, tylko opada.
-2. **Oderwana kończyna zostawia dziurę.** Pozostałe przejmują jej siłę przez ok. 0,12 s i w tym czasie ciało opada.
-3. **Obciążone ciało** rusza się wolniej i wisi niżej, a bez zapasu równowagi się buja.
-4. **Opadanie nie zabiera zasięgu.** Biodra obniżają się najwyżej o tyle, żeby ruszająca się kończyna dalej sięgała celu.
-5. **Ciało przyspiesza łagodnie** (do 3 m/s²). Przy 7 m/s² samo zrywało się ze słabych chwytów.
-6. **Pchanie się nie opłaca.** Ruch, który sam zabiera równowagę, ciało robi wolniej: tak, żeby zabrakło jej najwyżej 0,06 BW.
-7. **Jedna tolerancja dla ruchu i upadku.** Brak równowagi do 0,08 BW nie zużywa zapasu łaski i nie ściąga ciała ze ściany.
-8. **Na trudnych chwytach biodra nie wiszą niżej, niż muszą,** bo jedna ręka by ich potem nie podniosła. Decydują siły
-   w spoczynku. Liczone z sił w ruchu sprawiało, że po oderwaniu stopy ciało podjeżdżało o 15 cm zamiast opaść.
+**Każdy ruch ciała płacą chwyty.** Przyspieszenie bioder trafia do solvera jako `a/g`, a czego chwyty nie dadzą, o to ciało opada. Po oderwaniu
+kończyny pozostałe przejmują jej siłę przez ok. 0,12 s. Obciążone ciało rusza się wolniej i wisi niżej, a bez zapasu równowagi się buja.
+Tolerancja jest jedna dla ruchu i upadku: brak równowagi do 0,08 BW nie zużywa zapasu łaski i nie ściąga ciała ze ściany.
 
-**Miara lewitacji:** `|a/g + góra − Σf|`, czyli siła, która porusza ciałem, a nie pochodzi z chwytów. Test pilnuje, żeby na P1
-średnio (RMS) była poniżej 0,05 BW. Przed rewizją etapu 1 wynosiła 0,20, po niej 0,02.
-Planowanie bioder i ocena stabilności liczą siły w spoczynku. Liczone z przyspieszeniem wprawiały ciało w drgania.
+Pilnuje tego **miara lewitacji**, czyli siła, która porusza ciałem, a nie pochodzi z chwytów (RMS poniżej 0,05 BW).
+Szczegóły: [jak ciało tam idzie](../development/physics/poza-i-ruch.md#jak-ciało-tam-idzie).
 
 ### Zgodność z Cairn (rewizja etapu 1, 2026-12-22)
 
@@ -186,10 +157,8 @@ Co z tego wynika:
   Potrzebna jest tolerancja (na start `residual` ≤ 0,08), inaczej gra ukarze każdy szybki ruch.
 - Trzy dobre punkty wystarczają. Naturalny rytm to jedna kończyna w ruchu, trzy trzymają.
 
-**Wydajność:** 200 kroków od zera daje błąd siły do 0,01 BW. W grze startujemy z rozwiązania z poprzedniej
-klatki. Cały krok symulacji w C# trwa średnio 0,59 ms w edytorze.
-**Pułapka ciepłego startu:** gdy równowagi brakuje, mnożniki `λ` rosną bez końca, a solver jeszcze długo po jej odzyskaniu twierdzi, że jej nie ma.
-Dlatego przed ciepłym startem ograniczamy `|λ|` do 0,5. Ciało w równowadze potrzebuje mniej niż 0,25.
+**W kodzie** solver startuje z rozwiązania z poprzedniej klatki, więc cały krok trwa średnio 0,59 ms w edytorze. Pułapki tego startu opisują
+[siły i równowaga](../development/physics/sily-i-rownowaga.md#pułapki).
 
 **Presety chwytów** (`g` względem ściany: x w prawo, y w górę, z do gracza):
 

@@ -1,26 +1,28 @@
 # Zagadki: czy widać, czemu pozycja jest zła
 
-**Data:** 2026-12-22 · **Plan:** [2.7](../plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) · **Stan testu:** dwie próby niezdane, trzecia czeka na ocenę właściciela
+**Data:** 2026-12-22 · **Plan:** [2.7](../plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) · **Stan testu:** trzecia próba przyjęta (2026-12-23), z jedną nową uwagą ([C11](#c11-chodzi-jak-pająk))
 
 ## Stan wątpliwości
 
 | Nr | Wątpliwość | Stan (2026-12-23) | Gdzie wraca |
 |---|---|---|---|
 | [C1](#c1-łokieć-ucieka-w-dół) | Łokieć ucieka w dół | naprawione | 5.3, na realistycznej ręce |
-| [C2](#c2-postać-wygląda-stabilnie-a-ręka-drży) | Postać wygląda stabilnie, a ręka drży | naprawione w części, do oceny | trzecia próba |
-| [C3](#c3-drżenie-jest-za-mocne) | Drżenie jest za mocne | osłabione drugi raz, do oceny | trzecia próba |
+| [C2](#c2-postać-wygląda-stabilnie-a-ręka-drży) | Postać wygląda stabilnie, a ręka drży | naprawione, przyjęte przez właściciela | – |
+| [C3](#c3-drżenie-jest-za-mocne) | Drżenie jest za mocne | naprawione, przyjęte przez właściciela | 3.2 |
 | [C4](#c4-wiszenie-na-dwóch-kończynach) | Czy pozwalać na wiszenie na dwóch kończynach? | do decyzji | 3.5 |
 | [C5](#c5-żółty-okrąg-wygląda-jak-utrata-staminy) | Żółty okrąg wygląda jak utrata staminy | naprawione, okręgu już nie ma | 3.2 |
 | [C6](#c6-druga-noga-nie-jest-prosta) | Druga noga nie jest prosta | naprawione | – |
 | [C7](#c7-bujanie-i-brak-symetrii) | Bujanie i brak symetrii | naprawione | 3.5 |
 | [C8](#c8-drży-ręka-która-nic-nie-trzyma) | Drży ręka, która nic nie trzyma | naprawione | – |
-| [C9](#c9-jaki-jest-cel-tego-testu) | Jaki jest cel tego testu? | wyjaśnione | trzecia próba |
+| [C9](#c9-jaki-jest-cel-tego-testu) | Jaki jest cel tego testu? | wyjaśnione | – |
 | [C10](#c10-dłoń-nie-łapie-chwytu-choć-brakuje-3-cm) | Dłoń nie łapie chwytu, choć brakuje 3 cm (znalezione przy nagrywaniu) | naprawione | 2.9 |
+| [C11](#c11-chodzi-jak-pająk) | Na głównej ścianie chodzi jak pająk | otwarte | 2.13 |
 
 **Główny wniosek:** kłopotem nie były okręgi, tylko poza. Sygnały mówiły „ta ręka dźwiga za dużo", a ciało wyglądało, jakby stało wygodnie.
-Poza jest poprawiona (2026-12-23, na prośbę właściciela). Liczby mówią, że teraz pokazuje ciężar. Czy to **widać**, oceni człowiek.
+Poza jest poprawiona (2026-12-23, na prośbę właściciela). Liczby mówią, że teraz pokazuje ciężar. Właściciel po trzeciej próbie: „Tak wyglądają
+okej", z jedną uwagą o nogach (C11).
 
-**Czeka na właściciela:** ocena trzeciej próby ([nagrania](#trzecia-próba-2026-12-23)) i decyzja w C4.
+**Czeka na właściciela:** decyzja w C4.
 
 ## Co testowaliśmy
 
@@ -108,9 +110,9 @@ Czerwony: powód kłopotu. Zielony: chwyt, który kończyna zaraz złapie. Drże
 
 Poprawki są w kodzie. Wystarczy przeczytać ten plik i plan 2.7.
 
-1. **Ocena właściciela:** trzecia próba. Za mocne albo za słabe drżenie to jedna liczba (`FeedbackMotion.ElbowTremble`).
+1. **Praca nóg:** C11, plan [2.13](../plans/etap-2/2.13-nogi-wypychaja-cialo.md).
 2. **Decyzja właściciela:** C4, potrzebna przed 3.5.
-3. Potem 3.1.
+3. Gdyby drżenie znów przeszkadzało, to jedna liczba (`FeedbackMotion.ElbowTremble`).
 
 Sceny drugiej i trzeciej próby, żeby dało się je odtworzyć (x, y w metrach na ścianie, stopnie na y = 0,1):
 
@@ -152,7 +154,7 @@ Sceny drugiej i trzeciej próby, żeby dało się je odtworzyć (x, y w metrach 
 - **Sprawdzenie (2026-12-23):** przypuszczenie było słuszne tylko w części. Koszt zgiętej ręki prostuje łokieć z 50° do 72° (scena 2). Ważniejsze okazało się
   przesunięcie ciała w bok, nad stopę, która trzyma. Zupełnie prosta ręka nie jest tu możliwa: klama jest 15 cm nad barkiem stojącej postaci,
   a w kucaku śliskie stopy trzymają jeszcze gorzej.
-- **Stan:** naprawione w części (2026-12-23), czeka na ocenę w trzeciej próbie.
+- **Stan:** naprawione (2026-12-23), przyjęte przez właściciela w trzeciej próbie. Osobnego testu na zgiętą rękę jeszcze nie ma.
 - **Dotyczy:** dokument 02, sekcja 3 („Ciężar ciała, czyli co chroni przed lewitacją") i sekcja 4 (siły) ·
   [dokument 03](../analiza/03-biomechanika.md) (pomiary wspinaczy) · plany 2.7 i [2.4](../plans/etap-2/2.4-p3-stopy-na-tarcie.md) ·
   kod: `HipPlanner`, `BodyMotion` (opadanie)
@@ -167,7 +169,7 @@ Sceny drugiej i trzeciej próby, żeby dało się je odtworzyć (x, y w metrach 
   łokieć. Sama fizyka mówi prawdę: ręka drży tylko wtedy, gdy jest blisko granicy chwytu, a nigdy na czterech chwytach.
 - **Poprawka:** łokieć rusza się o 6 mm zamiast 9 (tyle co prawdziwe mięśnie), dłoń zjeżdża o 1,5 cm zamiast 4,5, okrąg jest nieruchomy, a drżenie narasta
   od ledwie widocznego. Ostrzeżenie dalej przychodzi bez opóźnienia.
-- **Stan:** osłabione (2026-12-23), czeka na ocenę w trzeciej próbie.
+- **Stan:** naprawione (2026-12-23), przyjęte przez właściciela w trzeciej próbie.
 - **Dotyczy:** dokument 02, sekcja 5 (próg drżenia 0,6–1,0) · [dokument 01](../analiza/01-cairn-fizyka-wspinaczki.md), sekcje 6 i 7 (sygnały w Cairn) ·
   plany 2.7 i [3.2](../plans/etap-3/3.2-drzenie.md) · kod: `FeedbackMotion`, `ClimberFeedback`
 
@@ -265,3 +267,14 @@ Sceny drugiej i trzeciej próby, żeby dało się je odtworzyć (x, y w metrach 
 - **Stan:** naprawione (2026-12-23), testy `BodyComesToTheHoldEvenWhenTheStickIsLetGoNearIt` i `BodyGetsReadyWhileALimbIsOnItsWayToAHold`.
   Na prawdziwym padzie sprawdzi to [2.9](../plans/etap-2/2.9-test-na-padzie.md).
 - **Dotyczy:** dokument 02, sekcja 3 i sekcja 6 (magnes) · kod: `LimbControl.Steer`, `ClimberBody.Goal`, `HipPlanner`
+
+### C11. Chodzi jak pająk
+
+- **Właściciel (trzecia próba, 2026-12-23):** na głównej ścianie „ludzik chodził trochę jak pająk". Dostawia jedną nogę i gdy ta jest jeszcze zgięta,
+  dokłada drugą zgiętą. Naturalnie byłoby: pierwsza noga się prostuje, ręka chwyta wyżej, dopiero potem druga noga.
+- **Co już wiemy:** kolano stojącej nogi ma tam medianę 89–104°, a głęboki kucak to 18–27% czasu. To lepiej niż przed 2.7, ale dalej dużo.
+  Na [nagraniu](2026-12-22-zagadki/proba-3-glowna-sciana.mp4) widać głęboki żabi kucak na stopniach na tarcie.
+- **Przyczyny jeszcze nie znamy.** Hipotezy: biodra podnoszą się tylko tyle, ile wymaga zasięg ręki. Kolana są kierowane mocno na boki. Na dalekich
+  sięgach sama trasa stawia obie stopy z rzędu.
+- **Stan:** otwarte (2026-12-23), plan [2.13](../plans/etap-2/2.13-nogi-wypychaja-cialo.md), przed pracą nad chwytami.
+- **Dotyczy:** [poza i ruch ciała](../development/physics/poza-i-ruch.md) · kod: `HipPlanner`, `SkeletonPose.SolveLimb`, `SpeedWall.FarRow`
