@@ -5,7 +5,7 @@ i dlaczego**, żeby nie wracać do tych samych pytań.
 
 | Data | Temat | Dotyczy planu |
 |---|---|---|
-| 2026-12-22 | [Zagadki: czy widać, czemu pozycja jest zła](2026-12-22-zagadki-czemu-pozycja-jest-zla.md) | [2.7](../plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) |
+| 2026-12-22 | [Zagadki: czy widać, czemu pozycja jest zła](2026-12-22-zagadki-czemu-pozycja-jest-zla.md) (poprawione 2026-12-23, czeka na ocenę) | [2.7](../plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md) |
 
 ## Jak zapisywać
 

@@ -23,6 +23,8 @@ Dwa współpracujące moduły, jak w Cairn:
 
 Kolejność w `FixedUpdate`: wejście → wybór chwytu → poza → siły → zmęczenie → stan. Grafika, dźwięk i wibracje tylko czytają stan.
 Każdy ruch ma trzy fazy: przesuń ciężar → przełóż kończynę → ustabilizuj się.
+Biodra stają tam, gdzie siły są najmniejsze, z małymi dodatkami na wygodę (proste nogi, miejsce na łokieć, gotowość do ruchu). Dodatki znikają, gdy
+chwyt jest blisko granicy. Bez nich postać kuca przy ścianie. Ciało idzie do chwytu pod celownikiem, a nie do samego celownika.
 
 ## Zasady
 

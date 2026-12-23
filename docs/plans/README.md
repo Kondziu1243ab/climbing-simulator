@@ -51,7 +51,7 @@ Przy każdej zmianie w `Assets/Scripts/Core`:
 | Spokojne ciało na czterech chwytach | nie porusza się, w pionie i w 30° |
 | Losowe wejście | żadnej popsutej pozy, żadnej zablokowanej kończyny |
 | Tabela plansz (`BoardTests`) | nic się nie pogorszyło względem poprzedniego commita |
-| Koszt kroku | średnio poniżej 1 ms na gracza w edytorze (2026-12-22: 0,41 ms, najgorszy 0,93 ms) |
+| Koszt kroku | średnio poniżej 1 ms na gracza w edytorze (2026-12-23: 0,59 ms, 99% poniżej 1,4 ms) |
 
 Przy zmianie w scenie, sterowaniu lub widoku dodatkowo: Play Mode przejechany wirtualnym padem albo klawiaturą, zero błędów
 w konsoli i obejrzane klatki z ruchu, nie tylko z postoju.

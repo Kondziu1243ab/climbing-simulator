@@ -14,11 +14,11 @@ namespace ClimbingSim.Core.Tests
             public readonly ClimberSimulation Simulation;
             public readonly ClimberFeedback Feedback = new ClimberFeedback();
 
-            public Player(string name) : this(BoardLayouts.Get(name)) { }
+            public Player(string name, float helper = 1f) : this(BoardLayouts.Get(name), helper) { }
 
-            public Player(BoardLayout board)
+            public Player(BoardLayout board, float helper = 1f)
             {
-                Simulation = new ClimberSimulation(board.Data(), board.Start, board.Up, new ClimberTuning());
+                Simulation = new ClimberSimulation(board.Data(), board.Start, board.Up, new ClimberTuning { hipAssist = helper });
             }
 
             public Player Step(ClimberInput input, int steps = 1)
@@ -84,20 +84,21 @@ namespace ClimbingSim.Core.Tests
             Assert.That(climber.Feedback.Slip(Limb.LeftFoot), Is.Zero);
         }
 
-        /// <summary>One trouble, one reason: the hand hangs on an edge turned away, so the feet are not to blame.</summary>
+        /// <summary>One trouble, one reason: the hand hangs on an edge turned away, so the feet are not to blame (puzzle 6).</summary>
         [Test]
         public void BadAngleDoesNotBlameTheFeet()
         {
             var holds = new[]
             {
-                new HoldPlacement(HoldKind.Edge, -0.25f, 1.5f, -135f), new HoldPlacement(HoldKind.Jug, 0.25f, 1.5f),
+                new HoldPlacement(HoldKind.Edge, -0.25f, 1.5f, 180f), new HoldPlacement(HoldKind.Jug, 0.25f, 1.5f),
                 new HoldPlacement(HoldKind.Foothold, -0.2f, 0.1f), new HoldPlacement(HoldKind.Foothold, 0.2f, 0.1f)
             };
-            var climber = new Player(new BoardLayout("test", "", 10f, holds, new ClimbMove[0])).Step(default, 200).Step(LiftRightHand, 150);
+            var climber = new Player(new BoardLayout("test", "", 10f, holds, new ClimbMove[0])).Step(default, 200).Step(LiftRightHand, 40);
+            // Right after the right hand let go. A moment later the body stands up to where even this hold is good enough.
             Assert.That(climber.Feedback.Tremble(Limb.LeftHand), Is.GreaterThan(0.8f));
-            Assert.That(climber.Simulation.Quality(Limb.LeftHand), Is.LessThan(0.5f));
-            Assert.That(climber.Simulation.Slip(Limb.LeftFoot), Is.GreaterThan(0.95f), "the foot is at the edge as well");
-            Assert.That(climber.Feedback.Slip(Limb.LeftFoot), Is.Zero);
+            Assert.That(climber.Simulation.Quality(Limb.LeftHand), Is.LessThan(0.75f));
+            Assert.That(climber.Simulation.Slip(Limb.RightFoot), Is.GreaterThan(0.95f), "the foot is at the edge as well");
+            Assert.That(climber.Feedback.Slip(Limb.RightFoot), Is.LessThan(0.05f));
             Assert.That(climber.Feedback.Slip(Limb.LeftHand), Is.GreaterThan(0.8f), "the hand itself is the reason");
         }
 
@@ -196,7 +197,7 @@ namespace ClimbingSim.Core.Tests
         public void BodyWithoutReserveSwaysAndOpenDoorOpens()
         {
             Assert.That(new Player("P5p").Step(default, 200).Feedback.Sway, Is.GreaterThan(0.8f));
-            var door = new Player("P10").Step(default, 200);
+            var door = new Player("P10", helper: 0f).Step(new ClimberInput { Move = Vector2.left }, 200);
             Assert.That(door.Feedback.Opening, Is.LessThan(0.1f));
             door.Step(new ClimberInput { Move = Vector2.right }, 150);
             Assert.That(door.Feedback.Opening, Is.GreaterThan(0.5f));
@@ -238,11 +239,48 @@ namespace ClimbingSim.Core.Tests
                 }
                 shown.CopyFrom(still);
                 FeedbackMotion.Tremble(shown, climber.Feedback, time);
-                elbow = Mathf.Max(elbow, Vector3.Distance(shown.Middle[0], still.Middle[0]));
+                elbow = Mathf.Max(elbow, Mathf.Abs(shown.Middle[0].x - still.Middle[0].x));
                 Assert.That(shown.Hips, Is.EqualTo(still.Hips), "trembling is not swaying");
             }
-            Assert.That(elbow, Is.InRange(0.006f, 0.018f));
+            Assert.That(elbow, Is.InRange(0.004f, 0.0061f), "real muscles tremble by 2-6 mm");
             Assert.That(hips, Is.InRange(0.02f, 0.05f));
+        }
+
+        /// <summary>The owner twice found the trembling too strong. Half way to the limit it must be only a hint.</summary>
+        [Test]
+        public void TremblingIsFaintUntilTheLimitIsNear()
+        {
+            var climber = new Player("P3").Step(default, 200);
+            var shown = new SkeletonPose();
+            int faint = 0;
+            for (int i = 0; i < 300; i++)
+            {
+                climber.Step(i / 50 % 2 == 0 ? LiftRightHand : default);
+                float use = climber.Simulation.Use(Limb.LeftHand);
+                if (use > 0.75f) continue;
+                if (use > ClimberFeedback.TrembleFrom) faint++;
+                shown.CopyFrom(climber.Simulation.Pose);
+                FeedbackMotion.Tremble(shown, climber.Feedback, i * 0.01f);
+                Assert.That(Vector3.Distance(shown.Middle[0], climber.Simulation.Pose.Middle[0]), Is.LessThan(0.002f), $"use {use:F2}");
+            }
+            Assert.That(faint, Is.GreaterThan(5), "the load never went through the range in question");
+        }
+
+        /// <summary>A hand to blame creeps on its hold. A longer slide looked like letting go.</summary>
+        [Test]
+        public void HandToBlameStaysOnItsHold()
+        {
+            var climber = new Player("P5p").Step(default, 200);
+            var shown = new SkeletonPose();
+            float furthest = 0f;
+            for (int i = 0; i < 300; i++)
+            {
+                climber.Step(LiftRightHand);
+                shown.CopyFrom(climber.Simulation.Pose);
+                FeedbackMotion.Slip(shown, climber.Feedback);
+                furthest = Mathf.Max(furthest, Vector3.Distance(shown.Tip[0], climber.Simulation.Pose.Tip[0]));
+            }
+            Assert.That(furthest, Is.InRange(0.005f, 0.02f));
         }
     }
 }

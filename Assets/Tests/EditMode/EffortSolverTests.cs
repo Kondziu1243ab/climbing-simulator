@@ -107,6 +107,20 @@ namespace ClimbingSim.Core.Tests
                 Assert.That((warm.Forces[i] - cold.Forces[i]).magnitude, Is.LessThan(0.02f));
         }
 
+        /// <summary>A second without balance must not leave anything behind once the body stands well again.</summary>
+        [Test]
+        public void BalanceIsSeenAtOnceAfterALongLackOfIt()
+        {
+            Contact[] contacts = Build("LH RH LF", 0, false);
+            var good = new Vector3(0, 1, 0.25f);
+            var solver = new EffortSolver();
+            solver.Solve(contacts, 3, good, Vector3.up);
+            for (int i = 0; i < 100; i++) solver.Solve(contacts, 3, new Vector3(1.2f, 1, 0.5f), Vector3.up, 3, 20, true);
+            float residual = 1f;
+            for (int i = 0; i < 10; i++) residual = solver.Solve(contacts, 3, good, Vector3.up, 3, 20, true);
+            Assert.That(residual, Is.LessThan(0.02f));
+        }
+
         static Contact[] Build(string limbs, float overhang, bool weak)
         {
             var result = new List<Contact>();

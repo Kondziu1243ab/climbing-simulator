@@ -5,7 +5,7 @@ namespace ClimbingSim.Core
     /// <summary>The weight of the body: how the hips follow the plan, sag and swing, how the torso leans and the body turns.</summary>
     sealed class BodyMotion
     {
-        const float Gravity = 9.81f, JoltTime = 0.05f;
+        const float Gravity = 9.81f, JoltTime = 0.05f, PushTime = 0.03f;
         const float TurnFrequency = 6f;
         public const float MaxTurn = 60f;
 
@@ -14,7 +14,7 @@ namespace ClimbingSim.Core
         readonly Balance balance;
         readonly Vector3[] tips = new Vector3[4];
         Vector3 jolt, torsoAngles, torsoVelocity;
-        float turnVelocity;
+        float turnVelocity, pushStrength = 1f;
 
         public Vector3 HipsTarget { get; private set; }
         /// <summary>Degrees around the long axis. Below zero the right side leaves the wall.</summary>
@@ -39,7 +39,7 @@ namespace ClimbingSim.Core
                     limb.Tip = body.HangPoint(limb);
                     limb.HangLength = ClimberBody.HangReach(limb);
                 }
-            BuildSkeleton(body.Rotation);
+            BuildSkeleton(body.Rotation, float.PositiveInfinity);
             body.ComOffset = body.Pose.CenterOfMass - body.Hips;
         }
 
@@ -55,12 +55,17 @@ namespace ClimbingSim.Core
             Vector3 target = planner.Plan - body.Up * Mathf.Min(tuning.sag * strain * strain, SpareReach());
             if (body.ActiveLimb < 0 && tuning.hipStick)
                 target += new Vector3(input.Move.x, input.Move.y, 0f) * tuning.hipRange;
+            foreach (LimbData limb in body.Limbs)
+                if (limb.State == LimbState.Placing) target = StayWithTheHold(limb, target);
             HipsTarget = body.ClampToReach(target);
 
             float response = Mathf.Lerp(tuning.bodyResponse, tuning.strainedResponse, strain);
             float damping = Mathf.Lerp(tuning.damping, tuning.unstableDamping, instability);
+            // The body moves only as hard as its holds can take, or it would throw itself off.
+            float pushed = Mathf.Max(0f, balance.Residual - balance.StillResidual);
+            pushStrength = Mathf.Lerp(pushStrength, Mathf.Clamp(1f - pushed / tuning.pushLimit, 0.1f, 1f), 1f - Mathf.Exp(-dt / PushTime));
             Vector3 muscles = Vector3.ClampMagnitude(
-                response * response * (HipsTarget - body.Hips) - 2f * damping * response * body.Velocity, tuning.maxAcceleration);
+                response * response * (HipsTarget - body.Hips) - 2f * damping * response * body.Velocity, tuning.maxAcceleration * pushStrength);
             // Whatever the holds do not provide pulls the body away, once it is more than the tolerance.
             Vector3 deficit = balance.ForceDeficit;
             deficit -= Vector3.ClampMagnitude(deficit, tuning.residualTolerance);
@@ -81,6 +86,16 @@ namespace ClimbingSim.Core
             body.MissingForce *= Mathf.Exp(-dt / Mathf.Max(tuning.reactionTime, 1e-3f));
 
             SwingTorso(acceleration, instability, dt);
+        }
+
+        /// <summary>
+        /// The way to a better place may lead away from a hold that the limb is just taking. The body first lets it take the hold.
+        /// </summary>
+        Vector3 StayWithTheHold(LimbData limb, Vector3 target)
+        {
+            Vector3 offset = body.Hips + body.Root(limb) - body.Target(limb);
+            float distance = offset.magnitude, reach = limb.Reach * 0.95f;
+            return distance <= reach ? target : body.Hips - offset * ((distance - reach) / distance);
         }
 
         /// <summary>The torso lags behind the hips and leans when moments are not balanced.</summary>
@@ -155,16 +170,22 @@ namespace ClimbingSim.Core
             }
 
             // Lean only as far as all limbs still reach.
+            Quaternion Leaning(float part) => Quaternion.Euler(torsoAngles * part) * body.Rotation;
             float amount = 1f;
-            Quaternion torso = Quaternion.Euler(torsoAngles) * body.Rotation;
-            for (int s = 0; s < 8 && !AllReach(torso); s++)
+            if (!AllReach(Leaning(1f)))
             {
-                amount = s == 7 ? 0f : amount * 0.7f;
-                torso = Quaternion.Euler(torsoAngles * amount) * body.Rotation;
+                float high = 1f;
+                amount = 0f;
+                for (int s = 0; s < 8; s++)
+                {
+                    float middle = (amount + high) / 2f;
+                    if (AllReach(Leaning(middle))) amount = middle; else high = middle;
+                }
             }
+            Quaternion torso = Leaning(amount);
             foreach (LimbData limb in body.Limbs)
                 if (limb.State == LimbState.Free) KeepLength(limb, torso, dt);
-            BuildSkeleton(torso);
+            BuildSkeleton(torso, dt);
             body.ComOffset = Vector3.Lerp(body.ComOffset, body.Pose.CenterOfMass - body.Hips, 1f - Mathf.Exp(-5f * dt));
         }
 
@@ -176,10 +197,10 @@ namespace ClimbingSim.Core
             limb.HangVelocity += (limb.Tip - before) / dt;
         }
 
-        void BuildSkeleton(Quaternion torso)
+        void BuildSkeleton(Quaternion torso, float dt)
         {
             for (int i = 0; i < 4; i++) tips[i] = body.Limbs[i].Tip;
-            body.Pose.Build(body.Hips, body.Rotation, torso, tips);
+            body.Pose.Build(body.Hips, body.Rotation, torso, tips, dt);
         }
 
         bool AllReach(Quaternion torso)

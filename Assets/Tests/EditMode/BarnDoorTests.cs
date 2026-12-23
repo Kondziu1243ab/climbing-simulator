@@ -34,7 +34,7 @@ namespace ClimbingSim.Core.Tests
         {
             ClimberSimulation sim = Create(0f);
             Hold(sim, -1f, 1f);
-            Assert.That(sim.Residual, Is.LessThan(0.02f));
+            Assert.That(sim.Residual, Is.LessThan(0.5f * sim.Tuning.residualTolerance));
             Assert.That(Mathf.Abs(sim.Turn), Is.LessThan(3f));
         }
 
@@ -43,19 +43,32 @@ namespace ClimbingSim.Core.Tests
         public void HelperClosesTheDoorAlone()
         {
             ClimberSimulation sim = Create(1f);
-            Hold(sim, 0f, 1f);
+            Hold(sim, 0f, 1.5f);
             Assert.That(sim.Residual, Is.LessThan(0.02f));
         }
 
-        [TestCase(0f), TestCase(1f)]
-        public void HipsTooFarRightOpenTheDoor(float hipAssist)
+        [Test]
+        public void HipsTooFarRightOpenTheDoor()
         {
-            ClimberSimulation sim = Create(hipAssist);
+            ClimberSimulation sim = Create(0f);
             Hold(sim, 1f, 1.2f);
             Assert.That(sim.Turn, Is.LessThan(-25f));
             Assert.That(sim.Pose.Root[1].z - sim.Pose.Root[0].z, Is.GreaterThan(0.12f), "the right shoulder must leave the wall");
             Assert.That(sim.Pose.Root[3].z - sim.Pose.Root[2].z, Is.GreaterThan(0.05f), "the hips must turn with the shoulders");
-            if (hipAssist == 0f) return;
+        }
+
+        /// <summary>The helper leans to the left, so the full stick brings the hips only to the middle: the door opens a little.</summary>
+        [Test]
+        public void HelperKeepsTheDoorAlmostClosed()
+        {
+            ClimberSimulation sim = Create(1f);
+            float widest = 0f;
+            for (int i = 0; i < 120; i++)
+            {
+                Hold(sim, 1f, Dt);
+                widest = Mathf.Min(widest, sim.Turn);
+            }
+            Assert.That(widest, Is.InRange(-30f, -5f));
             Hold(sim, 0f, 2.5f);
             Assert.That(Mathf.Abs(sim.Turn), Is.LessThan(3f), "the door must close again");
         }

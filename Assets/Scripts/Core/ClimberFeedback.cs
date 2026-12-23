@@ -74,7 +74,7 @@ namespace ClimbingSim.Core
         }
 
         /// <summary>A hand that trembles because of a bad angle has its own reason.</summary>
-        float BlamesFeet(ClimberSimulation climber, Limb hand) => tremble[(int)hand] * SmoothStep(0.5f, 0.8f, climber.Quality(hand));
+        float BlamesFeet(ClimberSimulation climber, Limb hand) => tremble[(int)hand] * SmoothStep(0.65f, 0.9f, climber.Quality(hand));
 
         static float SmoothStep(float from, float to, float value)
         {
@@ -87,11 +87,14 @@ namespace ClimbingSim.Core
     /// Trembling, slipping and swaying for the picture only. The simulation knows nothing about it.
     /// Hands and feet stay on their holds, only the limb to blame slides off and comes back. It moves much more than the trembling limb,
     /// because the reason matters more than the suffering.
-    /// Real muscles tremble by 2-6 mm, which is one or two pixels in the game, so here it is a bit more.
     /// </summary>
     public static class FeedbackMotion
     {
-        public const float ElbowTremble = 0.009f, WristTremble = 0.004f, HipSway = 0.035f, HandSlide = 0.045f, FootSlide = 0.08f;
+        /// <summary>Real muscles tremble by 2-6 mm. More looked like a fit, not like effort.</summary>
+        public const float ElbowTremble = 0.006f, WristTremble = 0.003f;
+        /// <summary>A foot slips visibly. A hand only creeps on its hold: a longer way looked like letting go.</summary>
+        public const float HandSlide = 0.015f, FootSlide = 0.08f;
+        public const float HipSway = 0.035f;
 
         public static void Tremble(SkeletonPose pose, ClimberFeedback feedback, float time)
         {
@@ -99,6 +102,8 @@ namespace ClimbingSim.Core
             {
                 float amount = feedback.Tremble((Limb)i);
                 if (amount <= 0f) continue;
+                // Faint at first and clear close to the limit. It also hides the flicker of a load that only touches the threshold.
+                amount *= amount;
                 pose.Middle[i] += Shake(time, i) * (ElbowTremble * amount);
                 pose.End[i] += Shake(time + 0.031f, i + 4) * (WristTremble * amount);
             }

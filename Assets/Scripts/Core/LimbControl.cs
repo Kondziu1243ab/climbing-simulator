@@ -33,6 +33,8 @@ namespace ClimbingSim.Core
             body.ActiveLimb = next;
             body.Aim = limb.Tip;
             body.Aim.z = 0f;
+            body.Goal = body.Aim;
+            body.Aimed = -1;
             // The others need a moment to take over this load, so the body drops and swings.
             if (limb.State == LimbState.Planted) body.MissingForce += limb.Force;
             limb.State = LimbState.Moving;
@@ -89,11 +91,17 @@ namespace ClimbingSim.Core
             float allowed = lead > 0f ? lead : Mathf.Max(0f, ahead.magnitude - 1.5f * dt);
             body.Aim = reachable + Vector3.ClampMagnitude(ahead, allowed);
             FindCandidate(limb, root, reachable);
+            // The magnet works for the body as well. Otherwise it stops with the aim, a few centimetres short of the hold.
+            // An aim that has run ahead of the hold means that the player wants to go on.
+            int meant = Candidate >= 0 ? Candidate : OutOfReach;
+            body.Aimed = meant >= 0 && (body.Holds[meant].Position - body.Aim).magnitude <= tuning.magnetRadius ? meant : -1;
+            body.Goal = body.Aimed >= 0 ? body.Holds[body.Aimed].Position : body.Aim;
 
             Vector3 tip = reachable;
             if (Candidate >= 0) tip = Vector3.Lerp(reachable, body.Holds[Candidate].Position, 0.35f);
             tip.z = ClimberBody.Hover;
-            limb.Tip = Vector3.MoveTowards(limb.Tip, ClimberBody.ClampToSphere(tip, root, reach), tuning.placeSpeed * dt);
+            tip = ClimberBody.ClampToSphere(PastTheJoint(limb.Id, tip, root), root, reach);
+            limb.Tip = Vector3.MoveTowards(limb.Tip, tip, tuning.placeSpeed * dt);
         }
 
         void Place(LimbData limb, Vector3 root, float reach, float dt)
@@ -143,6 +151,15 @@ namespace ClimbingSim.Core
             foreach (LimbData limb in body.Limbs)
                 if (limb != except && limb.Hold == hold) return true;
             return false;
+        }
+
+        // A foot lifted past the hip goes around it on its own side, because no leg can fold much closer than it rests.
+        static Vector3 PastTheJoint(Limb limb, Vector3 point, Vector3 root)
+        {
+            Vector3 from = point - root;
+            float fold = 0.9f * BodyModel.Fold(limb), aside = Mathf.Sqrt(Mathf.Max(0f, fold * fold - from.y * from.y - from.z * from.z));
+            if (Mathf.Abs(from.x) < aside) point.x = root.x + limb.Side() * aside;
+            return point;
         }
 
         // Keeps a point on the wall within reach by moving it in the plane of the wall.

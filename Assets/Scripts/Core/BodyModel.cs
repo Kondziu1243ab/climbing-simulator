@@ -25,9 +25,9 @@ namespace ClimbingSim.Core
         public const float ShoulderHalfWidth = 0.19f, HipHalfWidth = 0.09f;
         public const float ArmReach = UpperArm + Forearm + Hand, LegReach = Thigh + Shank + Foot;
         public const float ArmFold = 0.15f, LegFold = 0.30f;
-        /// <summary>Smallest angle inside the elbow and the knee, in degrees.</summary>
         /// <summary>Part of the full length at which an arm or a leg counts as straight.</summary>
         public const float Straight = 0.995f;
+        /// <summary>Smallest angle inside the elbow and the knee, in degrees.</summary>
         public const float MinElbowAngle = 35f, MinKneeAngle = 30f;
         /// <summary>Elbows and knees do not enter the wall.</summary>
         public const float JointClearance = 0.05f;
@@ -50,6 +50,13 @@ namespace ClimbingSim.Core
     /// <summary>Joint positions in wall space.</summary>
     public sealed class SkeletonPose
     {
+        /// <summary>How strongly the chest and the head push an elbow away (per square metre).</summary>
+        const float ChestWeight = 600f;
+        /// <summary>Elbows, knees and wrists turn at most this fast (degrees per second), and need this long to settle.</summary>
+        const float JointSpeed = 360f, JointTime = 0.1f;
+        /// <summary>An elbow pushed by the wall may turn faster.</summary>
+        const float PushedByWall = 2f;
+
         public Vector3 Hips, Neck, HeadTop, CenterOfMass;
         /// <summary>Where the belly points: at the wall, unless the body is turned.</summary>
         public Vector3 Facing = Vector3.back;
@@ -74,34 +81,6 @@ namespace ClimbingSim.Core
             {
                 Root[i] = Vector3.Lerp(a.Root[i], b.Root[i], t); Middle[i] = Vector3.Lerp(a.Middle[i], b.Middle[i], t);
                 End[i] = Vector3.Lerp(a.End[i], b.End[i], t); Tip[i] = Vector3.Lerp(a.Tip[i], b.Tip[i], t);
-            }
-        }
-
-        /// <summary>
-        /// For the picture only: a strongly bent limb can change the side of its elbow or wrist in one step,
-        /// so here it swings over. Bones keep their length.
-        /// </summary>
-        /// <param name="shown">The pose from the previous frame.</param>
-        public void LimitJointSwing(SkeletonPose shown, float maxDegrees)
-        {
-            float limit = maxDegrees * Mathf.Deg2Rad;
-            for (int i = 0; i < 4; i++)
-            {
-                float upper = Vector3.Distance(Root[i], Middle[i]), lower = Vector3.Distance(Middle[i], End[i]);
-                Vector3 bend = Vector3.ProjectOnPlane(Middle[i] - Root[i], End[i] - Root[i]);
-                Vector3 end = Tip[i] + Vector3.RotateTowards(shown.End[i] - shown.Tip[i], End[i] - Tip[i], limit, 1f);
-                float distance = Vector3.Distance(Root[i], end);
-                // Halfway through its turn the wrist can be out of reach of the arm. Then it turns at once.
-                if (distance < upper + lower && distance > Mathf.Abs(upper - lower) + 0.02f) End[i] = end;
-
-                Vector3 axis = End[i] - Root[i], last = Vector3.ProjectOnPlane(shown.Middle[i] - shown.Root[i], axis);
-                bend = Vector3.ProjectOnPlane(bend, axis);
-                if (bend.sqrMagnitude < 1e-8f) bend = last;
-                if (last.sqrMagnitude > 1e-6f) bend = Vector3.RotateTowards(last.normalized, bend.normalized, limit, 0f);
-                distance = axis.magnitude;
-                float along = (upper * upper - lower * lower + distance * distance) / (2f * distance);
-                Middle[i] = Root[i] + axis / distance * along
-                    + Vector3.ProjectOnPlane(bend, axis).normalized * Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
             }
         }
 
@@ -141,92 +120,128 @@ namespace ClimbingSim.Core
         }
 
         /// <summary>Solves both arms and legs and the centre of mass from the hips, their turn, torso rotation and limb tips.</summary>
-        public void Build(Vector3 hips, Quaternion body, Quaternion torso, Vector3[] tips)
+        /// <param name="dt">Time since the last pose. Elbows, knees and wrists go on from there. Without it the pose is a new one.</param>
+        public void Build(Vector3 hips, Quaternion body, Quaternion torso, Vector3[] tips, float dt = float.PositiveInfinity)
         {
             Hips = hips;
             Facing = body * Vector3.back;
             Neck = hips + torso * new Vector3(0f, BodyModel.Torso, 0f);
             HeadTop = Neck + Quaternion.Slerp(body, torso, 0.5f) * new Vector3(0f, BodyModel.Head, 0f);
-            for (int i = 0; i < 4; i++) SolveLimb((Limb)i, hips + torso * BodyModel.Root((Limb)i), tips[i], body);
+            for (int i = 0; i < 4; i++) SolveLimb((Limb)i, hips + torso * BodyModel.Root((Limb)i), tips[i], body, dt);
             CenterOfMass = ComputeCenterOfMass();
         }
 
-        void SolveLimb(Limb limb, Vector3 root, Vector3 tip, Quaternion body)
+        void SolveLimb(Limb limb, Vector3 root, Vector3 tip, Quaternion body, float dt)
         {
             int i = (int)limb;
             bool hand = limb.IsHand();
             float upper = hand ? BodyModel.UpperArm : BodyModel.Thigh;
             float lower = hand ? BodyModel.Forearm : BodyModel.Shank;
             float tipLength = hand ? BodyModel.Hand : BodyModel.Foot;
+            Vector3 lastBend = Middle[i] - Root[i], lastTip = End[i] - Tip[i];
+            Vector3 toRoot = root - tip;
+            float whole = toRoot.magnitude;
+            toRoot /= whole;
 
-            // The wrist hangs below the hold and the heel sits off the wall. Near full reach both line up with the limb.
-            Vector3 toRoot = (root - tip).normalized;
-            Vector3 rest = (hand ? new Vector3(0f, -0.8f, 0.6f) : new Vector3(0f, 0.35f, 0.95f)).normalized;
-            Vector3 end = tip + rest * tipLength;
-            float reach = (upper + lower) * BodyModel.Straight, whole = (root - tip).magnitude;
-            if ((root - end).magnitude > reach)
-            {
-                // Exactly as far as needed. In steps, the elbow of an almost straight arm would jump by centimetres.
-                float needed = Mathf.Acos(Mathf.Clamp((whole * whole + tipLength * tipLength - reach * reach) / (2f * whole * tipLength), -1f, 1f));
-                end = tip + Vector3.RotateTowards(toRoot, rest, needed, 0f) * tipLength;
-            }
+            // The wrist hangs below the hold, or rises above it when the arm presses from above. The heel sits off the wall.
+            float above = hand ? Mathf.InverseLerp(-0.4f, 0.6f, toRoot.y) : 0f;
+            Vector3 rest = hand ? new Vector3(0f, Mathf.Lerp(-0.8f, 0.3f, above), Mathf.Lerp(0.6f, 0.95f, above)) : new Vector3(0f, 0.35f, 0.95f);
+            // A stretched limb pulls them into its line, a folded one pushes them away from the body.
+            float fold = (hand ? BodyModel.MinElbowAngle : BodyModel.MinKneeAngle) * Mathf.Deg2Rad;
+            float narrow = Opening(Mathf.Sqrt(upper * upper + lower * lower - 2f * upper * lower * Mathf.Cos(fold)));
+            float wide = Opening((upper + lower) * BodyModel.Straight);
+            float Opening(float length) =>
+                Mathf.Acos(Mathf.Clamp((whole * whole + tipLength * tipLength - length * length) / (2f * whole * tipLength), -1f, 1f));
+            Vector3 Fit(Vector3 way) => Quaternion.AngleAxis(
+                Mathf.Clamp(Vector3.Angle(toRoot, way), narrow * Mathf.Rad2Deg, wide * Mathf.Rad2Deg), Vector3.Cross(toRoot, way)) * toRoot;
+            Vector3 along = Fit(rest);
+            if (lastTip.sqrMagnitude > 1e-6f) along = Fit(Vector3.RotateTowards(lastTip.normalized, along, Swing(dt), 0f));
 
-            // A joint bends only so far. Then the wrist or the heel has to turn away from the body, along the wall.
-            float angle = (hand ? BodyModel.MinElbowAngle : BodyModel.MinKneeAngle) * Mathf.Deg2Rad;
-            float closest = Mathf.Sqrt(upper * upper + lower * lower - 2f * upper * lower * Mathf.Cos(angle));
-            Vector3 away = new Vector3(-toRoot.x, -toRoot.y - 0.01f, 0f).normalized;
-            away.z = 0.1f;
-            if ((root - end).magnitude < closest)
-            {
-                Vector3 Turned(float part) => tip + Vector3.Slerp(rest, away.normalized, part) * tipLength;
-                const float step = 0.05f;
-                float high = step;
-                while (high < 1f && (root - Turned(high)).magnitude < closest) high += step;
-                float low = high - step;
-                for (int s = 0; s < 8; s++)
-                {
-                    float middle = (low + high) / 2f;
-                    if ((root - Turned(middle)).magnitude < closest) low = middle; else high = middle;
-                }
-                end = Turned(Mathf.Min(high, 1f));
-            }
-
-            Vector3 hint = body * (hand ? new Vector3(limb.Side() * 0.6f, -0.7f, 0.5f) : new Vector3(limb.Side() * 0.8f, 0.3f, 1f));
             Root[i] = root;
-            End[i] = end;
             Tip[i] = tip;
-            Middle[i] = TwoBone(root, end, upper, lower, hint);
-            if (hand) Middle[i] = KeepOutOfTorso(root, Middle[i], end, limb.Side());
+            End[i] = tip + along * tipLength;
+            // Down and outwards. An elbow above a low hand points back as well, a knee points away from the wall.
+            Vector3 hint = body * (hand
+                ? new Vector3(limb.Side() * 0.6f, -0.8f, 0.5f * Mathf.Clamp01(toRoot.y))
+                : new Vector3(limb.Side() * 0.8f, 0.3f, 1f));
+            Middle[i] = SolveJoint(root, End[i], upper, lower, hint.normalized, lastBend, dt, hand);
         }
 
+        static float Swing(float dt) => Mathf.Min(JointSpeed * Mathf.Deg2Rad * dt, 2f * Mathf.PI);
+
         /// <summary>
-        /// A hand on the other side of the body would pull the elbow through the chest. The elbow then swings
-        /// outwards and up around the line of the arm, only as far as needed.
+        /// Position of the elbow or the knee. It can turn around the line of the limb: it sinks towards the hint, it never enters
+        /// the wall and an elbow keeps out of the chest and the head. It goes on from its last place to the nearest good one,
+        /// so a better place on the other side does not make it jump.
         /// </summary>
-        Vector3 KeepOutOfTorso(Vector3 shoulder, Vector3 elbow, Vector3 wrist, float side)
+        Vector3 SolveJoint(Vector3 root, Vector3 end, float upper, float lower, Vector3 hint, Vector3 last, float dt, bool elbow)
         {
-            float clearance = ArmClearance(elbow, wrist);
-            if (clearance >= BodyModel.TorsoClearance) return elbow;
-            const float step = 10f;
-            Vector3 axis = (wrist - shoulder).normalized, center = shoulder + axis * Vector3.Dot(elbow - shoulder, axis), arm = elbow - center;
-            Vector3 At(float angle) => center + Quaternion.AngleAxis(-side * angle, axis) * arm;
-            float best = 0f;
-            for (float angle = step; angle <= 180f; angle += step)
+            Vector3 line = end - root;
+            // Close to full length 1 mm of the limb moves the joint by 2 cm. A straight limb therefore keeps its last bend and its bones give a little.
+            float length = line.magnitude;
+            float distance = Mathf.Clamp(length, Mathf.Abs(upper - lower) + 1e-3f, (upper + lower) * BodyModel.Straight);
+            Vector3 axis = line / Mathf.Max(length, 1e-5f);
+            float part = (upper * upper - lower * lower + distance * distance) / (2f * distance);
+            float height = Mathf.Sqrt(Mathf.Max(0f, upper * upper - part * part));
+            // Both bones share what a fully straight limb is longer.
+            Vector3 center = root + axis * (part * Mathf.Max(1f, length / distance));
+
+            // Angles are counted from the side turned away from the wall. Up to the limit the joint stays in front of the wall.
+            Vector3 off = Vector3.ProjectOnPlane(Vector3.forward, axis);
+            float slope = off.magnitude;
+            off = slope > 1e-3f ? off / slope : Vector3.ProjectOnPlane(Vector3.up, axis).normalized;
+            Vector3 side = Vector3.Cross(axis, off);
+            float limit = Mathf.Acos(Mathf.Clamp((BodyModel.JointClearance - center.z) / Mathf.Max(height * slope, 1e-5f), -1f, 1f));
+            bool open = limit > Mathf.PI - 1e-3f;
+            float AngleOf(Vector3 way) => Mathf.Atan2(Vector3.Dot(way, side), Vector3.Dot(way, off));
+            Vector3 At(float angle) => off * Mathf.Cos(angle) + side * Mathf.Sin(angle);
+            float Bound(float angle) => open ? angle : Mathf.Clamp(angle, -limit, limit);
+            float Cost(float angle)
             {
-                Vector3 turned = At(angle);
-                if (turned.z < BodyModel.JointClearance) continue;
-                float now = ArmClearance(turned, wrist);
-                if (now > clearance) { clearance = now; best = angle; }
-                if (now < BodyModel.TorsoClearance) continue;
-                float low = angle - step, high = angle;
-                for (int i = 0; i < 8; i++)
-                {
-                    float middle = (low + high) / 2f;
-                    if (ArmClearance(At(middle), wrist) < BodyModel.TorsoClearance) low = middle; else high = middle;
-                }
-                return At(high);
+                Vector3 way = At(angle);
+                float cost = -Vector3.Dot(way, hint);
+                if (!elbow) return cost;
+                float inside = Mathf.Max(0f, BodyModel.TorsoClearance - ArmClearance(center + way * height, end));
+                return cost + ChestWeight * inside * inside;
             }
-            return At(best);
+
+            const float step = 5f * Mathf.Deg2Rad;
+            float swing = Swing(dt), start, lowest, pushed = 0f;
+            if (swing < Mathf.PI && Vector3.ProjectOnPlane(last, axis).sqrMagnitude > 1e-8f)
+            {
+                float now = AngleOf(last);
+                lowest = Cost(start = Bound(now));
+                // The wall comes closer than the elbow can get out of its way. For a moment it goes into its clearance.
+                pushed = now - start;
+                pushed -= Mathf.Clamp(pushed, -PushedByWall * swing, PushedByWall * swing);
+            }
+            else
+            {
+                // A new pose starts in the best place of all.
+                start = 0f;
+                lowest = float.MaxValue;
+                for (float angle = -limit; angle <= limit; angle += step)
+                {
+                    float cost = Cost(angle);
+                    if (cost >= lowest) continue;
+                    lowest = cost;
+                    start = angle;
+                }
+            }
+
+            // Downhill to the nearest lowest place.
+            float wanted = start, stride = Cost(Bound(start + step)) < Cost(Bound(start - step)) ? step : -step;
+            for (int k = 0; k < 36; k++)
+            {
+                float next = Bound(wanted + stride), cost = Cost(next);
+                if (cost >= lowest) break;
+                lowest = cost;
+                wanted = next;
+            }
+            float before = Cost(wanted - step), after = Cost(wanted + step), bend = before - 2f * lowest + after;
+            if (bend > 1e-6f) wanted = Bound(wanted + Mathf.Clamp(0.5f * step * (before - after) / bend, -step, step));
+
+            return center + At(start + pushed + Mathf.Clamp((wanted - start) * (1f - Mathf.Exp(-dt / JointTime)), -swing, swing)) * height;
         }
 
         /// <summary>Distance from the elbow and the upper half of the forearm to the middle line of the torso.</summary>
@@ -235,38 +250,8 @@ namespace ClimbingSim.Core
 
         float DistanceToTorso(Vector3 point)
         {
-            Vector3 spine = Neck - Hips;
+            Vector3 spine = HeadTop - Hips;
             return Vector3.Distance(point, Hips + spine * Mathf.Clamp01(Vector3.Dot(point - Hips, spine) / spine.sqrMagnitude));
-        }
-
-        /// <summary>Position of the elbow or knee.</summary>
-        public static Vector3 TwoBone(Vector3 root, Vector3 end, float upper, float lower, Vector3 hint)
-        {
-            Vector3 line = end - root;
-            // Close to full length 1 mm of the limb moves the joint by 2 cm. A straight limb therefore keeps its last bend and its bones give a little.
-            float distance = Mathf.Clamp(line.magnitude, Mathf.Abs(upper - lower) + 1e-3f, (upper + lower) * BodyModel.Straight);
-            Vector3 dir = line.sqrMagnitude > 1e-10f ? line.normalized : Vector3.down;
-            float along = (upper * upper - lower * lower + distance * distance) / (2f * distance);
-            float height = Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
-            Vector3 bend = hint - dir * Vector3.Dot(hint, dir);
-            if (bend.sqrMagnitude < 1e-6f) bend = Vector3.forward - dir * dir.z;
-            bend.Normalize();
-            // Both bones share what a fully straight limb is longer.
-            Vector3 center = root + dir * (along * Mathf.Max(1f, line.magnitude / distance));
-            // Turn the joint around the line of the limb only as much as needed to stay in front of the wall.
-            float need = height > 1e-4f ? (BodyModel.JointClearance - center.z) / height : -1f;
-            if (bend.z < need)
-            {
-                Vector3 away = (Vector3.forward - dir * dir.z).normalized;
-                float turn = Vector3.SignedAngle(bend, away, dir), low = 0f, high = 1f;
-                for (int i = 0; i < 10; i++)
-                {
-                    float middle = (low + high) / 2f;
-                    if ((Quaternion.AngleAxis(turn * middle, dir) * bend).z < need) low = middle; else high = middle;
-                }
-                bend = Quaternion.AngleAxis(turn * high, dir) * bend;
-            }
-            return center + bend * height;
         }
 
         Vector3 ComputeCenterOfMass()

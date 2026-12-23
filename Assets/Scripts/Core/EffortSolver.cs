@@ -22,6 +22,8 @@ namespace ClimbingSim.Core
     {
         public const int MaxContacts = 4;
         const double K = 50.0;
+        // Balanced bodies need less than 0.25.
+        const double MaxLambda = 0.5;
         const int N = MaxContacts * 3;
 
         readonly double[] x = new double[N], xNext = new double[N], y = new double[N], grad = new double[N];
@@ -42,7 +44,8 @@ namespace ClimbingSim.Core
             int outer = 10, int inner = 50, bool warmStart = false)
         {
             if (count > MaxContacts) throw new ArgumentOutOfRangeException(nameof(count));
-            if (!warmStart) Reset();
+            if (warmStart) LimitLambda();
+            else Reset();
             b[0] = demand.x; b[1] = demand.y; b[2] = demand.z;
 
             double maxWeight = 0;
@@ -104,6 +107,19 @@ namespace ClimbingSim.Core
         {
             Array.Clear(x, 0, N);
             Array.Clear(lambda, 0, 6);
+        }
+
+        /// <summary>
+        /// The multipliers grow for as long as balance is missing. Without a limit a warm start would go on reporting that
+        /// long after the body has found its balance again.
+        /// </summary>
+        void LimitLambda()
+        {
+            double square = 0;
+            for (int j = 0; j < 6; j++) square += lambda[j] * lambda[j];
+            if (square <= MaxLambda * MaxLambda) return;
+            double shrink = MaxLambda / Math.Sqrt(square);
+            for (int j = 0; j < 6; j++) lambda[j] *= shrink;
         }
 
         /// <summary>Starts this solver from another one's solution (probing poses near the current one).</summary>

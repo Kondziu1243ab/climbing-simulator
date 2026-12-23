@@ -5,12 +5,13 @@ using UnityEngine;
 namespace ClimbingSim.Game
 {
     /// <summary>Colours the holds: which are taken, which one comes next, and how well they suit the body. Also shows the aim.
-    /// Outlines are visible through the body: of the next hold, and of every hold in trouble. Red marks the reason, yellow the limb that suffers.</summary>
+    /// Outlines are visible through the body: of the next hold, and a red one of the hold that is the reason of a trouble.
+    /// The limb that suffers has only its trembling: a second outline looked like a gauge of stamina.</summary>
     [DefaultExecutionOrder(20)]
     public sealed class HoldHighlight : MonoBehaviour
     {
         static readonly Color Good = new Color(0.2f, 0.85f, 0.35f), Bad = new Color(0.9f, 0.15f, 0.1f);
-        static readonly Color Strained = new Color(1f, 0.82f, 0.15f), TooFar = new Color(0.08f, 0.08f, 0.09f);
+        static readonly Color TooFar = new Color(0.08f, 0.08f, 0.09f);
 
         [SerializeField] Climber climber;
         [SerializeField] Material aimMaterial, outlineMaterial;
@@ -79,15 +80,14 @@ namespace ClimbingSim.Game
 
         void ShowTrouble(Limb limb, ClimberSimulation sim, Board board)
         {
-            float tremble = climber.Feedback.Tremble(limb), slip = climber.Feedback.Slip(limb), strength = Mathf.Max(tremble, slip);
             LineRenderer line = trouble[(int)limb];
             // A weak signal has no outline: pale circles everywhere would hide the one that matters.
-            float visible = Mathf.InverseLerp(0.25f, 0.6f, strength);
+            float visible = Mathf.InverseLerp(0.25f, 0.6f, climber.Feedback.Slip(limb));
             line.enabled = climber.FeedbackSettings.Outline && visible > 0f && sim.State(limb) == LimbState.Planted;
             if (!line.enabled) return;
-            Color color = Color.Lerp(Strained, Bad, slip / strength);
+            Color color = Bad;
             color.a = visible;
-            Outline(line, board, board.Holds[sim.HoldOf(limb)], color, OutlineRadius * (1f + 0.08f * tremble * Mathf.Sin(Time.time * 55f)));
+            Outline(line, board, board.Holds[sim.HoldOf(limb)], color, OutlineRadius);
         }
 
         static void Outline(LineRenderer line, Board board, Hold hold, Color color, float radius)

@@ -8,14 +8,11 @@ namespace ClimbingSim.Game
     [DefaultExecutionOrder(-10)]
     public sealed class Climber : MonoBehaviour
     {
-        const float JointSwing = 720f;  // degrees per second
-
         [SerializeField] Board[] boards;
         // Not saved in the scene: old values there would silently override the ones in code.
         readonly ClimberTuning tuning = new ClimberTuning();
 
         readonly SkeletonPose previous = new SkeletonPose(), current = new SkeletonPose();
-        readonly SkeletonPose shown = new SkeletonPose();
         int boardIndex, seenGrabs;
 
         public ClimberControls Controls { get; private set; }
@@ -51,7 +48,6 @@ namespace ClimbingSim.Game
             previous.CopyFrom(Simulation.Pose);
             current.CopyFrom(Simulation.Pose);
             SmoothPose.CopyFrom(current);
-            shown.CopyFrom(current);
             Attempt++;
         }
 
@@ -83,11 +79,7 @@ namespace ClimbingSim.Game
             Controls.Rumble(0.07f);
         }
 
-        void LateUpdate()
-        {
+        void LateUpdate() =>
             SmoothPose.SetLerp(previous, current, Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime));
-            SmoothPose.LimitJointSwing(shown, JointSwing * Time.deltaTime);
-            shown.CopyFrom(SmoothPose);
-        }
     }
 }

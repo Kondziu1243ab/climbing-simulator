@@ -40,7 +40,10 @@ namespace ClimbingSim.Core.Tests
             Assert.That(smears.HandUse, Is.GreaterThan(1.8f * steps.HandUse));
         }
 
-        /// <summary>One second per move in the air, as in test_boards.py. Python falls in move 6.</summary>
+        /// <summary>
+        /// One second per move in the air, as in test_boards.py. Python falls in move 6. Here the body moves over the foot that
+        /// still holds and straightens the arm, so the hands last longer, but never to the top.
+        /// </summary>
         [TestCase(0.7f), TestCase(1f), TestCase(1.3f)]
         public void TiredHandsLetGoOnSmearsButNotOnFootholds(float airTime)
         {
@@ -48,7 +51,7 @@ namespace ClimbingSim.Core.Tests
             TestContext.WriteLine($"P1 {steps.Report}\nP3 {smears.Report}");
             Assert.That(steps.Report.ReachedTop, Is.True);
             Assert.That(steps.Report.GraceUsed, Is.LessThan(0.05f));
-            Assert.That(smears.Report.FallMove + 1, Is.InRange(4, 8));
+            Assert.That(smears.Report.FallMove + 1, Is.InRange(4, smears.Report.Moves - 4));
         }
 
         struct Ascent { public AutoClimberReport Report; public float HandUse; }

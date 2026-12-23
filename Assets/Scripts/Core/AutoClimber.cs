@@ -109,6 +109,8 @@ namespace ClimbingSim.Core
             settleTime += dt;
             const float rounding = 1e-4f;
             if (settleTime + rounding < settle || moveTime + rounding < Mathf.Max(pace, move.RestSeconds)) return;
+            // Nobody lets go of the next hold before this one holds. The simulation gives up a hold that stays out of reach.
+            if (sim.State(move.Limb) == LimbState.Placing) return;
             if (move.Hold >= 0)
             {
                 if (sim.HoldOf(move.Limb) == move.Hold && sim.State(move.Limb) == LimbState.Planted) Report.Done++;

@@ -42,7 +42,7 @@ namespace ClimbingSim.Core
                 limb.Force = Vector3.zero;
                 limb.Use = limb.Slip = 0f;
                 if (limb.State != LimbState.Planted) continue;
-                contacts[count] = body.ContactOf(limb, body.Hips);
+                contacts[count] = body.ContactOf(limb, body.Hips + body.Root(limb));
                 limb.Quality = contacts[count].Capacity / body.Holds[limb.Hold].Capacity;
                 holding[count++] = limb;
             }

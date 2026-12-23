@@ -19,6 +19,8 @@ namespace ClimbingSim.Core
         public float unstableDamping = 0.3f;
         /// <summary>A faster body would throw itself off weak holds.</summary>
         public float maxAcceleration = 3f;
+        /// <summary>Balance (BW) that a push of the body may cost. It has to stay below the tolerance, or the body throws itself off.</summary>
+        public float pushLimit = 0.06f;
         public float reactionTime = 0.12f;
         public float sag = 0.05f;
         public float torsoSwing = 1f;
@@ -36,6 +38,18 @@ namespace ClimbingSim.Core
         public float hipAssist = 1f;
         public float residualWeight = 20f;
         public float reachWeight = 1000f;
+        /// <summary>What a bent leg costs under load. Without it a crouch is as good as standing.</summary>
+        public float legEffort = 1f;
+        /// <summary>What a bent arm costs as its hold gets to the limit. Without it a hand with the whole body on it stays bent as if it held nothing.</summary>
+        public float armEffort = 1f;
+        /// <summary>A hand closer to its shoulder than this leaves no room for the elbow (m).</summary>
+        public float armRoom = 0.36f;
+        public float armRoomWeight = 10f;
+        /// <summary>Hips closer to the wall than this press the elbows into the wall or up over the shoulders (m).</summary>
+        public float wallRoom = 0.30f;
+        public float wallRoomWeight = 15f;
+        /// <summary>How much a body gets ready to let go of any one limb. A limb on its way to a hold counts as if it already held it.</summary>
+        public float readyWeight = 8f;
         /// <summary>On hard holds the hips do not hang lower than they have to, because one arm could not lift them again.</summary>
         public float heightWeight = 1.2f;
         /// <summary>Missing balance (BW) that still counts as holding on.</summary>

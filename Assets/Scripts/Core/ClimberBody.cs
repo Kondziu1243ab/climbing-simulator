@@ -50,6 +50,10 @@ namespace ClimbingSim.Core
         /// <summary>Limb whose button is held, or -1, and the point it is steered to.</summary>
         public int ActiveLimb = -1;
         public Vector3 Aim;
+        /// <summary>What the body goes to: the hold under the aim, even if the limb cannot reach it yet, or else the aim.</summary>
+        public Vector3 Goal;
+        /// <summary>The hold under the aim, or -1.</summary>
+        public int Aimed = -1;
         /// <summary>Load of limbs that have just let go and that the others have not taken over yet.</summary>
         public Vector3 MissingForce;
 
@@ -73,13 +77,18 @@ namespace ClimbingSim.Core
             }
         }
 
+        public bool HandsPlanted => Limbs[0].State == LimbState.Planted && Limbs[1].State == LimbState.Planted;
+
         public bool HandsHeld => Limbs[0].State != LimbState.Free && Limbs[1].State != LimbState.Free;
 
-        /// <summary>Shoulder or hip joint relative to the hips, turned with the body.</summary>
+        /// <summary>The hold that a limb has or is about to have, or -1.</summary>
+        public int NextHold(LimbData limb) => limb.State == LimbState.Moving ? Aimed : limb.Hold;
+
+        /// <summary>Shoulder or hip joint relative to the hips, turned with the body, with an upright torso.</summary>
         public Vector3 Root(LimbData limb) => Rotation * BodyModel.Root(limb.Id);
 
-        /// <summary>Where a limb that is not free belongs: at the aim or on its hold.</summary>
-        public Vector3 Target(LimbData limb) => limb.State == LimbState.Moving ? Aim : Holds[limb.Hold].Position;
+        /// <summary>Where a limb that is not free belongs: at its goal or on its hold.</summary>
+        public Vector3 Target(LimbData limb) => limb.State == LimbState.Moving ? Goal : Holds[limb.Hold].Position;
 
         public static float HangReach(LimbData limb) => limb.Reach * HangLength;
 
@@ -91,11 +100,13 @@ namespace ClimbingSim.Core
             return point;
         }
 
-        /// <summary>What the hold of this limb would give with the hips in this place.</summary>
-        public Contact ContactOf(LimbData limb, Vector3 hips)
+        /// <summary>What the hold of this limb would give with the shoulder or the hip joint in this place.</summary>
+        public Contact ContactOf(LimbData limb, Vector3 root) => ContactOf(limb, limb.Hold, root);
+
+        public Contact ContactOf(LimbData limb, int hold, Vector3 root)
         {
-            HoldData h = Holds[limb.Hold];
-            Vector3 axis = h.Position - (hips + Root(limb));
+            HoldData h = Holds[hold];
+            Vector3 axis = h.Position - root;
             float q = GripQuality.Evaluate(h.Direction, h.Friction, limb.Id.IsHand() ? axis : -axis);
             return new Contact { Position = h.Position, Direction = h.Direction, Friction = h.Friction, Capacity = h.Capacity * q };
         }

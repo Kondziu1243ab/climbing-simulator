@@ -129,6 +129,7 @@ namespace ClimbingSim.Game
             Slider("Tłumienie", ref t.damping, 0.1f, 1.5f);
             Slider("Tłumienie bez zapasu", ref t.unstableDamping, 0.05f, 1.5f);
             Slider("Maks. przyspieszenie", ref t.maxAcceleration, 1f, 20f);
+            Slider("Ile równowagi kosztuje pchanie", ref t.pushLimit, 0.02f, 0.2f);
             Slider("Czas reakcji [s]", ref t.reactionTime, 0f, 0.4f);
             Slider("Opadanie [m]", ref t.sag, 0f, 0.4f);
             Slider("Bujanie tułowia", ref t.torsoSwing, 0f, 3f);
@@ -141,6 +142,13 @@ namespace ClimbingSim.Game
             Slider("Waga równowagi", ref t.residualWeight, 0f, 60f);
             Slider("Waga zasięgu", ref t.reachWeight, 0f, 3000f);
             Slider("Waga wysokości bioder", ref t.heightWeight, 0f, 4f);
+            Slider("Koszt zgiętej nogi", ref t.legEffort, 0f, 4f);
+            Slider("Koszt zgiętej ręki pod ciężarem", ref t.armEffort, 0f, 4f);
+            Slider("Miejsce między barkiem a dłonią [m]", ref t.armRoom, 0f, 0.5f);
+            Slider("Waga miejsca dla ręki", ref t.armRoomWeight, 0f, 40f);
+            Slider("Miejsce między biodrami a ścianą [m]", ref t.wallRoom, 0.2f, 0.5f);
+            Slider("Waga miejsca przy ścianie", ref t.wallRoomWeight, 0f, 60f);
+            Slider("Gotowość do ruchu", ref t.readyWeight, 0f, 16f);
             Slider("Tolerancja równowagi", ref t.residualTolerance, 0f, 0.3f);
             Header("Sygnały dla gracza");
             FeedbackSettings signals = climber.FeedbackSettings;
