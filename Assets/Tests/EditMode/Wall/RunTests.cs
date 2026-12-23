@@ -38,8 +38,9 @@ namespace ClimbingSim.Core.Tests
             {
                 TestContext.WriteLine(climb);
                 Assert.That(climb.Damage, Is.Null);
+                Assert.That(climb.BadJoint, Is.Null, climb.ToString());
                 Assert.That(climb.JointJump, Is.LessThan(0.05f), climb.ToString());
-                Assert.That(climb.ElbowThrows, Is.LessThanOrEqualTo(3), climb.ToString());
+                Assert.That(climb.ElbowThrows, Is.LessThanOrEqualTo(1), climb.ToString());
                 Assert.That(climb.ElbowToTorso, Is.GreaterThan(0.13f), "elbow inside the torso");
             }
         }

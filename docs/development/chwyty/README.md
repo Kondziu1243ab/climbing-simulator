@@ -8,7 +8,7 @@ Każdy chwyt w grze ma tu kartę: jak wygląda, jak się go łapie, jakie ma lic
 ## Wszystkie chwyty
 
 To jedyna tabela z liczbami w dokumentacji. Test porównuje ją z grą (`HoldCatalog`) i z modelem w Pythonie (`modele/chwyty.py`).
-Dziś to siedem typów startowych. Siedem kolejnych ma już karty i czeka na decyzję właściciela: [lista w planie 4.1](../../plans/etap-4/4.1-research-chwytow.md#propozycja-listy).
+Dziś to siedem typów startowych. Siedem kolejnych ma już karty i wchodzi do gry grupa po grupie: [zatwierdzona lista](../../plans/etap-4/4.1-research-chwytow.md#lista-chwytów).
 
 | Kod | Nazwa | Grupa | Dla | Kierunek | Tarcie | Siła | Skąd siła | Karta |
 |---|---|---|---|---|---|---|---|---|
@@ -30,9 +30,27 @@ Grupy to kolejność prac: 1 klamy i krawądki, 2 kierunki, 3 stopy, 4 oblaki.
 3. Nazwa w `HoldKind` i wiersz w `HoldCatalog.All`.
 4. Kształt i kolor w `Assets/Editor/HoldPrefabs.cs`, potem menu *Climbing → Rebuild …*.
 5. Wiersz w tabeli wyżej.
-6. Próby z [4.5](../../plans/etap-4/4.5-poligon-chwytow.md), wyniki i zdjęcie do karty, nagranie grupy do oceny właściciela.
+6. `bash Tools/dev/test.sh Holds`, potem `python Tools/dev/hold_cards.py <data>`: próby i ich wyniki w karcie. Na koniec nagranie grupy do oceny właściciela.
 
 Testy z grupy `Holds` pokażą, czego brakuje. Bez kształtu nie zbuduje się scena.
+
+## Laboratorium
+
+Scena `HoldLab` ma po jednej pionowej planszy na chwyt: prosto w górę, chwyt obrócony, para z klamą, para z małą krawądką. Plansze buduje `HoldLab`
+prosto z `HoldCatalog`, więc nowy chwyt dostaje planszę i cały zestaw prób bez pisania kodu. Próby są w `HoldLabTests`:
+
+| Próba | Warunek |
+|---|---|
+| Przejście w trzech tempach | góra |
+| Zdrowa sylwetka | staw najwyżej 5 cm na krok, najwyżej 1 przerzut łokcia, łokieć poza ścianą i tułowiem, nadgarstek do 72° |
+| Obrót co 45° | najlepszy, gdy oddaje w górę, najgorszy do góry nogami |
+| Trudność na jednej ręce, 20° przewieszenia | w grupie rośnie o co najmniej 10% z każdym chwytem |
+| Postój | bez ruchu i bez drżenia |
+| Zły chwyt | obraz wini rękę, a nie stopy |
+| Komplet | karta i kształt istnieją, a liczby w karcie są takie jak w grze |
+
+Chwyt, który jeszcze nie przechodzi, jest na liście `Unfinished` z numerem grupy, w której się nim zajmiemy. Test pilnuje, żeby z niej zniknął.
+Wynik ponad 100% granicy w karcie znaczy, że w tym miejscu postać odpada.
 
 ## Co opisuje chwyt
 

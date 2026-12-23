@@ -23,7 +23,7 @@ Każda klasa testów ma dokładnie jedną grupę, pilnuje tego `GroupTests`. Gru
 |---|---|
 | `Solver` | rozkład sił w jednej, nieruchomej pozie i zgodność z Pythonem |
 | `Body` | kończyny, pozę, ciężar, drżenie i kołysanie |
-| `Holds` | tabelę chwytów i ich obracanie |
+| `Holds` | tabelę chwytów, karty i [laboratorium](../chwyty/README.md#laboratorium): te same próby dla każdego typu |
 | `Boards` | przejścia plansz P1–P11 |
 | `Wall` | główną ścianę i bieg na czas |
 | `Scene` | zgodność scen z kodem |
@@ -46,6 +46,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `run.sh StepCost` | czas jednego kroku. Nie uruchamiaj niczego obok |
 | `run.sh Scenes Rebuild` | buduje sceny z kodu |
 | `play.sh RecordRun` | cały bieg w Play Mode z wirtualnym padem, nagranie w `Recordings/`, sprzątanie po sobie |
+| `python Tools/dev/hold_cards.py 2026-12-23` | wpisuje do kart wyniki prób z ostatniego `test.sh Holds`, z podaną datą |
 | `python Tools/dev/hold_difficulty.py` | trudność każdego chwytu w modelu, także tych z propozycji |
 | `python Tools/dev/check_docs.py` | sprawdza linki w dokumentacji i plany |
 
@@ -71,4 +72,5 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 - Bieg w Play Mode zapisuje rekord. `play.sh` usuwa go po próbie.
 - Prawdziwy log edytora to `Logs/Editor.log`.
 - Pomiary uruchamiane równolegle z testami zawyżają czas kroku.
+- **Test nie bierze limitu z kodu, który sprawdza.** Limit nadgarstka czytany z `BodyModel` przyjąłby każdą liczbę.
 - Pythona uruchamiaj z pliku. `python -` zawiesza się w tym środowisku.

@@ -1,6 +1,6 @@
 # Klama (jug)
 
-**Kod:** `Jug` · **Grupa:** 1 · **Dla:** ręki, a w planie także stopy · **Stan:** w grze, bez prób z laboratorium
+**Kod:** `Jug` · **Grupa:** 1 · **Dla:** ręki, a w planie także stopy · **Stan:** w grze
 
 ## Jak wygląda i jak się go łapie
 
@@ -21,7 +21,12 @@ Prawie zawsze, także lekko z boku. Przy obróconej do góry nogami trzeba wejś
 
 ## Wyniki prób
 
-Jeszcze ich nie ma. Próby z laboratorium opisuje [plan 4.5](../../plans/etap-4/4.5-poligon-chwytow.md).
+| Próba (2026-12-23) | Wynik |
+|---|---|
+| Plansza w laboratorium | spokojnie: góra, wyścig 0,6 s: góra, wyścig 1 s: góra |
+| Jedna ręka: pion / przewieszenie 20° | 28% / 48% granicy |
+| Obrót co 45°, ciało w miejscu, 20° | 23 · 23 · 25 · 31 · 35 · 28 · 24 · 23% |
+| Postój | spokojny, bez drżenia |
 
 ## Do zapamiętania
 

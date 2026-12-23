@@ -17,6 +17,9 @@ namespace ClimbingSim.Core.Tests
         public void TestBoardsSceneMatchesTheLayouts() => AssertBoards("TestBoards", BoardLayouts.All);
 
         [Test]
+        public void HoldLabSceneMatchesTheCatalogue() => AssertBoards("HoldLab", HoldLab.Boards);
+
+        [Test]
         public void SpeedWallSceneMatchesTheLayout() => AssertBoards("SpeedWall", new[] { SpeedWall.Layout });
 
         static void AssertBoards(string name, IReadOnlyList<BoardLayout> layouts)

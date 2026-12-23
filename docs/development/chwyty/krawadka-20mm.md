@@ -1,6 +1,6 @@
 # Krawądka 20 mm (edge)
 
-**Kod:** `Edge` · **Grupa:** 1 · **Dla:** ręki · **Stan:** w grze, bez prób z laboratorium
+**Kod:** `Edge` · **Grupa:** 1 · **Dla:** ręki · **Stan:** w grze
 
 ## Jak wygląda i jak się go łapie
 
@@ -21,4 +21,9 @@ Z ciałem pod chwytem. Ciągnięcie od ściany szybko ją psuje, dlatego w przew
 
 ## Wyniki prób
 
-Jeszcze ich nie ma. Próby z laboratorium opisuje [plan 4.5](../../plans/etap-4/4.5-poligon-chwytow.md).
+| Próba (2026-12-23) | Wynik |
+|---|---|
+| Plansza w laboratorium | spokojnie: góra, wyścig 0,6 s: góra, wyścig 1 s: góra |
+| Jedna ręka: pion / przewieszenie 20° | 44% / 70% granicy |
+| Obrót co 45°, ciało w miejscu, 20° | 36 · 39 · 53 · 100 · 100 · 75 · 45 · 37% |
+| Postój | spokojny, bez drżenia |

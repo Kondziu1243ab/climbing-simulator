@@ -42,7 +42,9 @@ namespace ClimbingSim.Core.Tests
         static readonly ConcurrentDictionary<(string, Tempo), Lazy<Ascent>> Records = new ConcurrentDictionary<(string, Tempo), Lazy<Ascent>>();
 
         public static Ascent Get(string board, Tempo tempo) => Records.GetOrAdd((board, tempo),
-            key => new Lazy<Ascent>(() => new Ascent(board == SpeedWall.Layout.Name ? SpeedWall.Layout : BoardLayouts.Get(board), tempo))).Value;
+            key => new Lazy<Ascent>(() => new Ascent(Boards.First(layout => layout.Name == board), tempo))).Value;
+
+        static IEnumerable<BoardLayout> Boards => BoardLayouts.All.Concat(HoldLab.Boards).Append(SpeedWall.Layout);
 
         /// <summary>Climbs in parallel what a group of tests is going to need.</summary>
         public static void Prepare(IEnumerable<string> boards, params Tempo[] tempos) =>

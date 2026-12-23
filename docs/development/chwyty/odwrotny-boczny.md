@@ -1,6 +1,6 @@
 # Odwrotny boczny (gaston)
 
-**Kod:** `Side` obrócony na zewnątrz · **Grupa:** 2 · **Dla:** ręki · **Stan:** w opisie, czeka na decyzję właściciela. To obrót, nie nowy typ
+**Kod:** `Side` obrócony na zewnątrz · **Grupa:** 2 · **Dla:** ręki · **Stan:** zatwierdzony, jeszcze nie w grze. To obrót, nie nowy typ
 
 ## Jak wygląda i jak się go łapie
 

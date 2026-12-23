@@ -1,6 +1,6 @@
 # Podchwyt (undercling)
 
-**Kod:** `Edge` albo `Jug` obrócone o 180° · **Grupa:** 2 · **Dla:** ręki · **Stan:** w opisie, czeka na decyzję właściciela. To obrót, nie nowy typ
+**Kod:** `Edge` albo `Jug` obrócone o 180° · **Grupa:** 2 · **Dla:** ręki · **Stan:** zatwierdzony, jeszcze nie w grze. To obrót, nie nowy typ
 
 ## Jak wygląda i jak się go łapie
 

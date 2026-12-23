@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ClimbingSim.Core;
 using ClimbingSim.Game;
 using UnityEditor;
@@ -7,7 +8,7 @@ using static ClimbingSim.Editor.SceneKit;
 
 namespace ClimbingSim.Editor
 {
-    /// <summary>Builds the test scene from BoardLayouts, so the scene and the tests share one source.</summary>
+    /// <summary>Builds the scenes with many boards from BoardLayouts and HoldLab, so the scenes and the tests share one source.</summary>
     public static class TestBoardsBuilder
     {
         const float GapBetweenBoards = 3.6f;
@@ -18,15 +19,25 @@ namespace ClimbingSim.Editor
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) Build();
         }
 
-        public static void Build()
+        [MenuItem("Climbing/Rebuild Hold Lab")]
+        static void BuildLabFromMenu()
         {
-            var scene = new ClimbingScene(ClimbingScene.TestBoardsPath);
-            int count = BoardLayouts.All.Count;
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) BuildLab();
+        }
+
+        public static void Build() => Build(ClimbingScene.TestBoardsPath, BoardLayouts.All);
+
+        public static void BuildLab() => Build(ClimbingScene.HoldLabPath, HoldLab.Boards);
+
+        static void Build(string path, IReadOnlyList<BoardLayout> layouts)
+        {
+            var scene = new ClimbingScene(path);
+            int count = layouts.Count;
             var boards = new Object[count];
             float edge = 0f;
             for (int i = 0; i < count; i++)
             {
-                BoardLayout layout = BoardLayouts.All[i];
+                BoardLayout layout = layouts[i];
                 boards[i] = BoardBuilder.Build(layout, edge + layout.Width / 2f, scene);
                 edge += layout.Width + GapBetweenBoards;
             }

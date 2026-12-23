@@ -13,7 +13,7 @@ dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa
 **Kolejność:** główny tryb → **chwyty (etap 4)** → zmęczenie i upadek (etap 3) → grafika → dźwięk, ściany i menu → drugi gracz → faza 2.
 Chwyty są przed zmęczeniem (decyzja z 2026-12-23): zmęczenie liczy się względem siły chwytu, a prawdziwe chwyty sprawdzą sylwetkę, zanim dojdzie reszta.
 
-**Następny krok:** właściciel zatwierdza [listę chwytów](plans/etap-4/4.1-research-chwytow.md#propozycja-listy), potem laboratorium i grupa 1. Kolejność prac nad chwytami opisuje [4.5](plans/etap-4/4.5-poligon-chwytow.md).
+**W toku:** laboratorium chwytów i grupa 1 (klamy i krawądki), [lista chwytów](plans/etap-4/4.1-research-chwytow.md#lista-chwytów) jest zatwierdzona. Kolejność prac nad chwytami opisuje [4.5](plans/etap-4/4.5-poligon-chwytow.md).
 **W główny tryb da się już grać:** scena `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
 Obok jest 13 plansz testowych i 7 typów chwytów, a automatyczny gracz przechodzi je i główną ścianę w testach.
 Jak działa fizyka i co w niej naprawiliśmy: [docs/development](development/README.md).
@@ -93,7 +93,7 @@ Podpunkt 2.9 czeka na pada, a 2.8 może poczekać. Oba nie blokują etapów 3 i 
 
 ### 4. Chwyty (przed etapem 3)
 
-- [ ] [4.1](plans/etap-4/4.1-research-chwytow.md) Research: wszystkie chwyty siłowniane, lista do zatwierdzenia
+- [x] [4.1](plans/etap-4/4.1-research-chwytow.md) Research: wszystkie chwyty siłowniane i zatwierdzona lista
 - [ ] [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) Specyfikacja fizyczna i model w Pythonie
 - [ ] [4.3](plans/etap-4/4.3-chwyty-w-unity.md) Chwyty w Unity
 - [ ] [4.4](plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md) Dłoń i stopa na chwycie
@@ -178,7 +178,6 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 | Czy zostają biodra pod gałką? | Rozstrzyga test na padzie. W symulacji nie pomagają, bo automat robi to sam | [2.9](plans/etap-2/2.9-test-na-padzie.md) |
 | Dokąd cofa upadek? | Na ostatni dobry komplet chwytów, 1–2 m niżej | [3.7](plans/etap-3/3.7-lina-i-powrot.md) |
 | Nazwa gry i firmy | – | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |
-| Które chwyty wchodzą do gry? | Ok. 14 typów w 6 grupach, lista w [4.1](plans/etap-4/4.1-research-chwytow.md) | [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) |
 | Która postać? | Darmowa: MetaHuman, a zapasowo Mixamo | [5.2](plans/etap-5/5.2-wybor-postaci.md) |
 | Języki gry | – | [6.5](plans/etap-6/6.5-menu-i-ustawienia.md) |
 | Najsłabszy komputer docelowy i plan wydania | – | [6.7](plans/etap-6/6.7-wydajnosc-i-wersja-koncowa.md) |
@@ -218,6 +217,7 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 | 2026-12-23 | Chwyty przed zmęczeniem i upadkiem. Do gry wchodzą wszystkie chwyty siłowniane, a w fazie 2 zostają rysy, bryły i zahaczenia. Zmienia to decyzję z 2026-12-22 o samych chwytach na pionową ścianę. |
 | 2026-12-23 | Finałem etapu 4 jest osobna ściana ze wszystkimi chwytami. Główna ściana zostaje bez zmian. |
 | 2026-12-23 | Nagranie do oceny po każdej grupie chwytów. |
+| 2026-12-23 | Lista chwytów zatwierdzona: 14 typów w 6 grupach, mocniejsza mała krawądka (0,45 → 0,6) i stopa na chwytach po ręce (4.1). |
 
 ## Jak aktualizować
 

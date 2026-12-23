@@ -45,13 +45,15 @@ czyli siła, która porusza ciałem, a nie pochodzi z chwytów. Na P1 średnio (
 **Obrót całego ciała** (drzwi od stodoły) rusza, gdy moment siły w spoczynku przekroczy 0,08. Najwyżej 60°. **Daleki sięg** zbliża do ściany bark
 i biodro sięgającej strony, do 10°.
 
-## Łokcie i kolana
+## Łokcie, kolana i nadgarstki
 
 - **Pamiętają, gdzie były** i idą do najbliższego dobrego miejsca, najwyżej 360° na sekundę. Szukane od nowa w całym kole przeskakiwały o pół metra,
   bo dwa równie dobre miejsca wygrywały na zmianę.
 - **Omijają** ścianę (5 cm), a łokieć i środek przedramienia także tułów i głowę (16 cm od osi).
 - **Prawie prosta kończyna** zatrzymuje się na 99,5% długości i jej kości trochę ustępują. Inaczej 1 mm ruchu przesuwa staw o 2 cm.
 - **Najmocniejsze zgięcie:** łokieć 35°, kolano 30°. Gdy chwyt jest jeszcze bliżej, odwraca się nadgarstek albo pięta.
+- **Nadgarstek zgina się najwyżej o ok. 65°** (`MaxWristBend`). Gdy dłoń jest tuż przy barku, łokieć leży z boku, więc dłoń przechyla się w jego stronę.
+  Przedtem sterczała prosto w górę, a nadgarstek zginał się nawet o 131°.
 - **Podnoszona stopa omija biodro z boku** (`LimbControl.PastTheJoint`), bo noga nie złoży się do zera.
 
 To prawie sam wygląd. Siły zależą od chwytów i środka ciężkości, a łokcie i kolana przesuwają go tylko trochę.

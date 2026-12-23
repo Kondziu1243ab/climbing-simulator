@@ -1,6 +1,6 @@
 # Mały stopień (foot chip)
 
-**Kod:** `SmallFoothold` (nowy) · **Grupa:** 3 · **Dla:** stopy · **Stan:** w opisie, czeka na decyzję właściciela
+**Kod:** `SmallFoothold` (nowy) · **Grupa:** 3 · **Dla:** stopy · **Stan:** zatwierdzony, jeszcze nie w grze
 
 ## Jak wygląda i jak się go łapie
 

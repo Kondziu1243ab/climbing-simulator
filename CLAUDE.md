@@ -38,9 +38,9 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
     `BodyMotion` (ciężar i poza), `Balance` (siły). Wspólny stan trzyma `ClimberBody`. Nową rzecz dodaj do właściwej części.
     `ClimberFeedback` liczy sygnały dla gracza (drżenie, ślizganie, kołysanie). Obraz, dźwięk i wibracje tylko je czytają.
     Główny tryb: `SpeedWall` (układ ściany) i `Run` (odliczanie, zegar, meta), jedyny właściciel stanu biegu.
-    `HoldCatalog` to jedyna tabela chwytów w kodzie.
+    `HoldCatalog` to jedyna tabela chwytów w kodzie, a `HoldLab` buduje z niej planszę prób dla każdego chwytu.
   - `Assets/Scripts/Game/`: pad, chwyty, widok z kapsuł, kamera, główny tryb (`SpeedRun`, `RunHud`), podgląd do strojenia.
-  - `Assets/Scenes/`: `SpeedWall` to gra (główny tryb), a `TestBoards` służy do strojenia.
+  - `Assets/Scenes/`: `SpeedWall` to gra (główny tryb), a `TestBoards` i `HoldLab` (jedna plansza na chwyt) służą do strojenia.
   - `Assets/Editor/`: budowanie scen z kodu. `SpeedWallBuilder` i `TestBoardsBuilder` (menu *Climbing → Rebuild …*) korzystają ze wspólnych
     `ClimbingScene`, `BoardBuilder`, `HoldPrefabs` i `SceneKit`. Przebudowa usuwa ręczne zmiany w scenie, więc układ zmieniaj w `SpeedWall`
     albo `BoardLayouts` i przebuduj scenę (pilnuje tego test).

@@ -19,6 +19,8 @@ namespace ClimbingSim.Core.Tests
     static class TestClimb
     {
         public const float Dt = 0.01f;
+        /// <summary>Degrees. A number of its own: a test that asks the code for the limit would accept any.</summary>
+        const float MaxWristBend = 72f;
         public static readonly ClimberInput LiftRightHand = new ClimberInput { Selected = Limb.RightHand };
 
         public static ClimberSimulation Create(BoardLayout board, ClimberTuning tuning = null) =>
@@ -67,6 +69,10 @@ namespace ClimbingSim.Core.Tests
             return Vector3.Angle(sim.Pose.Root[i] - sim.Pose.Middle[i], sim.Pose.End[i] - sim.Pose.Middle[i]);
         }
 
+        /// <summary>0 when the hand goes on straight from the forearm.</summary>
+        public static float WristBend(this ClimberSimulation sim, Limb hand) =>
+            Vector3.Angle(sim.Pose.End[(int)hand] - sim.Pose.Middle[(int)hand], sim.Pose.Tip[(int)hand] - sim.Pose.End[(int)hand]);
+
         public static float HandUse(this ClimberSimulation sim) => Mathf.Max(sim.Use(Limb.LeftHand), sim.Use(Limb.RightHand));
 
         /// <summary>What is wrong with the body, or null. A text, because climbs are recorded in parallel, outside of a test.</summary>
@@ -87,7 +93,7 @@ namespace ClimbingSim.Core.Tests
             return null;
         }
 
-        /// <summary>An elbow or a knee that bends too far or goes into the wall, or null.</summary>
+        /// <summary>A wrist, an elbow or a knee that bends too far or goes into the wall, or null.</summary>
         public static string BadJoint(this ClimberSimulation sim)
         {
             for (int i = 0; i < 4; i++)
@@ -96,6 +102,7 @@ namespace ClimbingSim.Core.Tests
                 float bend = sim.Bend(limb), toWall = sim.Pose.Middle[i].z;
                 if (bend < (i < 2 ? BodyModel.MinElbowAngle : BodyModel.MinKneeAngle) - 1f) return $"{limb} bends too far: {bend:F0} degrees";
                 if (toWall < BodyModel.JointClearance - 0.01f) return $"{limb}: joint {toWall * 100f:F1} cm from the wall";
+                if (i < 2 && sim.WristBend(limb) > MaxWristBend) return $"{limb}: wrist bent by {sim.WristBend(limb):F0} degrees";
             }
             return null;
         }

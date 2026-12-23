@@ -1,6 +1,6 @@
 # Tarcie o ścianę (smear)
 
-**Kod:** `Smear` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze, bez prób z laboratorium
+**Kod:** `Smear` · **Grupa:** 3 · **Dla:** stopy · **Stan:** w grze
 
 ## Jak wygląda i jak się go łapie
 
@@ -20,7 +20,12 @@ Gdy biodra są dalej od ściany, a noga dociska. Ręce muszą wtedy ciągnąć d
 
 ## Wyniki prób
 
-Jeszcze ich nie ma. Próby z laboratorium opisuje [plan 4.5](../../plans/etap-4/4.5-poligon-chwytow.md).
+| Próba (2026-12-23) | Wynik |
+|---|---|
+| Plansza w laboratorium | spokojnie: góra, wyścig 0,6 s: góra, wyścig 1 s: góra |
+| Jedna ręka: pion / przewieszenie 20° | 90% / 97% granicy |
+| Obrót co 45°, ciało w miejscu, 20° | 50 · 50 · 50 · 50 · 50 · 50 · 50 · 50% |
+| Postój | spokojny, bez drżenia |
 
 ## Do zapamiętania
 

@@ -1,6 +1,6 @@
 # Stopa na chwycie po ręce
 
-**Kod:** każdy chwyt dla rąk · **Grupa:** 3 · **Dla:** stopy · **Stan:** w opisie, czeka na decyzję właściciela. To zasada, nie nowy typ
+**Kod:** każdy chwyt dla rąk · **Grupa:** 3 · **Dla:** stopy · **Stan:** zatwierdzony, jeszcze nie w grze. To zasada, nie nowy typ
 
 ## Jak wygląda i jak się go łapie
 

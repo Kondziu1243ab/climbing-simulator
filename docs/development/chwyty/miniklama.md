@@ -1,6 +1,6 @@
 # Miniklama (mini jug)
 
-**Kod:** `MiniJug` (nowy) · **Grupa:** 1 · **Dla:** ręki · **Stan:** w opisie, czeka na decyzję właściciela
+**Kod:** `MiniJug` (nowy) · **Grupa:** 1 · **Dla:** ręki · **Stan:** zatwierdzony, jeszcze nie w grze
 
 ## Jak wygląda i jak się go łapie
 

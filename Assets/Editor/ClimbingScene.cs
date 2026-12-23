@@ -14,7 +14,8 @@ namespace ClimbingSim.Editor
     /// <summary>What every climbing scene has: materials, hold prefabs, light, climber and camera. Everything not built here is removed.</summary>
     sealed class ClimbingScene
     {
-        public const string SpeedWallPath = "Assets/Scenes/SpeedWall.unity", TestBoardsPath = "Assets/Scenes/TestBoards.unity";
+        public const string SpeedWallPath = "Assets/Scenes/SpeedWall.unity", TestBoardsPath = "Assets/Scenes/TestBoards.unity",
+            HoldLabPath = "Assets/Scenes/HoldLab.unity";
 
         public readonly Material Body, Wall, Ground, Finish, Line, Point, Aim, Outline;
         public readonly Dictionary<HoldKind, GameObject> Holds;
@@ -86,7 +87,7 @@ namespace ClimbingSim.Editor
             foreach (GameObject root in scene.GetRootGameObjects()) RemoveUnused(root);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, path);
-            // The game starts with the first scene.
+            // The game starts with the first scene. The laboratory is only for the editor.
             EditorBuildSettings.scenes = new[] { SpeedWallPath, TestBoardsPath }.Where(File.Exists)
                 .Select(scenePath => new EditorBuildSettingsScene(scenePath, true)).ToArray();
             Time.fixedDeltaTime = 0.01f;    // short step: the hand answers the stick without visible delay

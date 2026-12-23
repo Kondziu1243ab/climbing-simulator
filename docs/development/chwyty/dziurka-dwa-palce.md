@@ -1,6 +1,6 @@
 # Dziurka na dwa palce (two-finger pocket)
 
-**Kod:** `Pocket2` (nowy) · **Grupa:** 5 · **Dla:** ręki · **Stan:** w opisie, czeka na decyzję właściciela
+**Kod:** `Pocket2` (nowy) · **Grupa:** 5 · **Dla:** ręki · **Stan:** zatwierdzony, jeszcze nie w grze
 
 ## Jak wygląda i jak się go łapie
 

@@ -8,6 +8,7 @@ public static class Scenes
     public static string Rebuild()
     {
         if (EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty) return "STOP: Play Mode albo niezapisana scena";
+        TestBoardsBuilder.BuildLab();
         TestBoardsBuilder.Build();
         SpeedWallBuilder.Build();
         return $"przebudowane, otwarta {SceneManager.GetActiveScene().path}";

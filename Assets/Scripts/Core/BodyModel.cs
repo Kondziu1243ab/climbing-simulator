@@ -29,6 +29,8 @@ namespace ClimbingSim.Core
         public const float Straight = 0.995f;
         /// <summary>Smallest angle inside the elbow and the knee, in degrees.</summary>
         public const float MinElbowAngle = 35f, MinKneeAngle = 30f;
+        /// <summary>The wrist hardly bends more than this, in degrees. People reach 70-80 with a free hand.</summary>
+        public const float MaxWristBend = 65f;
         /// <summary>Elbows and knees do not enter the wall.</summary>
         public const float JointClearance = 0.05f;
         /// <summary>Elbows and forearms stay this far from the middle line of the torso: half of the chest and half of the arm.</summary>
@@ -155,6 +157,13 @@ namespace ClimbingSim.Core
             Vector3 Fit(Vector3 way) => Quaternion.AngleAxis(
                 Mathf.Clamp(Vector3.Angle(toRoot, way), narrow * Mathf.Rad2Deg, wide * Mathf.Rad2Deg), Vector3.Cross(toRoot, way)) * toRoot;
             Vector3 along = Fit(rest);
+            if (hand && lastBend.sqrMagnitude > 1e-6f)
+            {
+                // With the hand next to the shoulder the elbow is out to the side. The hand leans over to it before the wrist bends too far.
+                Vector3 elbow = root + lastBend - tip;
+                float tooMuch = Vector3.Angle(along, elbow - along * tipLength) - BodyModel.MaxWristBend;
+                if (tooMuch > 0f) along = Fit(Vector3.RotateTowards(along, elbow.normalized, tooMuch * Mathf.Deg2Rad, 0f));
+            }
             if (lastTip.sqrMagnitude > 1e-6f) along = Fit(Vector3.RotateTowards(lastTip.normalized, along, Swing(dt), 0f));
 
             Root[i] = root;

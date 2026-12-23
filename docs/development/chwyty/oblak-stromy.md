@@ -1,6 +1,6 @@
 # Oblak stromy (steep sloper)
 
-**Kod:** `Sloper` · **Grupa:** 4 · **Dla:** ręki · **Stan:** w grze, bez prób z laboratorium
+**Kod:** `Sloper` · **Grupa:** 4 · **Dla:** ręki · **Stan:** w grze
 
 ## Jak wygląda i jak się go łapie
 
@@ -21,4 +21,12 @@ Tylko z ciałem nisko pod chwytem i dobrymi stopniami. W przewieszeniu nie do ut
 
 ## Wyniki prób
 
-Jeszcze ich nie ma. Próby z laboratorium opisuje [plan 4.5](../../plans/etap-4/4.5-poligon-chwytow.md).
+| Próba (2026-12-23) | Wynik |
+|---|---|
+| Plansza w laboratorium | spokojnie: spada w 10., wyścig 0,6 s: spada w 8., wyścig 1 s: spada w 4. |
+| Jedna ręka: pion / przewieszenie 20° | 100% / 132% granicy |
+| Obrót co 45°, ciało w miejscu, 20° | 126 · 125 · 130 · 135 · 135 · 135 · 127 · 124% |
+| Postój | spokojny, drży (26% najmocniejszego) |
+
+**Nie przechodzi swojej planszy.** Odpada przy parze z małą krawądką i przy chwycie obróconym, a łokieć wchodzi wtedy na 1–4 cm od ściany.
+Zajmie się tym grupa 4.

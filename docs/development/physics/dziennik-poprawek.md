@@ -37,6 +37,7 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 
 | Objaw | Przyczyna | Poprawka | Test |
 |---|---|---|---|
+| Dłoń wykręcona przy barku, nadgarstek zgięty do 131° ([4.5](../../plans/etap-4/4.5-poligon-chwytow.md)) | dłoń zawsze stała pionowo, bez względu na łokieć | dłoń przechyla się do łokcia (`MaxWristBend`). Zniknęły też przerzuty łokcia na głównej ścianie z [2.13](../../plans/etap-2/2.13-nogi-wypychaja-cialo.md) | `BodyStaysHealthyOnTheBoard` |
 | Łokieć przeskakuje o pół metra (2.3, 2.7, C1) | kierunek szukany co krok od nowa, głowa nie była przeszkodą, ciało za blisko ściany | staw pamięta, gdzie był, omija głowę, ma miejsce | `ElbowsAndKneesDoNotJump` |
 | Łokieć wchodzi w tułów (2.3) | nic go nie omijało | 16 cm od osi tułowia | `TraverseKeepsElbowsOutOfTheTorsoAndEndsUnderTheLastHolds` |
 | Kolano podnoszonej nogi skacze (2.7) | stopa przechodziła przez biodro | omija je z boku | `LiftedFootGoesAroundTheHip` |
