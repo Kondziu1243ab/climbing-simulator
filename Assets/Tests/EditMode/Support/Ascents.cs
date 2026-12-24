@@ -34,22 +34,30 @@ namespace ClimbingSim.Core.Tests
     }
 
     /// <summary>
-    /// Every board is climbed once per tempo, and all tests read the same record. A climb is the slowest thing in the tests:
+    /// Every board is climbed once per tempo, rested or with the fatigue of the game, and all tests read the same record. A climb is the slowest thing in the tests:
     /// do not start another one, add what you want to know to Ascent.
     /// </summary>
     static class Ascents
     {
-        static readonly ConcurrentDictionary<(string, Tempo), Lazy<Ascent>> Records = new ConcurrentDictionary<(string, Tempo), Lazy<Ascent>>();
+        static readonly ConcurrentDictionary<(string, Tempo, bool), Lazy<Ascent>> Records = new ConcurrentDictionary<(string, Tempo, bool), Lazy<Ascent>>();
 
-        public static Ascent Get(string board, Tempo tempo) => Records.GetOrAdd((board, tempo),
-            key => new Lazy<Ascent>(() => new Ascent(Boards.First(layout => layout.Name == board), tempo))).Value;
+        /// <summary>Without fatigue: what the holds, the board and the body can do.</summary>
+        public static Ascent Get(string board, Tempo tempo) => Get(board, tempo, false);
+
+        /// <summary>As in the game.</summary>
+        public static Ascent Tired(string board, Tempo tempo) => Get(board, tempo, true);
+
+        static Ascent Get(string board, Tempo tempo, bool tired) => Records.GetOrAdd((board, tempo, tired),
+            key => new Lazy<Ascent>(() => new Ascent(Boards.First(layout => layout.Name == board), tempo, tired))).Value;
 
         static IEnumerable<BoardLayout> Boards => BoardLayouts.All.Concat(HoldLab.Boards).Concat(Walls.All);
 
         /// <summary>Climbs in parallel what a group of tests is going to need.</summary>
-        public static void Prepare(IEnumerable<string> boards, params Tempo[] tempos) =>
+        public static void Prepare(IEnumerable<string> boards, params Tempo[] tempos) => Prepare(boards, false, tempos);
+
+        public static void Prepare(IEnumerable<string> boards, bool tired, params Tempo[] tempos) =>
             Parallel.ForEach(from board in boards from tempo in tempos select (board, tempo), new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
-                climb => Get(climb.board, climb.tempo));
+                climb => Get(climb.board, climb.tempo, tired));
     }
 
     /// <summary>One recorded climb of a whole board.</summary>
@@ -97,11 +105,11 @@ namespace ClimbingSim.Core.Tests
         double unexplained, moved, handUse;
         int steps, grabs;
 
-        public Ascent(BoardLayout board, Tempo tempo)
+        public Ascent(BoardLayout board, Tempo tempo, bool tired = false)
         {
             holds = board.Data();
             ClimberSimulation climber = null;
-            Report = VirtualPlayer.Climb(board, tempo.Style, extraSteps: tempo.ExtraSteps, watch: sim =>
+            Report = VirtualPlayer.Climb(board, tempo.Style, new ClimberTuning { fatigue = tired }, extraSteps: tempo.ExtraSteps, watch: sim =>
             {
                 if (climber == null) Begin(climber = sim);
                 else Watch(sim);

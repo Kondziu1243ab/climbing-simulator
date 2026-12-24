@@ -5,27 +5,30 @@ są w [docs/analiza](analiza/README.md).
 
 ## Teraz
 
-**Etap 4: chwyty i dwie ściany.** Etap 1 zamknięty 2026-12-22 na podstawie pomiarów w symulacji. Z etapu 2 zostały 2.8 i 2.9 (test na padzie).
+**Etap 3: zmęczenie, tempo i upadek.** Chwyty (4.1–4.6) są skończone, a dwie docelowe ściany (4.7) robimy po 3.8. Z etapu 2 zostały 2.8 i 2.9 (test na padzie).
 
 **Główny tryb** (decyzja właściciela z 2026-12-22): pionowa ściana na czas, jak na zawodach. Zawodnik pnie się prosto w górę, a zegar zatrzymuje
 dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa 2–5 minut. Trasy techniczne, nie na szybkość, to faza 2 (etap 8).
 
-**Kolejność** (decyzja właściciela z 2026-12-23):
+**Kolejność** (decyzje właściciela z 2026-12-23 i 2026-12-24):
 
-1. **Chwyty** grupa po grupie (4.2–4.4), bez zmian w kolejności ruchów i układzie plansz.
-2. Mały refaktor pod nowe ściany i gracza, który się myli (4.6).
-3. **Dwie docelowe ściany:** research, układ i ocena wyglądu, jeszcze bez postaci (4.7).
-4. **Zmęczenie, potknięcie, upadek i lina** na małej planszy (etap 3).
-5. **Finalny test fizyki** na obu ścianach, z błędami gracza (3.11).
-6. **Grywalność** (etap 9): połowa to symulacje, połowa testy właściciela na padzie.
-7. Grafika → dźwięk i menu → drugi gracz → faza 2.
+1. ✅ **Chwyty** grupa po grupie (4.2–4.5) i mały refaktor pod nowe ściany i gracza, który się myli (4.6).
+2. **Zmęczenie, potknięcie, upadek i lina** na prowizorycznej ścianie prób (3.10, potem 3.1–3.8).
+3. **Dwie docelowe ściany:** research, układ i ocena wyglądu (4.7). Od razu z odpoczynkami i trudnością pod zmęczenie.
+4. **Pełne przejście i finalny test fizyki** na obu ścianach, z błędami gracza (3.9, 3.11).
+5. **Grywalność** (etap 9): połowa to symulacje, połowa testy właściciela na padzie.
+6. Grafika → dźwięk i menu → drugi gracz → faza 2.
 
 Chwyty są przed zmęczeniem (decyzja z 2026-12-23): zmęczenie liczy się względem siły chwytu, a prawdziwe chwyty sprawdzą sylwetkę, zanim dojdzie reszta.
 
 **Chwyty są skończone** (2026-12-24): 14 typów w sześciu grupach, każda oceniona przez właściciela. Refaktor 4.6 też: ściany są na liście, a jeden wirtualny
-gracz umie się mylić. **Następne:** dwie docelowe ściany ([4.7](plans/etap-4/4.7-dwie-docelowe-sciany.md)), zaczynamy od researchu.
+gracz umie się mylić. **Kończyny się męczą** (3.1), a prowizoryczna ściana prób (3.10) pokazuje to w niecałą minutę. **Następne:** sygnały zmęczenia
+([3.2](plans/etap-3/3.2-drzenie.md)).
 
-**W główny tryb da się już grać:** scena `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
+**Ściana 25 m jest teraz za trudna** na gładkim odcinku, ok. 10 m nad ziemią. Siedmiu z ośmiu wirtualnych graczy traci tam równowagę, a trzech nie dochodzi do mety.
+Zostawiamy to do nowych ścian (4.7). Odpadania jeszcze nie ma, więc gracz tam po prostu utyka.
+
+**Do grania i prób:** `TrialWall` (krótka ściana prób) i `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
 Obok jest 13 plansz testowych i 14 typów chwytów, a wirtualny gracz przechodzi je i główną ścianę w testach.
 Jak działa fizyka i co w niej naprawiliśmy: [docs/development](development/README.md).
 
@@ -39,8 +42,8 @@ sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSA
 | 0 | Research i model fizyki | ✅ |
 | 1 | Unity, szkielet i ruch kończyn | ✅ |
 | 2 | Siły i stabilność | 🔵 |
-| 4 | Chwyty i dwie ściany (przed etapem 3) | 🔵 |
-| 3 | Zmęczenie, tempo i upadek | ⚪ |
+| 4 | Chwyty i dwie ściany (4.7 po 3.8) | 🔵 |
+| 3 | Zmęczenie, tempo i upadek | 🔵 |
 | 9 | Grywalność (przed etapem 5) | ⚪ |
 | 5 | Grafika | ⚪ |
 | 6 | Odczucia, ściany i menu | ⚪ |
@@ -103,7 +106,7 @@ Podpunkt 2.9 czeka na pada (najlepiej zaraz po 3.7), a 2.8 może poczekać. Oba 
 
 **Gotowe, gdy:** testy C# dają wyniki modelu, główny tryb da się przejść od startu do mety, a gracz bez tłumaczenia widzi, czemu pozycja jest zła.
 
-### 4. Chwyty i dwie ściany (przed etapem 3)
+### 4. Chwyty i dwie ściany
 
 - [x] [4.1](plans/etap-4/4.1-research-chwytow.md) Research: wszystkie chwyty siłowniane i zatwierdzona lista
 - [x] [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) Specyfikacja fizyczna i model w Pythonie
@@ -111,7 +114,7 @@ Podpunkt 2.9 czeka na pada (najlepiej zaraz po 3.7), a 2.8 może poczekać. Oba 
 - [x] [4.4](plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md) Dłoń i stopa na chwycie
 - [x] [4.5](plans/etap-4/4.5-poligon-chwytow.md) Poligon: laboratorium i próby każdego chwytu
 - [x] [4.6](plans/etap-4/4.6-lista-scian-i-wirtualny-gracz.md) Refaktor: lista ścian i jeden wirtualny gracz
-- [ ] [4.7](plans/etap-4/4.7-dwie-docelowe-sciany.md) Dwie docelowe ściany
+- [ ] 4.7 Dwie docelowe ściany: robimy po 3.8, więc stoją na liście etapu 3
 
 Po zatwierdzeniu listy 4.2–4.4 robimy **grupa po grupie**, z nagraniem do oceny po każdej. Grupy 1–4 zrobione 2026-12-23, grupy 5 i 6 2026-12-24, [wyniki](plans/etap-4/4.5-poligon-chwytow.md#wyniki-grup).
 
@@ -120,14 +123,15 @@ Czy różnicę między chwytami czuć w ręku, sprawdzi pad.
 
 ### 3. Zmęczenie, tempo i upadek
 
-- [ ] [3.10](plans/etap-3/3.10-mala-plansza-prob.md) Mała plansza do zmęczenia i upadków (na początek)
-- [ ] [3.1](plans/etap-3/3.1-zmeczenie.md) Zmęczenie kończyn
+- [x] [3.10](plans/etap-3/3.10-mala-plansza-prob.md) Prowizoryczna ściana do zmęczenia i upadków (na początek)
+- [x] [3.1](plans/etap-3/3.1-zmeczenie.md) Zmęczenie kończyn
 - [ ] [3.2](plans/etap-3/3.2-drzenie.md) Drżenie i sygnały zmęczenia
 - [ ] [3.4](plans/etap-3/3.4-tempo-i-zapas-laski.md) Tempo: świeży chwyt i zapas łaski
 - [ ] [3.5](plans/etap-3/3.5-odpadniecie.md) Odpadnięcie: trzyma, drży, puszcza, spada
 - [ ] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku
 - [ ] [3.7](plans/etap-3/3.7-lina-i-powrot.md) Lina: zatrzymanie i powrót na ścianę
 - [ ] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze w pionie i strojenie całości
+- [ ] [4.7](plans/etap-4/4.7-dwie-docelowe-sciany.md) Dwie docelowe ściany (z etapu 4)
 - [ ] [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) Pełne przejście dla jednego gracza
 - [ ] [3.11](plans/etap-3/3.11-finalny-test-fizyki.md) Finalny test fizyki na dwóch ścianach
 
@@ -250,7 +254,8 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 | 2026-12-23 | Dwie docelowe ściany zastępują osobną ścianę ze wszystkimi chwytami. Ściana 25 m zostaje do porównań. |
 | 2026-12-23 | Grupa 3 chwytów (stopy) oceniona dobrze. |
 | 2026-12-23 | Potknięcia i upadki przy szybkim tempie są częścią rywalizacji, więc wirtualny gracz ma umieć się mylić. |
-| 2026-12-24 | Grupy 4 (oblaki) i 5 (dziurki) chwytów ocenione dobrze. |
+| 2026-12-24 | Grupy 4 (oblaki), 5 (dziurki) i 6 (ściskacze) chwytów ocenione dobrze. |
+| 2026-12-24 | Zmęczenie, potknięcia i upadki przed dwiema docelowymi ścianami, na prowizorycznej ścianie skrojonej pod te mechaniki. Zmienia to kolejność z 2026-12-23. |
 
 ## Jak aktualizować
 

@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/SpeedWall.unity
     guid: a97530105b294fc46a80d8184f5b21c4
   - enabled: 1
+    path: Assets/Scenes/TrialWall.unity
+    guid: 7bf1d0af95f9d044b8d25a8cd72b8064
+  - enabled: 1
     path: Assets/Scenes/TestBoards.unity
     guid: 009c132c637a73841aecb5a08b2bbba2
   m_configObjects:

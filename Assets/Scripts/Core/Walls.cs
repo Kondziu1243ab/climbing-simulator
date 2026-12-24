@@ -10,7 +10,7 @@ namespace ClimbingSim.Core
     public static class Walls
     {
         /// <summary>The game starts on the first one.</summary>
-        public static readonly IReadOnlyList<BoardLayout> All = new[] { SpeedWall.Layout };
+        public static readonly IReadOnlyList<BoardLayout> All = new[] { SpeedWall.Layout, TrialWall.Layout };
 
         public static BoardLayout Get(string name) => All.First(wall => wall.Name == name);
     }

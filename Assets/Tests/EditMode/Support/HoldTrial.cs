@@ -55,7 +55,7 @@ namespace ClimbingSim.Core.Tests
             Use = use;
             HoldSpec spec = use.Spec;
             ClimberSimulation[] turned = Enumerable.Range(0, use.IsTurned ? 0 : Turns).AsParallel().AsOrdered()
-                .Select(k => Rest(use, 45f * k, Steep, tuning: new ClimberTuning { hipAssist = 0f })).ToArray();
+                .Select(k => Rest(use, 45f * k, Steep, tuning: new ClimberTuning { fatigue = false, hipAssist = 0f })).ToArray();
             Dial = turned.Select(Strain).ToArray();
             BadJoint = turned.Select(sim => sim.BadJoint()).FirstOrDefault(joint => joint != null);
             OneHand = Strain(Rest(use, right: -1));

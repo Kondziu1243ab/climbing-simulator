@@ -20,6 +20,13 @@ Reszta dzieje się sama:
 **Czego nie ma automatycznie:** testów przejścia (czas 2–5 min, stawy, praca nóg). Liczą się tylko dla `SpeedWall`, bo przejście całej ściany to
 najwolniejsza rzecz w testach. Nowe ściany dostaną je w planie [3.11](../plans/etap-3/3.11-finalny-test-fizyki.md).
 
+## Dzisiejsze ściany
+
+| Ściana | Po co |
+|---|---|
+| `SpeedWall`, 25 m | główny tryb, zostaje do porównań. Ze zmęczeniem gładki odcinek jest za trudny |
+| `TrialWall`, 10 rzędów | prowizoryczna [ściana prób](physics/zmeczenie.md#ściana-prób) do zmęczenia, potknięć i upadku. Zniknie z końcem etapu 3 |
+
 ## Układanie rzędów
 
 `Route` układa ścianę rząd po rzędzie i od razu zapisuje ruchy, które ją przechodzą:
@@ -27,6 +34,7 @@ najwolniejsza rzecz w testach. Nowe ściany dostaną je w planie [3.11](../plans
 - **`Row`:** dwie ręce i dwie stopy. Podajesz chwyt, o ile wyżej, przesunięcie w bok, rozstaw, obrót i rodzaj stopnia.
 - **`FarRow`:** daleki sięg. Do rąk sięga się dopiero z wysokich stóp, więc najpierw idą obie.
 - **`Finish`:** nazwa, tytuł dla gracza, przycisk i szerokość.
+- **`Rest`:** ile sekund wirtualny gracz stoi przed następnym ruchem. Człowiek sam decyduje, gdzie odpocząć.
 
 Stopnie same omijają chwyty z niższych rzędów. Rzędy to dziś jedyny sposób układania. Pojedyncze chwyty i odcinki z wyborem drogi dojdą
 w planie [4.7](../plans/etap-4/4.7-dwie-docelowe-sciany.md).

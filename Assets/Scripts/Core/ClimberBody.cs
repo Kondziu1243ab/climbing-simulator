@@ -17,6 +17,8 @@ namespace ClimbingSim.Core
         public float Aside;
         /// <summary>Time spent on the way to a chosen hold.</summary>
         public float PlaceTime;
+        /// <summary>From 1 (rested) to 0 (empty).</summary>
+        public float Energy = 1f;
 
         // Result of the last force solution.
         public Vector3 Force;
@@ -127,7 +129,7 @@ namespace ClimbingSim.Core
             return point;
         }
 
-        /// <summary>What the hold of this limb would give with the shoulder or the hip joint in this place.</summary>
+        /// <summary>What this limb, as tired as it is, would get from its hold with the shoulder or the hip joint in this place.</summary>
         public Contact ContactOf(LimbData limb, Vector3 root) => ContactOf(limb, limb.Hold, root);
 
         public Contact ContactOf(LimbData limb, int hold, Vector3 root)
@@ -136,7 +138,7 @@ namespace ClimbingSim.Core
             Vector3 point = GripPoint(limb, hold), axis = point - root;
             Vector3 direction = h.DirectionFor(limb.Id);
             float q = GripQuality.Evaluate(direction, h.Friction, limb.Id.IsHand() ? axis : -axis);
-            return new Contact { Position = point, Direction = direction, Friction = h.Friction, Capacity = h.Capacity(limb.Id) * q };
+            return new Contact { Position = point, Direction = direction, Friction = h.Friction, Capacity = h.Capacity(limb.Id) * q * Fatigue.Strength(limb.Energy, Tuning) };
         }
 
         /// <summary>Moves the hips until every planted limb reaches its hold.</summary>

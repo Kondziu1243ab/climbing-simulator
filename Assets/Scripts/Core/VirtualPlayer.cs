@@ -271,7 +271,11 @@ namespace ClimbingSim.Core
         {
             Report.Seconds += dt;
             Report.MaxResidual = Mathf.Max(Report.MaxResidual, sim.Residual);
-            for (int i = 0; i < 4; i++) Report.MaxUse = Mathf.Max(Report.MaxUse, sim.Use((Limb)i));
+            for (int i = 0; i < 4; i++)
+            {
+                Report.MaxUse = Mathf.Max(Report.MaxUse, sim.Use((Limb)i));
+                Report.MinEnergy = Mathf.Min(Report.MinEnergy, sim.Energy((Limb)i));
+            }
             // Grace runs out faster than it comes back.
             float over = sim.Residual / sim.Tuning.residualTolerance;
             grace = over > 1f ? grace + dt * over : Mathf.Max(0f, grace - GraceReturn * dt);
@@ -292,6 +296,8 @@ namespace ClimbingSim.Core
         public int Mistakes;
         /// <summary>Moves that did not work, although the player made no mistake. A move that needed more attempts is here more than once.</summary>
         public readonly List<int> Missed = new List<int>();
+        /// <summary>The energy of the most tired limb at its worst moment.</summary>
+        public float MinEnergy = 1f;
         public float Seconds, MaxUse, MaxResidual, GraceUsed, LongestReach;
         /// <summary>Official time from the start to the touch, or -1.</summary>
         public float RunSeconds = -1f;
@@ -300,6 +306,6 @@ namespace ClimbingSim.Core
 
         public override string ToString() =>
             $"{(ReachedTop ? "góra " : FallMove >= 0 ? $"spada w {FallMove + 1}." : $"nie sięga w {FirstMiss + 1}.")}".PadRight(16) +
-            $"ruch {Done,2}/{Moves,-2} {Seconds,5:F1} s   wykorzystanie {MaxUse:F2}   brak równowagi {MaxResidual:F2}   zapas łaski {GraceUsed:F2} s";
+            $"ruch {Done,2}/{Moves,-2} {Seconds,5:F1} s   wykorzystanie {MaxUse:F2}   brak równowagi {MaxResidual:F2}   zapas łaski {GraceUsed:F2} s   energia {MinEnergy:F2}";
     }
 }

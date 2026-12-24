@@ -113,6 +113,7 @@ namespace ClimbingSim.Game
                 GUILayout.Label(sim.State(limb) == LimbState.Planted
                     ? $"{LimbNames[i]}: siła {sim.Force(limb).magnitude:F2} BW, wykorzystanie {sim.Use(limb):P0}, jakość {sim.Quality(limb):F2}"
                     : LimbNames[i] + (sim.State(limb) == LimbState.Free ? ": wolna" : ": w ruchu"));
+                EnergyBar(sim.Energy(limb));
             }
             GUILayout.Label("Pod celem: " + Aimed(sim));
             GUILayout.Label($"Brak równowagi {sim.Residual:F3}   Brak zapasu {sim.Wobble:F3}"
@@ -151,6 +152,11 @@ namespace ClimbingSim.Game
             Slider("Waga miejsca przy ścianie", ref t.wallRoomWeight, 0f, 60f);
             Slider("Gotowość do ruchu", ref t.readyWeight, 0f, 16f);
             Slider("Tolerancja równowagi", ref t.residualTolerance, 0f, 0.3f);
+            Header("Zmęczenie");
+            t.fatigue = GUILayout.Toggle(t.fatigue, " Kończyny się męczą");
+            Slider("Obciążenie bez zmęczenia", ref t.criticalLoad, 0.1f, 0.8f);
+            Slider("Zapas sił [s]", ref t.reserve, 1f, 30f);
+            Slider("Tempo odpoczynku", ref t.recovery, 0f, 10f);
             Header("Sygnały dla gracza");
             FeedbackSettings signals = climber.FeedbackSettings;
             signals.Tremble = GUILayout.Toggle(signals.Tremble, " Drżenie kończyny blisko granicy");
@@ -172,6 +178,17 @@ namespace ClimbingSim.Game
             string name = HoldCatalog.Get((HoldKind)System.Enum.Parse(typeof(HoldKind), type.name)).Name;
             return $"{name}, dłoń {type.handCapacity:F2} BW, stopa {type.footCapacity:F2} BW, tarcie {type.friction:F2}"
                 + (sim.Candidate >= 0 ? $", jakość {sim.CandidateQuality:F2}" : ", poza zasięgiem");
+        }
+
+        static void EnergyBar(float energy)
+        {
+            Rect bar = GUILayoutUtility.GetRect(100f, 7f);
+            GUI.color = new Color(0f, 0f, 0f, 0.5f);
+            GUI.DrawTexture(bar, Texture2D.whiteTexture);
+            bar.width *= energy;
+            GUI.color = Color.Lerp(Bad, Good, energy);
+            GUI.DrawTexture(bar, Texture2D.whiteTexture);
+            GUI.color = Color.white;
         }
 
         static void Header(string text) => GUILayout.Label("<b>" + text + "</b>", new GUIStyle(GUI.skin.label) { richText = true });

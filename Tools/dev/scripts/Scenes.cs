@@ -17,6 +17,8 @@ public static class Scenes
 
     public static string OpenLab() => Open("HoldLab");
 
+    public static string OpenTrial() => Open("TrialWall");
+
     public static string OpenWall() => Open("SpeedWall");
 
     static string Open(string name)

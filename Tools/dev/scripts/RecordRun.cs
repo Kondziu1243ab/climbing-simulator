@@ -11,7 +11,7 @@ using UnityEngine.InputSystem.LowLevel;
 /// Climbs in Play Mode with a virtual pad, through the same input code as a real one. Records it to Recordings and measures how far elbows
 /// and knees jump between two pictures. Start it with play.sh, it cleans up afterwards.
 /// Run: the wall of the open scene, with parts of it on the film. Mistakes: the same wall with a player who goes wrong.
-/// Lab: the boards of one group of holds, all of them on the film.
+/// Lab: the boards of one group of holds, all of them on the film. Trial: the wall for fatigue, without a rest and with it.
 /// </summary>
 public static class RecordRun
 {
@@ -28,6 +28,8 @@ public static class RecordRun
     static readonly int[] OneHand = { 2, 5, 7, 9, 11, 17, 19, 22 }, TwoHands = { 2, 9, 19, 21, 22, 23, 25, 27 };
     const int OneHandPhoto = 7, TwoHandsPhoto = 23;
     const int SheetColumns = 8, SheetWidth = 480;
+    /// <summary>Where the energy bars start, right of the names of the limbs. In halves of the picture height.</summary>
+    const float BarLeft = 0.45f;
 
     // The hand of the first person. The dead zone comes from the input system.
     static readonly PlayerStyle Steady = PlayerStyle.People[0].With(style => style.DeadZone = false);
@@ -48,8 +50,12 @@ public static class RecordRun
     static int[] shots;
     static bool wanted, alone;
     static int photoMove;
-    static string photo;
+    static string photo, snapshot;
     static Camera side;
+    static Transform[] bars;
+    /// <summary>Seconds without balance, and whether they ran out. Here the climber is going to fall (plan 3.5).</summary>
+    static float grace;
+    static bool lost, stopWhenLost;
 
     static ClimberSimulation Sim => climber.Simulation;
     static bool Running => run == null || run.Run.State == RunState.Running;
@@ -112,6 +118,82 @@ public static class RecordRun
         });
     }
 
+    public static async Task<string> Trial()
+    {
+        run = Object.FindAnyObjectByType<SpeedRun>();
+        shots = null;
+        if (run == null || run.Climber.Board.name != TrialWall.Layout.Name) return "STOP: otwórz scenę TrialWall i wejdź w Play Mode";
+        climber = run.Climber;
+        parts = new[] { (0f, 999f) };
+        pictures = new[] { 4f, 8f, 12f, 16f, 20f, 23f, 26f, 28f, 12f, 18f, 24f, 32f, 37f, 40f, 43f, 47f };
+        TextMesh label = Label();
+        bars = EnergyBars();
+        PlayerStyle player = Steady.With(style => style.AirTime = 0.6f);
+        BoardLayout wall = TrialWall.Layout;
+        var hurried = new BoardLayout(wall.Name, wall.Title, 0f, wall.Holds, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(wall.Moves, move => move.RestSeconds == 0f)),
+            width: wall.Width, finish: wall.Finish);
+        return await Record("trial", 2, async () =>
+        {
+            stopWhenLost = true;
+            string all = "";
+            foreach ((string title, BoardLayout moves, int first) in new[] { ("Bez odpoczynku", hurried, 0), ("Odpoczynek na klamach", wall, SheetColumns) })
+            {
+                label.text = title;
+                label.color = Color.white;
+                taken = pictures.Length;    // none until the new run starts its clock
+                begin = Time.realtimeSinceStartup;
+                await StartRun();
+                taken = first;
+                last = null;
+                grace = 0f;
+                lost = false;
+                string result = await Climb(moves, player);
+                if (lost)
+                {
+                    label.text = title + ": brak równowagi, tu odpadnie";
+                    label.color = new Color(1f, 0.35f, 0.25f);
+                    snapshot = "Recordings/trial-koniec-sil.jpg";
+                    for (int i = 0; i < 2 * FramesPerSecond; i++) await Frame();
+                }
+                all += $"{title}: {(lost ? "traci równowagę" : run.Run.State.ToString())} po {Clock:F1} s, {result}; ";
+            }
+            stopWhenLost = false;
+            return all;
+        });
+    }
+
+    /// <summary>The energy of the four limbs in the upper left corner, only for the film: the game shows it on the body.</summary>
+    static Transform[] EnergyBars()
+    {
+        var rows = new Transform[4];
+        string[] names = { "lewa ręka", "prawa ręka", "lewa noga", "prawa noga" };
+        float up = Mathf.Tan(Camera.main.fieldOfView * Mathf.Deg2Rad / 2f), left = -0.96f * up * Width / Height;
+        for (int i = 0; i < 4; i++)
+        {
+            TextMesh name = Label();
+            name.characterSize = 0.0055f;
+            name.text = names[i];
+            name.transform.localPosition = new Vector3(left, (0.76f - 0.1f * i) * up, 1f);
+            rows[i] = GameObject.CreatePrimitive(PrimitiveType.Quad).transform;
+            rows[i].SetParent(Camera.main.transform, false);
+            rows[i].localPosition = new Vector3(left + BarLeft * up, (0.725f - 0.1f * i) * up, 1f);
+            rows[i].GetComponent<MeshRenderer>().material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        }
+        return rows;
+    }
+
+    static void ShowEnergy()
+    {
+        float up = Mathf.Tan(Camera.main.fieldOfView * Mathf.Deg2Rad / 2f), left = -0.96f * up * Width / Height + BarLeft * up;
+        for (int i = 0; i < 4; i++)
+        {
+            float energy = Sim.Energy((Limb)i), width = 0.5f * up * Mathf.Max(energy, 0.01f);
+            bars[i].localScale = new Vector3(width, 0.045f * up, 1f);
+            bars[i].localPosition = new Vector3(left + width / 2f, bars[i].localPosition.y, 1f);
+            bars[i].GetComponent<MeshRenderer>().material.color = Color.Lerp(new Color(0.9f, 0.15f, 0.1f), new Color(0.2f, 0.85f, 0.35f), (energy - 0.4f) / 0.5f);
+        }
+    }
+
     /// <summary>The name of the hold, in the upper left corner.</summary>
     static TextMesh Label()
     {
@@ -154,7 +236,7 @@ public static class RecordRun
     static async Task<string> Climb(BoardLayout board, PlayerStyle style)
     {
         var player = new VirtualPlayer(board.Data(), board.Moves, style);
-        while (!player.Done && Running && Time.realtimeSinceStartup - begin < 95f)
+        while (!player.Done && Running && !(stopWhenLost && lost) && Time.realtimeSinceStartup - begin < 95f)
         {
             ClimberInput input = player.Input(Sim);
             Send(input.Selected, input.Move);
@@ -170,7 +252,7 @@ public static class RecordRun
         for (int i = 0; i < FramesPerSecond; i++) await Frame();
         VirtualPlayerReport report = player.Report;
         bool finished = run != null && run.Run.State == RunState.Finished;
-        return $"ruchów {report.Done + (finished ? 1 : 0)}/{report.Moves}, błędy {report.Mistakes}, powtórki {report.Missed.Count} " +
+        return $"ruchów {report.Done + (finished ? 1 : 0)}/{report.Moves}{(lost ? " (stracona równowaga)" : "")}, błędy {report.Mistakes}, powtórki {report.Missed.Count} " +
             $"[{string.Join(", ", System.Linq.Enumerable.Select(report.Missed, move => move + 1))}]";
     }
 
@@ -179,6 +261,8 @@ public static class RecordRun
         climber = Object.FindAnyObjectByType<Climber>();
         last = null;
         frames = filmed = jumps = taken = 0;
+        grace = 0f;
+        lost = false;
         worst = trembling = 0f;
         begin = Time.realtimeSinceStartup;
         Application.runInBackground = true;
@@ -206,6 +290,7 @@ public static class RecordRun
         finally
         {
             Time.captureFramerate = 0;
+            bars = null;
             camera.targetTexture = null;
             if (side != null) side.targetTexture = null;
             sheet.Apply();
@@ -244,6 +329,10 @@ public static class RecordRun
         for (int frame = Time.frameCount; Time.frameCount == frame;) await Task.Yield();
         frames++;
         if (side != null) MoveSideCamera();
+        if (bars != null) ShowEnergy();
+        float over = Sim.Residual / Sim.Tuning.residualTolerance;
+        grace = over > 1f ? grace + Time.deltaTime * over : Mathf.Max(0f, grace - 0.25f * Time.deltaTime);
+        lost |= grace > VirtualPlayer.Grace;
         SkeletonPose pose = climber.SmoothPose;
         if (last == null) last = new SkeletonPose();
         else if (Running)
@@ -267,6 +356,8 @@ public static class RecordRun
         pixels.Apply();
         RenderTexture.active = null;
         if (onSheet) AddToSheet();
+        if (snapshot != null) File.WriteAllBytes(snapshot, pixels.EncodeToJPG(85));
+        snapshot = null;
         if (onSheet && alone) File.WriteAllBytes(photo, pixels.EncodeToJPG(85));
         if (!onFilm) return;
         film.AddFrame(pixels);

@@ -31,6 +31,8 @@ Każda klasa testów ma dokładnie jedną grupę, pilnuje tego `GroupTests`. Gru
 - **Pomocniki są w `Support/TestClimb`** (ustawienie postaci, ruch, sprawdzenie pozy). Nie kopiuj ich do klasy testów.
 - **Nie uruchamiaj w teście własnego przejścia planszy.** `Ascents.Get(plansza, tempo)` przechodzi każdą raz i pamięta wynik: skoki stawów,
   przerzuty łokci, zapas łaski, obciążenie rąk. Potrzebujesz nowej miary? Dodaj ją do `Ascent`.
+- **Testy idą bez zmęczenia, chyba że mówią inaczej.** `TestClimb.Create` i `Ascents.Get` je wyłączają, bo mierzą jedną rzecz naraz. Zmęczenie włącza
+  `new ClimberTuning()` albo `Ascents.Tired`. Więcej: [zmęczenie](zmeczenie.md#w-testach).
 
 ## Narzędzia
 
@@ -40,6 +42,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 |---|---|
 | `recompile.sh` | kompiluje i pokazuje błędy |
 | `run.sh Golden Save`, potem `Compare` | skrót każdego kroku na wszystkich planszach. Przed refaktorem i po nim ma być identyczny co do bitu |
+| `run.sh Golden CompareRested` | to samo co `Compare`, ale bez zmęczenia. Wzorzec musi być też zapisany bez niego |
 | `run.sh Players`, `Players Mistakes` | ośmiu różnych ludzi z padem na ścianach głównego trybu, bez błędów i z błędami, bez grafiki |
 | `run.sh Legs`, `Legs Costs` | praca nóg na głównej ścianie: kąt kolan, kucak, każdy koszt bioder osobno |
 | `run.sh Robustness` | najtrudniejsze plansze z lekko zmienionymi parametrami |
@@ -47,6 +50,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `run.sh Scenes Rebuild` | buduje sceny z kodu |
 | `play.sh RecordRun` | cały bieg w Play Mode z wirtualnym padem, nagranie w `Recordings/`, sprzątanie po sobie |
 | `play.sh RecordRun Mistakes` | to samo z graczem, który się myli |
+| `play.sh RecordRun Trial 170` | ściana prób z energią na ekranie: najpierw bez odpoczynku, potem z nim |
 | `play.sh RecordRun Lab` | plansze jednej grupy chwytów w Play Mode: film, arkusz klatek i zdjęcie do każdej karty. Grupę ustawia `Group` w skrypcie |
 | `python Tools/dev/hold_cards.py 2026-12-23` | wpisuje do kart wyniki prób z ostatniego `test.sh Holds`, z podaną datą |
 | `python Tools/dev/hold_difficulty.py` | trudność każdego chwytu w modelu, także tych z propozycji |

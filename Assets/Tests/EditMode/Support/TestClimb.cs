@@ -25,13 +25,19 @@ namespace ClimbingSim.Core.Tests
         const float ArmRadius = 0.035f;
         public static readonly ClimberInput LiftRightHand = new ClimberInput { Selected = Limb.RightHand };
 
+        /// <summary>
+        /// Without fatigue: a test of a hold, a pose or a board looks at one thing at a time, and the result must not depend on how long it waits.
+        /// Fatigue has its own tests, which take the tuning of the game.
+        /// </summary>
+        public static ClimberTuning Rested => new ClimberTuning { fatigue = false };
+
         public static ClimberSimulation Create(BoardLayout board, ClimberTuning tuning = null) =>
-            new ClimberSimulation(board.Data(), board.Start, board.Up, tuning ?? new ClimberTuning());
+            new ClimberSimulation(board.Data(), board.Start, board.Up, tuning ?? Rested);
 
         public static ClimberSimulation Create(string board, ClimberTuning tuning = null) => Create(BoardLayouts.Get(board), tuning);
 
         public static ClimberSimulation Create(List<HoldData> holds, float overhang = 0f, int[] start = null, ClimberTuning tuning = null) =>
-            new ClimberSimulation(holds, start ?? new[] { 0, 1, 2, 3 }, Quaternion.Euler(-overhang, 0f, 0f) * Vector3.up, tuning ?? new ClimberTuning());
+            new ClimberSimulation(holds, start ?? new[] { 0, 1, 2, 3 }, Quaternion.Euler(-overhang, 0f, 0f) * Vector3.up, tuning ?? Rested);
 
         /// <summary>Two holds for the hands above two for the feet: the simplest place to rest.</summary>
         public static List<HoldData> Station(HoldPlacement left, HoldPlacement right, HoldKind foot = HoldKind.Foothold, float footX = 0.2f) =>

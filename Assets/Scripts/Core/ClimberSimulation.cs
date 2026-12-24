@@ -45,7 +45,7 @@ namespace ClimbingSim.Core
     /// <summary>
     /// The climber on the wall, without MonoBehaviour. This class only sets the order of a step and shows the result:
     /// LimbControl (input, hold choice), HipPlanner and BodyMotion (pose), Balance (forces). They share a ClimberBody.
-    /// Fatigue and falling belong to stage 3, so an unbalanced body only sags and swings.
+    /// Limbs get tired (Fatigue), but nobody falls yet (plan 3.5): an unbalanced body only sags and swings.
     /// </summary>
     public sealed class ClimberSimulation
     {
@@ -88,6 +88,8 @@ namespace ClimbingSim.Core
         public float Quality(Limb limb) => body.Limbs[(int)limb].Quality;
         /// <summary>load / cap: how close this grip is to its limit right now.</summary>
         public float Use(Limb limb) => body.Limbs[(int)limb].Use;
+        /// <summary>From 1 (rested) to 0 (empty). A tired limb is weaker, so its Use grows under the same load.</summary>
+        public float Energy(Limb limb) => body.Limbs[(int)limb].Energy;
         /// <summary>How close the force is to the edge of friction. At 1 the limb is about to slip.</summary>
         public float Slip(Limb limb) => body.Limbs[(int)limb].Slip;
 
@@ -138,6 +140,7 @@ namespace ClimbingSim.Core
             motion.Move(input, dt);
             motion.BuildPose(dt);
             balance.Solve(motion.Push, true);
+            balance.Tire(dt);
         }
     }
 }

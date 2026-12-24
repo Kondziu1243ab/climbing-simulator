@@ -42,6 +42,9 @@ namespace ClimbingSim.Core
             rightFirst = !rightFirst;
         }
 
+        /// <summary>Here the model ascent stands still. A place to rest is a row like any other, so it is up to the player.</summary>
+        public void Rest(float seconds) => moves.Add(ClimbMove.Rest(seconds));
+
         /// <param name="name">Also the name of the scene and of the saved best time.</param>
         public BoardLayout Finish(string name, string title, Vector2 button, float width = 3f)
         {

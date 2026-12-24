@@ -8,6 +8,7 @@ using UnityEngine;
 /// <summary>
 /// Fingerprint of every step on all boards and on the main wall. Before a refactoring: Golden Save. After it: Golden Compare.
 /// Everything the simulation shows is mixed in, so any change of behaviour, down to the last bit, gives another number.
+/// CompareRested climbs without fatigue: against a reference of rested climbs it shows that fatigue changes nothing else.
 /// </summary>
 public static class Golden
 {
@@ -30,6 +31,15 @@ public static class Golden
             : $"RÓŻNE {different.Length} z {now.Length} (wzorzec miał {before.Length}):\n" + string.Join("\n", different);
     }
 
+    static bool rested;
+
+    public static string CompareRested()
+    {
+        rested = true;
+        try { return Compare(); }
+        finally { rested = false; }
+    }
+
     static string[] Climbs()
     {
         var climbs = new List<Func<string>>();
@@ -40,21 +50,23 @@ public static class Golden
         {
             climbs.Add(() => Automatic(board, 1f, 0f, 6000));
             climbs.Add(() => Automatic(board, 0f, 0.7f, 6000));
-            climbs.Add(() => Random(board, 1, new ClimberTuning()));
+            climbs.Add(() => Random(board, 1, Tuning()));
             climbs.Add(() => Random(board, 2, OddTuning()));
         }
-        climbs.Add(() => Random(wall, 1, new ClimberTuning()));
+        climbs.Add(() => Random(wall, 1, Tuning()));
         climbs.Add(() => Random(wall, 2, OddTuning()));
         return climbs.AsParallel().AsOrdered().Select(climb => climb()).ToArray();
     }
 
+    static ClimberTuning Tuning() => new ClimberTuning { fatigue = !rested };
+
     /// <summary>Settings that the game does not use, so their code is compared too.</summary>
-    static ClimberTuning OddTuning() => new ClimberTuning { hipStick = false, hipAssist = 0.5f, limbSpeed = 2.2f, torsoSwing = 2f, heightWeight = 0.4f };
+    static ClimberTuning OddTuning() => new ClimberTuning { fatigue = !rested, hipStick = false, hipAssist = 0.5f, limbSpeed = 2.2f, torsoSwing = 2f, heightWeight = 0.4f };
 
     static string Automatic(BoardLayout board, float pace, float air, int limit)
     {
         var holds = board.Data();
-        var sim = new ClimberSimulation(holds, board.Start, board.Up, new ClimberTuning());
+        var sim = new ClimberSimulation(holds, board.Start, board.Up, Tuning());
         var climber = new VirtualPlayer(holds, board.Moves, new PlayerStyle { Pace = pace, AirTime = air });
         var print = new Fingerprint();
         int steps = 0;

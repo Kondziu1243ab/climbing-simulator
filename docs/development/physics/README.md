@@ -17,6 +17,7 @@ Kolejność ustala `ClimberSimulation.Step`:
 | 4 | Ciało rusza się w tę stronę, z ciężarem i bezwładnością | `BodyMotion.Move` | [poza](poza-i-ruch.md) |
 | 5 | Tułów, łokcie, kolana, środek ciężkości | `BodyMotion.BuildPose`, `SkeletonPose` | [poza](poza-i-ruch.md) |
 | 6 | Siły na chwytach, brak równowagi i brak zapasu | `Balance` | [siły](sily-i-rownowaga.md) |
+| 7 | Energia każdej kończyny, od której zależy siła chwytu w następnym kroku | `Balance.Tire`, `Fatigue` | [zmęczenie](zmeczenie.md) |
 
 Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Obraz, dźwięk i wibracje tylko je czytają i nigdy nie wpływają na symulację.
 
@@ -29,8 +30,9 @@ Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Ob
 | `BodyModel`, `SkeletonPose` | wymiary i kości, IK, limity stawów |
 | `EffortSolver` | sam rachunek sił, port `effort_solver.py` |
 | `GripQuality` | jak dobrze ustawienie ciała pasuje do chwytu |
+| `Fatigue` | [zmęczenie](zmeczenie.md): sam wzór, port `fatigue_model.py` |
 | `HoldCatalog`, `BoardLayouts` | chwyty i plansze testowe |
-| `Walls`, `Route`, `SpeedWall` | [ściany głównego trybu](../sciany.md): lista, układanie rzędów, dzisiejsza ściana |
+| `Walls`, `Route`, `SpeedWall`, `TrialWall` | [ściany głównego trybu](../sciany.md): lista, układanie rzędów, ściana 25 m i ściana prób |
 | `VirtualPlayer`, `PlayerStyle` | [jeden wirtualny gracz](jak-testowac.md#wirtualny-gracz) do testów, pomiarów i nagrań. Używa tego samego wejścia co człowiek |
 
 ## Zasady, których pilnuje kod

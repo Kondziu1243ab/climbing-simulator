@@ -8,7 +8,7 @@ namespace ClimbingSim.Core.Tests
     [Category(Group.Body)]
     public class BarnDoorTests
     {
-        static ClimberSimulation Create(float hipAssist) => TestClimb.Create("P10", new ClimberTuning { hipAssist = hipAssist });
+        static ClimberSimulation Create(float hipAssist) => TestClimb.Create("P10", new ClimberTuning { fatigue = false, hipAssist = hipAssist });
 
         static void Hold(ClimberSimulation sim, float stick, float seconds) =>
             sim.Hold(new ClimberInput { Move = new Vector2(stick, 0f) }, Mathf.RoundToInt(seconds / Dt));

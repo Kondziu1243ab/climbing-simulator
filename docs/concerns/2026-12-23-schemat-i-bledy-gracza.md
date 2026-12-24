@@ -47,3 +47,6 @@ Próba z doklejonym zmęczeniem (wzór z `fatigue_model.py`, bez świeżego chwy
 **Stan 2026-12-24.** Gracz z błędami jest gotowy ([4.6](../plans/etap-4/4.6-lista-scian-i-wirtualny-gracz.md#wynik-2026-12-24)): bierze zły chwyt, puszcza za wcześnie,
 waha się i zmienia kolejność. Na głównej ścianie ośmiu graczy zrobiło po 32–50 błędów i każdy doszedł do mety, 14–61% wolniej. Bez zmęczenia i upadków
 błąd kosztuje więc tylko czas. Potknięcia i spadanie dojdą w etapie 3.
+
+**Ze zmęczeniem błędy już kosztują** (2026-12-24, [3.1](../plans/etap-3/3.1-zmeczenie.md#wynik-2026-12-24)). Na ścianie prób ośmiu bezbłędnych graczy przechodzi,
+jeśli odpocznie. Z tymi samymi błędami czterech z ośmiu traci równowagę. Samo odpadnięcie jeszcze nie działa, dojdzie w 3.5.

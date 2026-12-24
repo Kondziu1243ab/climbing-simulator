@@ -51,7 +51,7 @@ namespace ClimbingSim.Core.Tests
         {
             foreach (bool enabled in new[] { true, false })
             {
-                ClimberSimulation sim = Create(BoardLayouts.Get("P1").Data(), tuning: new ClimberTuning { hipStick = enabled }).Wait(1f);
+                ClimberSimulation sim = Create(BoardLayouts.Get("P1").Data(), tuning: new ClimberTuning { fatigue = false, hipStick = enabled }).Wait(1f);
                 float start = sim.Hips.x;
                 for (int i = 0; i < 100; i++) sim.Step(new ClimberInput { Move = Vector2.right }, Dt);
                 Assert.That(sim.Hips.x - start, enabled ? Is.GreaterThan(0.08f) : Is.LessThan(0.02f));

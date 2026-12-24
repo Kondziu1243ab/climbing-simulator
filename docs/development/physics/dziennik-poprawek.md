@@ -106,4 +106,5 @@ Nie próbuj ich ponownie bez nowego powodu:
 - **Biodra ściągane do środka chwytów** (4.4, grupa 4): dwa razy więcej zużytego zapasu łaski i łokcie bliżej ściany.
 - **Złożony łokieć odchodzący w tył, gdy ciało jest przy ścianie** (4.4, grupa 4): wchodzi w tułów, nawet na 1,5 cm od osi.
 - **Kara za rękę w poprzek już od 38 cm** (4.4, grupa 4): na P4 nadgarstek zgina się do 82°. Od 45 cm waga 2 i 5 działają tak samo.
+- **Zmęczenie liczone z sił w spoczynku** (3.1): szarpnięcia kosztują najwyżej 0,04 energii, więc liczymy z tych samych sił, które widzi gracz.
 - **Blokowanie zbyt bliskiego chwytu** (etap 1): psuło ruch. Zamiast tego odwraca się nadgarstek.

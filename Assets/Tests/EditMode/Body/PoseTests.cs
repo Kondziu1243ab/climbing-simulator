@@ -76,7 +76,7 @@ namespace ClimbingSim.Core.Tests
             Parallel.For(0, problems.Length, seed =>
             {
                 var random = new System.Random(seed);
-                var sim = Create(holds, board.Overhang, start);
+                var sim = Create(holds, board.Overhang, start, new ClimberTuning());
                 var input = new ClimberInput();
                 for (int i = 0; i < 600; i++)
                 {

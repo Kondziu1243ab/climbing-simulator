@@ -34,6 +34,14 @@ namespace ClimbingSim.Core
 
         public Balance(ClimberBody body) => this.body = body;
 
+        /// <summary>Call after the forces of this step. The load includes every jerk of the body: speed costs strength.</summary>
+        public void Tire(float dt)
+        {
+            if (!body.Tuning.fatigue) return;
+            foreach (LimbData limb in body.Limbs)
+                limb.Energy = Fatigue.Step(limb.Energy, limb.Use * Fatigue.Strength(limb.Energy, body.Tuning), dt, body.Tuning);
+        }
+
         /// <param name="push">What the holds have to give on top of the weight.</param>
         /// <param name="warmStart">Go on from the last solution, if it was for the same limbs.</param>
         public void Solve(Vector3 push, bool warmStart)
@@ -47,7 +55,7 @@ namespace ClimbingSim.Core
                 Vector3 root = body.Hips + body.Root(limb);
                 contacts[count] = body.ContactOf(limb, root);
                 along[count] = (limb.Id.IsHand() ? contacts[count].Position - root : root - contacts[count].Position).normalized;
-                limb.Quality = contacts[count].Capacity / body.Holds[limb.Hold].Capacity(limb.Id);
+                limb.Quality = contacts[count].Capacity / (body.Holds[limb.Hold].Capacity(limb.Id) * Fatigue.Strength(limb.Energy, body.Tuning));
                 holding[count++] = limb;
             }
 

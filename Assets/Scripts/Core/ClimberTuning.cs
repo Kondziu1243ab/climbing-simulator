@@ -55,6 +55,15 @@ namespace ClimbingSim.Core
         public float readyWeight = 8f;
         /// <summary>On hard holds the hips do not hang lower than they have to, because one arm could not lift them again.</summary>
         public float heightWeight = 1.2f;
+        // Fatigue. The formula and the numbers come from fatigue_model.py (GAME).
+        public bool fatigue = true;
+        /// <summary>Part of the strength of a grip that a limb can give forever. Below it the limb rests.</summary>
+        public float criticalLoad = 0.35f;
+        /// <summary>Seconds that a rested limb lasts with the full strength above the critical load.</summary>
+        public float reserve = 8f;
+        /// <summary>How much faster the reserve comes back than it goes away.</summary>
+        public float recovery = 3f;
+
         /// <summary>Missing balance (BW) that still counts as holding on.</summary>
         public float residualTolerance = 0.08f;
     }

@@ -17,7 +17,7 @@ namespace ClimbingSim.Core.Tests
 
             public Player(BoardLayout board, float helper = 1f)
             {
-                Simulation = Create(board, new ClimberTuning { hipAssist = helper });
+                Simulation = Create(board, new ClimberTuning { fatigue = false, hipAssist = helper });
             }
 
             public Player Step(ClimberInput input, int steps = 1)

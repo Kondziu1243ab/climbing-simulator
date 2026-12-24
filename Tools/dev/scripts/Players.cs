@@ -27,6 +27,6 @@ public static class Players
         string end = report.RunSeconds > 0f ? "" : $"   UTKNĄŁ na {report.FirstMiss + 1}. ruchu ({wall.Moves[report.FirstMiss].Limb})";
         return $"  {wall.Name}: gałka x{player.Gain,-2} co {player.Reaction} kroki, w powietrzu {player.AirTime:F1} s, przerwa {player.Rest:F1} s, {player.Order,-10}: " +
             $"{(report.RunSeconds > 0f ? report.RunSeconds : report.Seconds),6:F1} s, błędy {report.Mistakes,2}, pudła {report.Missed.Count} [{string.Join(", ", report.Missed.Take(8).Select(move => move + 1))}], " +
-            $"najdłuższe sięgnięcie {report.LongestReach:F2} s, łaska {report.GraceUsed:F2} s{(report.FallMove >= 0 ? $" (wyczerpana w {report.FallMove + 1}.)" : "")}{end}";
+            $"najdłuższe sięgnięcie {report.LongestReach:F2} s, energia {report.MinEnergy:F2}, łaska {report.GraceUsed:F2} s{(report.FallMove >= 0 ? $" (wyczerpana w {report.FallMove + 1}.)" : "")}{end}";
     }
 }

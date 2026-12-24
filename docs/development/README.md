@@ -5,6 +5,7 @@ Opisuje **jak działa dzisiejszy kod i co już naprawiliśmy**. Zajrzyj tu, zani
 | Katalog | Co zawiera |
 |---|---|
 | [physics/](physics/README.md) | Jak symulacja liczy pozę, siły i sygnały, jak to testować i dziennik poprawek |
+| [physics/zmeczenie.md](physics/zmeczenie.md) | Zmęczenie kończyn: co męczy, gdzie się odpoczywa i ściana prób |
 | [sciany.md](sciany.md) | Ściany głównego trybu: jak dodać nową i co powstaje samo |
 | [chwyty/](chwyty/README.md) | Katalog chwytów: karta każdego typu, jego liczby i wyniki prób |
 

@@ -1,8 +1,5 @@
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using NUnit.Framework;
-using UnityEngine;
-using static ClimbingSim.Core.Tests.TestClimb;
 
 namespace ClimbingSim.Core.Tests
 {
@@ -28,41 +25,7 @@ namespace ClimbingSim.Core.Tests
             Assert.That(smears.FallMove + 1, Is.InRange(4, smears.Moves - 4));
         }
 
-        static VirtualPlayerReport ClimbTiring(string name, float airTime)
-        {
-            BoardLayout board = BoardLayouts.Get(name);
-            List<HoldData> fresh = board.Data(), holds = board.Data();
-            ClimberSimulation sim = Create(holds, board.Overhang, board.Start).Wait(1.5f);
-            var climber = new VirtualPlayer(holds, board.Moves, new PlayerStyle { Settle = 0.4f, AirTime = airTime });
-            float[] energy = { 1f, 1f, 1f, 1f };
-            while (!climber.Done && climber.Report.FallMove < 0)
-            {
-                climber.Step(sim, Dt);
-                Tire(sim, fresh, holds, energy);
-            }
-            return climber.Report;
-        }
-
-        /// <summary>
-        /// Fatigue from fatigue_model.py (GAME), put in from outside by weakening the holds in use.
-        /// The game gets it in plan 3.1. Then this helper should go.
-        /// </summary>
-        static void Tire(ClimberSimulation sim, List<HoldData> fresh, List<HoldData> holds, float[] energy)
-        {
-            const float critical = 0.35f, reserve = 8f, rest = 3f;
-            for (int h = 0; h < holds.Count; h++) holds[h] = fresh[h];
-            for (int i = 0; i < 4; i++)
-            {
-                var limb = (Limb)i;
-                float use = sim.Use(limb) * (critical + (1f - critical) * energy[i]);
-                float rate = use > critical ? critical - use : rest * (critical - use) * (1f - energy[i]);
-                energy[i] = Mathf.Clamp01(energy[i] + rate / reserve * Dt);
-                HoldData hold = fresh[sim.HoldOf(limb)];
-                float left = critical + (1f - critical) * energy[i];
-                hold.HandCapacity *= left;
-                hold.FootCapacity *= left;
-                holds[sim.HoldOf(limb)] = hold;
-            }
-        }
+        static VirtualPlayerReport ClimbTiring(string name, float airTime) =>
+            VirtualPlayer.Climb(BoardLayouts.Get(name), new PlayerStyle { Settle = 0.4f, AirTime = airTime }, new ClimberTuning());
     }
 }
