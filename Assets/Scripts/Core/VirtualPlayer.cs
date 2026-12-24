@@ -56,14 +56,14 @@ namespace ClimbingSim.Core
         {
             this.holds = holds;
             this.style = style ?? new PlayerStyle();
-            plan = Plan(moves, this.style);
+            plan = Plan(moves, this.style, holds);
             Report.Moves = moves.Count(move => move.Hold >= 0 || move.Touched.HasValue);
             Done = plan.Count == 0;
             Begin();
         }
 
         /// <summary>Everything random is decided here, before the start. The pace must not change who goes wrong and where.</summary>
-        static List<Planned> Plan(IReadOnlyList<ClimbMove> moves, PlayerStyle style)
+        static List<Planned> Plan(IReadOnlyList<ClimbMove> moves, PlayerStyle style, IReadOnlyList<HoldData> holds)
         {
             const int everyLimb = 15;
             var random = new System.Random(style.Seed);
@@ -93,7 +93,23 @@ namespace ClimbingSim.Core
                     }
                 });
             }
+            if (style.Order == MoveOrder.Mixed) LowerFirst(plan, holds);
             return plan.OrderBy(step => step.Row).ThenBy(step => step.Turn).ToList();
+        }
+
+        /// <summary>Of two hands on single holds, or of two feet, the one with the lower hold goes first. Nobody reaches past a hold to come back to it.</summary>
+        static void LowerFirst(List<Planned> plan, IReadOnlyList<HoldData> holds)
+        {
+            for (int i = 0; i < plan.Count; i++)
+                for (int k = i + 1; k < plan.Count && plan[k].Row == plan[i].Row; k++)
+                {
+                    Planned one = plan[i], other = plan[k];
+                    if (one.Move.Limb.IsHand() != other.Move.Limb.IsHand() || one.Move.Hold < 0 || other.Move.Hold < 0) continue;
+                    float higher = holds[one.Move.Hold].Position.y - holds[other.Move.Hold].Position.y;
+                    if (Mathf.Abs(higher) < 0.1f || higher > 0f == one.Turn > other.Turn) continue;
+                    (one.Turn, other.Turn) = (other.Turn, one.Turn);
+                    (plan[i], plan[k]) = (one, other);
+                }
         }
 
         static Mistake MistakeFor(float chance, PlayerStyle style)

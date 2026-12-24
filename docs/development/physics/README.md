@@ -38,7 +38,7 @@ Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Ob
 | `FallJudge` | [upadek](upadek.md): kto puszcza, kiedy spada ciało i dlaczego |
 | `JumpControl`, `Leap` | [skok](skok.md): kolejność i wybór chwytów, fizyka wybicia i przewidywanie, port `jump_model.py` |
 | `HoldCatalog`, `BoardLayouts` | chwyty i plansze testowe |
-| `Walls`, `Route`, `SpeedWall`, `TrialWall` | [ściany głównego trybu](../sciany.md): lista, układanie rzędów, ściana 25 m i ściana prób |
+| `Walls`, `Route`, `SpeedWall`, `SprintWall`, `TrialWall` | [ściany głównego trybu](../sciany.md): lista, układanie, ściana 25 m, Sprint i ściana prób |
 | `VirtualPlayer`, `PlayerStyle` | [jeden wirtualny gracz](jak-testowac.md#wirtualny-gracz) do testów, pomiarów i nagrań. Używa tego samego wejścia co człowiek |
 
 ## Zasady, których pilnuje kod

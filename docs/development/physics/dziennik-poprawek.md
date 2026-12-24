@@ -103,6 +103,8 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Suwaki i kod mówiły co innego (2.1) | scena miała własną kopię parametrów | parametry tylko w `ClimberTuning` |
 | Refaktor zmienił 5 z 52 przebiegów ([2.11](../../plans/etap-2/2.11-porzadki-w-kodzie.md)) | wynik zależał od ostatniej cyfry | wzorzec co do bitu przed każdym refaktorem |
 | Wirtualny gracz w Play Mode zaliczał same pudła ([4.6](../../plans/etap-4/4.6-lista-scian-i-wirtualny-gracz.md)) | oceniał ruch, zanim puszczenie przycisku doszło przez pad do gry | czeka, aż gra puści kończynę (`InputThatComesLateIsNotAMiss`) |
+| Wirtualny gracz mieszający kolejność spada na starcie Sprintu ([4.7](../../plans/etap-4/4.7-dwie-sciany-testowe.md#wynik-ściany-sprint-2026-12-25)) | sięgał najpierw do wyższego z dwóch chwytów | bierze najpierw niższy (`MixedOrderStillGoesFromHoldToHold`) |
+| Kolano przeskakuje o 24 cm, a test pokazuje 5 cm (4.7) | test mierzy jeden krok 10 ms i jednego gracza | **jeszcze nie naprawione,** plan 3.8. Mierz przez 3 kroki, czyli klatkę filmu, i na kilku graczach |
 | Pomiar „kucak jest rzadki" był fałszywy (2.7, C6) | sprawdzony na sztucznej scenie | mierzymy na głównej ścianie |
 
 ## Sprawdzone i odrzucone
@@ -147,4 +149,7 @@ Nie próbuj ich ponownie bez nowego powodu:
 - **Ściana, która wypycha łokieć na zewnętrzną stronę,** i **kara za łokieć przed klatką** (3.2): bez zysku, za to więcej skoków.
 - **Dłoń, która najpierw idzie w bok pod barkiem, a potem w górę** (3.2): łokieć dłużej po złej stronie (9,2 s zamiast 6,6 s na 42 przejściach).
 - **Mocniejsza kara za wygięty nadgarstek** (3.2, waga 40 albo bez marginesu 5°): stawy skaczą o 5,5 cm.
+- **Stopnie przesuwane w dół zamiast w górę,** gdy kolidują z chwytem (4.7): na start Sprintu wchodzi 1 z 12 losowych kolejności zamiast 6.
+- **Stopnie rzędu po pojedynczych chwytach niżej o 20–40 cm** (4.7): kolano dalej przeskakuje, a gracz nie sięga do następnego chwytu.
+- **Stopa 1,4 m pod następnym chwytem** (4.7): nikt nie przechodzi.
 - **Blokowanie zbyt bliskiego chwytu** (etap 1): psuło ruch. Zamiast tego odwraca się nadgarstek.

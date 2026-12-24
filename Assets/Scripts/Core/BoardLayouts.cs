@@ -53,13 +53,16 @@ namespace ClimbingSim.Core
         /// <summary>Holds of the left hand, right hand, left foot and right foot. -1 for a limb that starts without a hold.</summary>
         public int[] Start { get; }
         public IReadOnlyList<ClimbMove> Moves { get; }
+        /// <summary>The same wall by its bolder ways: shorter and riskier. Null when there is only one way.</summary>
+        public BoardLayout Bold { get; }
         /// <summary>Only on walls climbed against the clock.</summary>
         public FinishButton? Finish { get; }
 
         public Vector3 Up => Quaternion.Euler(-Overhang, 0f, 0f) * Vector3.up;
 
         public BoardLayout(string name, string title, float overhang, IReadOnlyList<HoldPlacement> holds,
-            IReadOnlyList<ClimbMove> moves, bool impossible = false, float width = 2.4f, int[] start = null, FinishButton? finish = null)
+            IReadOnlyList<ClimbMove> moves, bool impossible = false, float width = 2.4f, int[] start = null, FinishButton? finish = null,
+            IReadOnlyList<ClimbMove> boldMoves = null)
         {
             Finish = finish;
             Start = start ?? new[] { 0, 1, 2, 3 };
@@ -70,6 +73,7 @@ namespace ClimbingSim.Core
             Moves = moves;
             Impossible = impossible;
             Width = width;
+            if (boldMoves != null) Bold = new BoardLayout(name, title, overhang, holds, boldMoves, impossible, width, start, finish);
         }
 
         public List<HoldData> Data() => Holds.Select(hold => hold.ToData()).ToList();

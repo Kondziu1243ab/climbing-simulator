@@ -12,6 +12,7 @@ using UnityEngine.InputSystem.LowLevel;
 /// and knees jump between two pictures. Start it with play.sh, it cleans up afterwards.
 /// Run: the wall of the open scene, with parts of it on the film. Mistakes: the same wall with a player who goes wrong.
 /// Lab: the boards of one group of holds, all of them on the film. Trial: the wall for fatigue, without a rest and with it.
+/// Sprint: the fast test wall by its bend, then only the fork by its jumps.
 /// Puzzles: short scenes without any explanation, to find out whether a person understands the signals.
 /// Falls: ten falls. The reason that the game gives comes a moment later, so that a person can first think of an own one.
 /// Jumps: single jumps, then the start of the wall for fatigue without shortcuts and with them. Shortcuts: the open wall with jumps, as a run.
@@ -70,6 +71,55 @@ public static class RecordRun
     public static Task<string> Mistakes() => Wall(Clumsy, Beginning);
 
     public static Task<string> Shortcuts() => Wall(Jumper, Beginning);
+
+    public static async Task<string> Sprint()
+    {
+        run = Object.FindAnyObjectByType<SpeedRun>();
+        shots = null;
+        BoardLayout wall = SprintWall.Layout;
+        if (run == null || run.Climber.Board.name != wall.Name) return "STOP: otwórz scenę Sprint i wejdź w Play Mode";
+        climber = run.Climber;
+        // When the bold way is in the fork: from just before its second jump to a while after the third one.
+        float from = 0f, to = 0f, clock = 0f;
+        VirtualPlayer.Climb(new BoardLayout("", "", 0f, wall.Holds, wall.Bold.Moves), Steady, watch: sim =>
+        {
+            clock += 0.01f;
+            if (sim.JumpCount == 1) from = clock;
+            if (sim.JumpCount == 2) to = clock;
+        });
+        var fork = (From: from - 3f, To: to + 5f);
+        float[] Times(float first, float last) => System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(0, SheetColumns),
+            column => Mathf.Lerp(first, last, column / (SheetColumns - 1f))));
+        float[] whole = Times(3f, 78f), jumping = Times(fork.From, fork.To - 0.5f);
+        pictures = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(whole, jumping));
+        TextMesh label = Label();
+        label.transform.localPosition += new Vector3(0f, -1.5f * label.transform.localPosition.y, 0f);     // under the clock and the best time
+        var hud = GameObject.Find("Hud").GetComponent<Canvas>();
+        try
+        {
+            return await Record("sprint", 2, async () =>
+            {
+                hud.renderMode = RenderMode.ScreenSpaceCamera;
+                hud.worldCamera = Camera.main;
+                hud.planeDistance = 0.1f;
+                string all = "";
+                foreach ((string title, BoardLayout way, (float From, float To) seconds, int first) in new[] { ("Droga łukiem", wall, (0f, 999f), 0), ("Rozwidlenie skokami", wall.Bold, fork, SheetColumns) })
+                {
+                    label.text = title;
+                    parts = new[] { seconds };
+                    taken = pictures.Length;    // none until the new run starts its clock
+                    begin = Time.realtimeSinceStartup;
+                    await StartRun();
+                    taken = first;
+                    last = null;
+                    string result = await Climb(way, Steady);
+                    all += $"{title}: {run.Run.State} {ClimbingSim.Core.Run.Format(run.Run.Seconds)}, skoki {Sim.JumpCount}, {result}; ";
+                }
+                return all;
+            });
+        }
+        finally { hud.renderMode = RenderMode.ScreenSpaceOverlay; }
+    }
 
     static async Task<string> Wall(PlayerStyle player, (float From, float To)[] film)
     {

@@ -55,6 +55,8 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `play.sh RecordRun Puzzles` | krótkie sceny bez wyjaśnień: czy człowiek rozumie sygnały. Odpowiedzi są w planie [3.2](../../plans/etap-3/3.2-drzenie.md) |
 | `play.sh RecordRun Falls` | dziesięć upadków. Powód z gry pojawia się 1,5 s po upadku, żeby najpierw dało się pomyśleć samemu. Odpowiedzi w planie [3.5](../../plans/etap-3/3.5-odpadniecie.md) |
 | `play.sh RecordRun Jumps 210` | sześć skoków z opisem i cała ściana prób bez skrótów i ze skrótami |
+| `play.sh RecordRun Sprint 230` | ściana Sprint łukiem, potem samo rozwidlenie skokami |
+| `run.sh Scenes Picture` | obraz całej otwartej ściany z przodu |
 | `play.sh RecordRun Shortcuts` | bieg na otwartej ścianie z graczem, który skacze z głową |
 | `play.sh RecordRun Lab` | plansze jednej grupy chwytów w Play Mode: film, arkusz klatek i zdjęcie do każdej karty. Grupę ustawia `Group` w skrypcie |
 | `python Tools/dev/hold_cards.py 2026-12-23` | wpisuje do kart wyniki prób z ostatniego `test.sh Holds`, z podaną datą |

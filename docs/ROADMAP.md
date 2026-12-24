@@ -5,7 +5,7 @@ są w [docs/analiza](analiza/README.md).
 
 ## Teraz
 
-**Etap 3: zmęczenie, tempo i upadek.** Chwyty (4.1–4.6) są skończone, a duże ściany (4.7 i 4.8) robimy po 3.8. Z etapu 2 zostały 2.8 i 2.9 (test na padzie).
+**Etap 3: zmęczenie, tempo i upadek.** Chwyty (4.1–4.6) są skończone. Z dużych ścian pierwsza testowa, Sprint, już stoi (4.7), druga powstanie po 3.8, a docelowe (4.8) po 9.1. Z etapu 2 zostały 2.8 i 2.9 (test na padzie).
 
 **Główny tryb** (decyzja właściciela z 2026-12-22): pionowa ściana na czas, jak na zawodach. Zawodnik pnie się prosto w górę, a zegar zatrzymuje
 dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa 2–5 minut. Trasy techniczne, nie na szybkość, to faza 2 (etap 8).
@@ -27,6 +27,7 @@ gracz umie się mylić. **Kończyny się męczą** (3.1), a prowizoryczna ścian
 zmęczenie, granicę siły i to, że zaraz się odpadnie (3.2, poprawione po ocenie właściciela: łokcie, odpoczynek tak szybki jak męczenie, widać podniesioną rękę).
 **Postać odpada** (3.5): najpierw puszcza ta kończyna, która nie wytrzymała, chwilę później spada ciało, a gra podaje powód. Nagły błąd da się naprawić.
 **Postać skacze** (3.12): trzymasz A, celujesz, puszczasz. Pewny skok to ok. 1 m, kolor chwytów mówi przed nim, czy się uda, a cena w siłach rąk pilnuje, żeby samo skakanie nie wygrywało.
+**Pierwsza ściana testowa stoi** (4.7): [Sprint](plans/etap-4/4.7-dwie-sciany-testowe.md#wynik-ściany-sprint-2026-12-25), 25 m na dobrych chwytach, z przerwą na skok i rozwidleniem. Czeka na ocenę filmu.
 **Następne:** ragdoll przy upadku ([3.6](plans/etap-3/3.6-ragdoll.md)), potem lina i powrót na ścianę (3.7).
 
 **Ścianki:** [opisy typów i szkice trzech ścian](climbing-wall-types/propozycja-scian.md) są gotowe jako materiał do 4.7 i 4.8. Pierwsza ściana to Sprint (szybka wspinaczka).
@@ -34,7 +35,7 @@ zmęczenie, granicę siły i to, że zaraz się odpadnie (3.2, poprawione po oce
 **Ściana 25 m jest teraz za trudna** na gładkim odcinku, ok. 10 m nad ziemią. Z ośmiu wirtualnych graczy bez błędów spada tam trzech, a z ośmiu z błędami do mety dochodzi jeden (2026-12-24).
 Zostawiamy to do nowych ścian (4.7).
 
-**Do grania i prób:** `TrialWall` (krótka ściana prób) i `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
+**Do grania i prób:** `Sprint` (pierwsza ściana testowa), `TrialWall` (krótka ściana prób) i `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
 Obok jest 16 plansz testowych i 14 typów chwytów, a wirtualny gracz przechodzi je i główną ścianę w testach.
 Jak działa fizyka i co w niej naprawiliśmy: [docs/development](development/README.md).
 
@@ -139,7 +140,7 @@ Czy różnicę między chwytami czuć w ręku, sprawdzi pad.
 - [ ] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku
 - [ ] [3.7](plans/etap-3/3.7-lina-i-powrot.md) Lina: zatrzymanie i powrót na ścianę
 - [ ] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze w pionie i strojenie całości
-- [ ] [4.7](plans/etap-4/4.7-dwie-sciany-testowe.md) Dwie ściany testowe (z etapu 4)
+- [ ] [4.7](plans/etap-4/4.7-dwie-sciany-testowe.md) Dwie ściany testowe (z etapu 4): Sprint gotowy do oceny, druga po 3.8
 - [ ] [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) Pełne przejście dla jednego gracza
 - [ ] [3.11](plans/etap-3/3.11-finalny-test-fizyki.md) Finalny test fizyki na dwóch ścianach
 
@@ -269,6 +270,7 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 | 2026-12-24 | Research typów ścianek idzie już teraz, równolegle w drugiej sesji i tylko w dokumentach: każdy typ dostaje własny opis. Ściany testowe i docelowe buduje ta sesja. |
 | 2026-12-24 | Najpierw dwie ściany testowe według wizji agenta (4.7): fizyka, mechaniki i grywalność. Research prawdziwych ścianek i docelowe ściany dopiero potem (4.8). |
 | 2026-12-24 | Jedna ze ścian to szybka wspinaczka i od niej zaczynamy: [Sprint](climbing-wall-types/propozycja-scian.md#1-sprint). Kolejność dwóch pozostałych (Trzy fale, Zapora) to dalej propozycja. |
+| 2026-12-24 | Pierwszą ścianę testową (Sprint) robimy przed ragdollem i liną, żeby na niej sprawdzać fizykę, grywalność i strojenie. Druga czeka na 3.6–3.8. |
 | 2026-12-24 | Dochodzi skok (3.12), jeszcze przed ragdollem. Trzymasz A i celujesz, puszczasz i skaczesz, a postać łapie sama, jeśli dosięga. Zasięg ok. 1 m. Skok jest skrótem na całej ścianie, a w 1–2 miejscach jedyną drogą, ale nie może być sposobem na wygranie każdej gry. |
 
 ## Jak aktualizować

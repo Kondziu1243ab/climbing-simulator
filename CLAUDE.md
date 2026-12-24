@@ -41,7 +41,7 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
     Główny tryb: `Walls` (lista ścian, [jak dodać nową](docs/development/sciany.md)) i `Run` (odliczanie, zegar, meta), jedyny właściciel stanu biegu.
     `HoldCatalog` to jedyna tabela chwytów w kodzie, a `HoldLab` buduje z niej planszę prób dla każdego chwytu.
   - `Assets/Scripts/Game/`: pad, chwyty, widok z kapsuł, kamera, główny tryb (`SpeedRun`, `RunHud`), podgląd do strojenia.
-  - `Assets/Scenes/`: `SpeedWall` to gra (główny tryb), `TrialWall` to prowizoryczna ściana do zmęczenia i upadków, a `TestBoards` i `HoldLab` (jedna plansza na chwyt) służą do strojenia.
+  - `Assets/Scenes/`: `SpeedWall` to gra (główny tryb), `Sprint` to pierwsza ściana testowa (4.7), `TrialWall` to prowizoryczna ściana do zmęczenia i upadków, a `TestBoards` i `HoldLab` (jedna plansza na chwyt) służą do strojenia.
   - `Assets/Editor/`: budowanie scen z kodu. `WallBuilder` i `TestBoardsBuilder` (menu *Climbing → Rebuild …*) korzystają ze wspólnych
     `ClimbingScene`, `BoardBuilder`, `HoldPrefabs` i `SceneKit`. Przebudowa usuwa ręczne zmiany w scenie, więc układ zmieniaj w pliku ściany
     albo `BoardLayouts` i przebuduj scenę (pilnuje tego test).

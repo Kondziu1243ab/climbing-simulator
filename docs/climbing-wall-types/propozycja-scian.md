@@ -1,7 +1,7 @@
 # Propozycja: trzy ściany do gry i kolejność prac
 
 Trzy pionowe ściany po 25 m, każda o innym charakterze, oparte na [prawdziwych ściankach](README.md). Właściciel przyjął kierunek 2026-12-24.
-**Układy niżej to szkice:** przeszły próbę w modelu w Pythonie, ale nie w grze.
+**Układy niżej to szkice:** przeszły próbę w modelu w Pythonie, ale nie w grze. Wyjątek: wersja testowa Sprintu stoi w grze od 2026-12-25, a co się w niej zmieniło, mówi [wynik w planie 4.7](../plans/etap-4/4.7-dwie-sciany-testowe.md#wynik-ściany-sprint-2026-12-25).
 
 ## W skrócie
 
