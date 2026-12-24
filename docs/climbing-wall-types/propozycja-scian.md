@@ -11,14 +11,14 @@ Trzy pionowe ściany po 25 m, każda o innym charakterze, oparte na [prawdziwych
 | **2** | [Trzy fale](#2-trzy-fale) | siła: coraz trudniejsze chwyty i trzy miejsca na oddech | [pojedynek](prowadzenie.md) | 1 oraz upadek i lina (3.5–3.8) |
 | **3** | [Zapora](#3-zapora) | wybór: trzy razy krótko i trudno albo dłużej i łatwo | [wysokie ściany](wysokie-sciany.md), [rozrywkowe](rozrywkowe.md), [spray wall](spray-wall.md) | 1 i 2 oraz ściana z kilkoma drogami |
 
-Właściciel chce, żeby jedna ze ścian była szybką wspinaczką (2026-12-24), i pyta, czy ma być pierwsza, czy druga. **Proponujemy pierwszą:**
+**Decyzja właściciela z 2026-12-24: jedna ze ścian to szybka wspinaczka i od niej zaczynamy.** Dlaczego to dobry początek:
 
 - wymaga w kodzie najmniej: pojedynczych chwytów, a skrót można dodać później,
 - prawie nie męczy, więc nie czeka na strojenie zmęczenia, upadek i linę,
 - najszybciej pokaże, czy samo ściganie się bawi, a to serce gry,
 - jest najprostsza dla nowego gracza.
 
-Trzy fale jako pierwsze miałyby sens tylko wtedy, gdybyśmy najpierw chcieli stroić zmęczenie.
+Kolejność dwóch pozostałych ścian to nadal nasza propozycja.
 
 ## Wspólne zasady
 
