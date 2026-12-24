@@ -11,6 +11,8 @@ HOLDS = {
     "SmallEdge": ((0, 1, -0.2), 0.5, 0.6),
     "SloperEasy": ((0, 0.94, 0.34), 1.2, 0.9), # powierzchnia opada od sciany o ok. 20 st.
     "Sloper": ((0, 0.82, 0.57), 1.2, 0.7),     # ... o ok. 35 st.
+    "Pocket3": ((0, 1, -0.3), 0.6, 0.65),
+    "Pocket2": ((0, 1, -0.3), 0.5, 0.46),
     "Side": ((1, 0, -0.3), 0.6, 0.7),          # oddaje w prawo; obrot 180 st. = w lewo
     "Foothold": ((0, 1, 0.5), 0.8, 1.5),
     "SmallFoothold": ((0, 1, 0.25), 0.7, 1.0),
@@ -25,6 +27,8 @@ FOOT_ON_HAND_HOLD = {
     "SmallEdge": 0.8,
     "SloperEasy": 1.2,
     "Sloper": 0.8,
+    "Pocket3": 0.8,
+    "Pocket2": 0.6,
     "Side": 0.8,
 }
 

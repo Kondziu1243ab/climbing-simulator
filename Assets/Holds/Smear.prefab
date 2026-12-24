@@ -136,4 +136,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ClimbingSim.Game::ClimbingSim.Game.Hold
   type: {fileID: 11400000, guid: 9d3046a06412fd941adcba1ea9a9d768, type: 2}
-  body: {fileID: 4103080571144373782}
+  body:
+  - {fileID: 4103080571144373782}

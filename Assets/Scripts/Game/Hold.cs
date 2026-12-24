@@ -8,7 +8,8 @@ namespace ClimbingSim.Game
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] HoldType type;
-        [SerializeField] Renderer body;
+        /// <summary>The parts that show the colour of the hold.</summary>
+        [SerializeField] Renderer[] body;
         MaterialPropertyBlock block;
 
         public HoldType Type => type;
@@ -32,7 +33,7 @@ namespace ClimbingSim.Game
         {
             block ??= new MaterialPropertyBlock();
             block.SetColor(BaseColor, color);
-            body.SetPropertyBlock(block);
+            foreach (Renderer part in body) part.SetPropertyBlock(block);
         }
 
         void Awake() => SetColor(type.color);

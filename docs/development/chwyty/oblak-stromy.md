@@ -1,6 +1,6 @@
 # Oblak stromy (steep sloper)
 
-**Kod:** `Sloper` · **Grupa:** 4 · **Dla:** ręki i stopy · **Stan:** w grze
+**Kod:** `Sloper` · **Grupa:** 4 · **Dla:** ręki i stopy · **Stan:** w grze, oceniony przez właściciela 2026-12-24
 
 ![Obie dłonie leżą na jednym stromym oblaku. Z prawej ten sam moment z boku](zdjecia/oblak-stromy.jpg)
 

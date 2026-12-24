@@ -11,7 +11,7 @@ Zmęczenie i rozkład sił między ręce a nogi opisuje [dokument 03](../../anal
 2. **Oblak nie jest słaby, tylko wymagający.** Do 30° pochylenia siła prawie nie spada, a przy 40° spada o jedną trzecią 🟢.
    Duży oblak, na którym leży cała dłoń, trzyma w zwisie nawet więcej niż krawądka 🟡.
 3. **Ściskacze mają pomiar.** Szeroki daje 6–19% mniej niż klama, a wąski 31–46% mniej 🟡.
-4. **Dziurek nikt nie zmierzył wprost** 🔴. Szacujemy je z udziału palców.
+4. **Trzy palce dają ok. 88% siły czterech** 🟡. Dwóch palców nikt nie zmierzył wprost 🔴, więc szacujemy je z udziału palców.
 5. **But na ściance trzyma mocno.** Tarcie statyczne gumy o granit to ok. 1,0–1,2 🟢. Nasze 0,7 na gładkiej ścianie jest ostrożne.
 
 ## Krawądki: głębokość
@@ -68,11 +68,16 @@ Szerokości w milimetrach, siły w niutonach i ustawienia ciała nie znamy, bo p
 
 ## Dziurki: ile palców
 
-- 🔴 Nie znaleźliśmy porównania siły na dziurce z siłą czterech palców.
+- 🟡 [González-Martín i in. 2025][G25]: 33 wspinaczy, jedna ręka, trzy palce (wskazujący, środkowy, serdeczny) i chwyt półzamknięty. Trzy palce dają
+  **87–89%** siły półzamkniętego: 358 i 409 N, a w przeliczeniu na mięśnie przedramienia 407 i 458 N/kg. Druga para jest z tekstu pracy, a pierwsza
+  z tabeli, którą znamy ze streszczenia automatu. Głębokości krawędzi praca nie podaje, a tego, że półzamknięty to cztery palce, nie mówi wprost.
+- 🔴 Dwóch palców przy czterech nie porównuje żadna praca, którą znaleźliśmy. [Watts i in. 2008][W08] badali trzy pary palców, ale mierzyli napięcie
+  mięśni, a nie siłę.
 - 🟡 Udział palców w chwycie: środkowy ok. 32%, serdeczny 27%, mały 17%, więc na wskazujący zostaje ok. 24% ([Quaine i in. 2011][Q11], kciuk pomaga).
   Inne prace też stawiają środkowy najwyżej, a mały najniżej ([Göb i in. 2021][G21]).
-- **Nasz szacunek:** trzy palce ok. 83%, dwa środkowe ok. 59% siły czterech palców. Pojedynczy palec może dać więcej niż swój udział,
-  więc prawdziwe liczby mogą być wyższe.
+- **Z samego udziału palców** wychodzi 83% dla trzech i 59% dla dwóch środkowych. Pomiar dla trzech jest o 6% wyższy, bo palec daje trochę więcej
+  niż swój udział. Tę samą poprawkę dajemy dwóm palcom: **ok. 62%**.
+- **Do gry:** trzy palce 0,74 × 0,88 = **0,65 BW**, dwa palce 0,74 × 0,62 = **0,46 BW**. Do grupy 5 karty mówiły 0,62 i 0,44, z samego udziału palców.
 - Typowa głębokość na deskach treningowych: 25 mm dla dwóch palców, 32 mm dla trzech 🟡.
 
 ## Stopy: guma
@@ -104,7 +109,7 @@ w miejscu łapania.
 
 ## Czego nadal nie wiemy
 
-Siły na dziurkach · siły bocznych i podchwytów · tarcia skóry o żywicę (mamy tylko skałę) · siły stopy na małych stopniach · szerokości badanych ściskaczy.
+Siły na dziurce na dwa palce · siły bocznych i podchwytów · tarcia skóry o żywicę (mamy tylko skałę) · siły stopy na małych stopniach · szerokości badanych ściskaczy.
 Te liczby będą szacunkami i dostroimy je na planszach ([4.5](../../plans/etap-4/4.5-poligon-chwytow.md)).
 
 [A15]: https://ojs.ub.uni-konstanz.de/cpa/article/view/6511/5876
@@ -113,6 +118,8 @@ Te liczby będą szacunkami i dostroimy je na planszach ([4.5](../../plans/etap-
 [H25]: https://commons.nmu.edu/isbs/vol43/iss1/31/
 [Q11]: https://www.researchgate.net/publication/47813503_The_Thumb_During_the_Crimp_Grip
 [G21]: https://sportrxiv.org/index.php/server/preprint/view/91
+[G25]: https://doi.org/10.3390/app15137161
+[W08]: https://intjexersci.com/ijes/vol1/iss1/2/
 [E24]: https://eprints.whiterose.ac.uk/id/eprint/217285/
 [C24]: https://eprints.whiterose.ac.uk/id/eprint/214893
 [L01]: https://research.birmingham.ac.uk/en/publications/use-of-chalk-in-rock-climbing-sine-qua-non-or-myth/

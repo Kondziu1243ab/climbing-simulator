@@ -8,7 +8,7 @@ Każdy chwyt w grze ma tu kartę: jak wygląda, jak się go łapie, jakie ma lic
 ## Wszystkie chwyty
 
 To jedyna tabela z liczbami w dokumentacji. Test porównuje ją z grą (`HoldCatalog`) i z modelem w Pythonie (`modele/chwyty.py`).
-Dziś to dziesięć typów. Kolejne mają już karty i wchodzą do gry grupa po grupie: [zatwierdzona lista](../../plans/etap-4/4.1-research-chwytow.md#lista-chwytów).
+Dziś to dwanaście typów. Kolejne mają już karty i wchodzą do gry grupa po grupie: [zatwierdzona lista](../../plans/etap-4/4.1-research-chwytow.md#lista-chwytów).
 
 | Kod | Nazwa | Grupa | Kierunek | Tarcie | Siła dłoni | Siła stopy | Skąd siła | Karta |
 |---|---|---|---|---|---|---|---|---|
@@ -18,13 +18,15 @@ Dziś to dziesięć typów. Kolejne mają już karty i wchodzą do gry grupa po 
 | `SmallEdge` | mała krawądka | 1 | (0, 1, −0,2) | 0,5 | 0,6 | 0,8 | **pomiar** proporcji (Amca 2015) | [karta](mala-krawadka.md) |
 | `SloperEasy` | oblak łagodny | 4 | (0, 0,94, 0,34) | 1,2 | 0,9 | 1,2 | szacunek, tarcie w zakresie pomiarów (Clarke 2024) | [karta](oblak-lagodny.md) |
 | `Sloper` | oblak stromy | 4 | (0, 0,82, 0,57) | 1,2 | 0,7 | 0,8 | szacunek, tarcie w zakresie pomiarów (Clarke 2024) | [karta](oblak-stromy.md) |
+| `Pocket3` | dziurka na trzy palce | 5 | (0, 1, −0,3) | 0,6 | 0,65 | 0,8 | **pomiar** proporcji (González-Martín 2025) | [karta](dziurka-trzy-palce.md) |
+| `Pocket2` | dziurka na dwa palce | 5 | (0, 1, −0,3) | 0,5 | 0,46 | 0,6 | szacunek z udziału palców | [karta](dziurka-dwa-palce.md) |
 | `Side` | boczny | 2 | (1, 0, −0,3) | 0,6 | 0,7 | 0,8 | szacunek | [karta](boczny.md) |
 | `Foothold` | stopień | 3 | (0, 1, 0,5) | 0,8 | – | 1,5 | dobrana do rozkładu ręce–nogi | [karta](duzy-stopien.md) |
 | `SmallFoothold` | mały stopień | 3 | (0, 1, 0,25) | 0,7 | – | 1,0 | szacunek | [karta](maly-stopien.md) |
 | `Smear` | tarcie o ścianę | 3 | (0, 0, 1) | 0,7 | – | 0,8 | szacunek | [karta](tarcie.md) |
 
 Kierunek liczymy względem ściany: x w prawo, y w górę, z do gracza. Boczny po obrocie o 180° oddaje w lewo.
-Grupy to kolejność prac: 1 klamy i krawądki, 2 kierunki, 3 stopy, 4 oblaki.
+Grupy to kolejność prac: 1 klamy i krawądki, 2 kierunki, 3 stopy, 4 oblaki, 5 dziurki.
 
 **Te same chwyty w innej roli:** obrócone albo pod stopą. Nie są osobnymi typami i nie mają własnych liczb. Mają jednak własne plansze i próby,
 bo łapie się je inaczej.
@@ -53,11 +55,11 @@ Chwyt, który jest tylko obrotem innego, dopisz do `HoldLab.Uses` i do tabeli ob
 
 ## Laboratorium
 
-Scena `HoldLab` ma po jednej pionowej planszy na chwyt i na każdy wiersz z tabeli „Te same chwyty w innej roli", razem 15: prosto w górę, chwyt
+Scena `HoldLab` ma po jednej pionowej planszy na chwyt i na każdy wiersz z tabeli „Te same chwyty w innej roli", razem 17: prosto w górę, chwyt
 przekręcony, para z klamą, para z małą krawądką, a na chwytach dla dwóch rąk jeszcze dwa pojedyncze chwyty na środku. Stopa na chwycie po ręce
 ma prostą drabinkę: na każdym chwycie staje najpierw ręka, a cztery rzędy później stopa. Plansze buduje `HoldLab` prosto z `HoldCatalog`,
 więc nowy chwyt dostaje planszę i cały zestaw prób bez pisania kodu. Próby są w `HoldLabTests`, a ustawienie dłoni i stopy sprawdzają `GripTests`,
-`SloperTests` i `FootTests`:
+`SloperTests`, `PocketTests` i `FootTests`:
 
 | Próba | Warunek |
 |---|---|
@@ -72,6 +74,7 @@ więc nowy chwyt dostaje planszę i cały zestaw prób bez pisania kodu. Próby 
 | Stopa na chwycie po ręce | na klamie jak na dużym stopniu, na krawądce jak na małym. Dopiero, gdy ręka puści |
 | Dwie ręce na jednym chwycie | tylko tam, gdzie karta mówi „tak": zmiana rąk się udaje, łokcie się nie spotykają |
 | Oblaki | cała dłoń leży na powierzchni. W 20° jedną ręką da się utrzymać tylko na łagodnym |
+| Dziurki | trzy palce prawie jak krawądka 20 mm, dwa trudniejsze od małej krawądki. Otwór mieści tyle palców, ile mówi nazwa |
 | Boczny, odwrotny boczny, podchwyt | nadgarstek z właściwej strony, łokieć wyżej przy odwrotnym, podchwyt najlżejszy przy brzuchu |
 | Komplet | karta i kształt istnieją, a liczby w karcie są takie jak w grze |
 

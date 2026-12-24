@@ -5,10 +5,10 @@ using UnityEngine;
 
 namespace ClimbingSim.Core
 {
-    public enum HoldKind { Jug, MiniJug, Edge, SmallEdge, SloperEasy, Sloper, Side, Foothold, SmallFoothold, Smear }
+    public enum HoldKind { Jug, MiniJug, Edge, SmallEdge, SloperEasy, Sloper, Pocket3, Pocket2, Side, Foothold, SmallFoothold, Smear }
 
     /// <summary>Holds that are developed and tested together (docs/plans/etap-4).</summary>
-    public enum HoldGroup { JugsAndEdges = 1, Directions, Feet, Slopers }
+    public enum HoldGroup { JugsAndEdges = 1, Directions, Feet, Slopers, Pockets }
 
     /// <summary>One type of hold. Its shape and colour are in HoldPrefabs, its card in docs/development/chwyty.</summary>
     public sealed class HoldSpec
@@ -46,6 +46,9 @@ namespace ClimbingSim.Core
             // They fall away from the wall by 20 and by 35 degrees, so they hold only a hand that pulls down.
             Hand(HoldKind.SloperEasy, "oblak łagodny", HoldGroup.Slopers, new Vector3(0f, 0.94f, 0.34f), 1.2f, 0.9f, 1.2f, twoHands: true),
             Hand(HoldKind.Sloper, "oblak stromy", HoldGroup.Slopers, new Vector3(0f, 0.82f, 0.57f), 1.2f, 0.7f, 0.8f, twoHands: true),
+            // Room for some of the fingers only, so they are weaker than an edge that is not as deep.
+            Hand(HoldKind.Pocket3, "dziurka na trzy palce", HoldGroup.Pockets, new Vector3(0f, 1f, -0.3f), 0.6f, 0.65f, 0.8f),
+            Hand(HoldKind.Pocket2, "dziurka na dwa palce", HoldGroup.Pockets, new Vector3(0f, 1f, -0.3f), 0.5f, 0.46f, 0.6f),
             // Pushes to the right. Turned by 180 degrees it pushes to the left.
             Hand(HoldKind.Side, "boczny", HoldGroup.Directions, new Vector3(1f, 0f, -0.3f), 0.6f, 0.7f, 0.8f),
             Foot(HoldKind.Foothold, "stopień", HoldGroup.Feet, new Vector3(0f, 1f, 0.5f), 0.8f, 1.5f),

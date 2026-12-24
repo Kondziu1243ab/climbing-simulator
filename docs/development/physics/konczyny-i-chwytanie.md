@@ -21,7 +21,8 @@ Kod: `LimbControl`, wspólne dane w `ClimberBody` i `LimbData`. Sterowanie na pa
 
 ## Dwie ręce na jednym chwycie
 
-Obie dłonie mieszczą się na chwycie z `TwoHands`: klamie i krawądce 20 mm. Miniklama i mała krawądka mają miejsce na jedną.
+Obie dłonie mieszczą się na chwycie z `TwoHands`: klamie, krawądce 20 mm i obu oblakach.
+Miniklama, mała krawądka i dziurki mają miejsce na jedną.
 
 - **Każda ma swoją stronę,** 4 cm od środka (`HandRoom`). Sama dłoń trzyma środek, a gdy druga puści, zostaje tam, gdzie jest.
 - **Pierwsza robi miejsce** w 0,2 s, przesuwając się po chwycie (`MakeRoom`). Nie skacze.
@@ -56,7 +57,7 @@ siłę chwyt w dłoni albo ten, do którego ona idzie. `SkeletonPose.SolveLimb` 
 
 | Chwyt | Nadgarstek (mierzony od palców) | Łokieć |
 |---|---|---|
-| klama, krawądka | 6–8 cm pod chwytem, przy brzuchu na jego wysokości | niżej niż bark |
+| klama, krawądka, dziurka | 6–8 cm pod chwytem, przy brzuchu na jego wysokości | niżej niż bark |
 | boczny | 8 cm po wewnętrznej stronie | niżej niż bark |
 | odwrotny boczny | 8 cm po zewnętrznej stronie | 15 cm nad barkiem |
 | podchwyt | na wysokości chwytu, przy brzuchu 4 cm nad nim | niżej niż bark |
@@ -72,6 +73,7 @@ siłę chwyt w dłoni albo ten, do którego ona idzie. `SkeletonPose.SolveLimb` 
 Zmieni je praca nad chwytami ([plan 4.4](../../plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md)):
 
 - Na jednym chwycie mieści się jedna stopa.
+- W dziurkę wchodzi cała dłoń, a nie dwa albo trzy palce. Resztę palców na zewnątrz pokaże dopiero 5.4.
 - Dłoń trafia zawsze w jeden punkt chwytu. Nie ma palców ani kciuka, więc nie widać, w którą stronę patrzy jej wnętrze (dopiero 5.4).
 
 ## Pułapki

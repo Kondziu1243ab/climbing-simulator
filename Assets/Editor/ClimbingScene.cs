@@ -38,7 +38,7 @@ namespace ClimbingSim.Editor
             Point = MaterialAsset("Point", unlit, Color.magenta);
             Aim = MaterialAsset("Aim", "Climbing/Always Visible", Color.magenta);
             Outline = MaterialAsset("Outline", "Climbing/Always Visible", Color.white);
-            Holds = HoldPrefabs.BuildAll(Body, MaterialAsset("Grip", lit, new Color(0.95f, 0.95f, 0.92f)));
+            Holds = HoldPrefabs.BuildAll(Body, MaterialAsset("Grip", lit, new Color(0.95f, 0.95f, 0.92f)), MaterialAsset("Hole", lit, new Color(0.05f, 0.05f, 0.06f)));
 
             scene = File.Exists(path)
                 ? EditorSceneManager.OpenScene(path, OpenSceneMode.Single)

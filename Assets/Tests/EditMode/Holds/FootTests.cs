@@ -52,7 +52,7 @@ namespace ClimbingSim.Core.Tests
             Assert.That(Ankle(HoldKind.Smear).y, Is.LessThan(-0.02f), "smear");
         }
 
-        /// <summary>The approved rule: a jug is as good as a large foothold, an edge and an easy sloper about as good as a small one. A steep sloper is worse, a sidepull as bad as a smear.</summary>
+        /// <summary>The approved rule: a jug is as good as a large foothold, an edge and an easy sloper about as good as a small one. A steep sloper and the pockets are worse, a sidepull as bad as a smear.</summary>
         [Test]
         public void HandHoldsAreGoodFootholdsWhenTheyAreDeep()
         {
@@ -61,6 +61,9 @@ namespace ClimbingSim.Core.Tests
             Assert.That(Trial(HoldKind.Edge).AsStep, Is.InRange(large, 1.1f * small), "edge");
             Assert.That(Trial(HoldKind.SloperEasy).AsStep, Is.InRange(large, 1.1f * small), "easy sloper");
             Assert.That(Trial(HoldKind.Sloper).AsStep, Is.InRange(1.1f * small, 0.9f * smear), "steep sloper");
+            // Only the tip of the shoe fits into a hole for fingers.
+            Assert.That(Trial(HoldKind.Pocket3).AsStep, Is.InRange(1.1f * small, 0.9f * smear), "three-finger pocket");
+            Assert.That(Trial(HoldKind.Pocket2).AsStep, Is.InRange(1.1f * Trial(HoldKind.Pocket3).AsStep, 0.9f * smear), "two-finger pocket");
             // It pushes to the side, so there is hardly anything to stand on.
             Assert.That(Trial(HoldKind.Side).AsStep, Is.GreaterThan(0.9f * smear), "sidepull");
         }

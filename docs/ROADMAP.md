@@ -23,9 +23,10 @@ dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa
 Chwyty są przed zmęczeniem (decyzja z 2026-12-23): zmęczenie liczy się względem siły chwytu, a prawdziwe chwyty sprawdzą sylwetkę, zanim dojdzie reszta.
 
 **W toku:** chwyty grupa po grupie, kolejność opisuje [4.5](plans/etap-4/4.5-poligon-chwytow.md). Laboratorium działa, grupa 1 (klamy i krawądki),
-grupa 2 (boczny, odwrotny boczny, podchwyt) i grupa 3 (stopy) są ocenione. **Grupa 4 (oblaki) jest zrobiona i czeka na ocenę**, potem grupa 5: dziurki.
+grupa 2 (boczny, odwrotny boczny, podchwyt), grupa 3 (stopy) i grupa 4 (oblaki) są ocenione. **Grupa 5 (dziurki) jest zrobiona i czeka na ocenę**,
+potem ostatnia, grupa 6: ściskacze.
 **W główny tryb da się już grać:** scena `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
-Obok jest 13 plansz testowych i 10 typów chwytów, a automatyczny gracz przechodzi je i główną ścianę w testach.
+Obok jest 13 plansz testowych i 12 typów chwytów, a automatyczny gracz przechodzi je i główną ścianę w testach.
 Jak działa fizyka i co w niej naprawiliśmy: [docs/development](development/README.md).
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
@@ -112,7 +113,7 @@ Podpunkt 2.9 czeka na pada (najlepiej zaraz po 3.7), a 2.8 może poczekać. Oba 
 - [ ] [4.6](plans/etap-4/4.6-lista-scian-i-wirtualny-gracz.md) Refaktor: lista ścian i jeden wirtualny gracz
 - [ ] [4.7](plans/etap-4/4.7-dwie-docelowe-sciany.md) Dwie docelowe ściany
 
-Po zatwierdzeniu listy 4.2–4.4 robimy **grupa po grupie**, z nagraniem do oceny po każdej. Grupy 1–4 zrobione 2026-12-23, [wyniki](plans/etap-4/4.5-poligon-chwytow.md#wyniki-grup).
+Po zatwierdzeniu listy 4.2–4.4 robimy **grupa po grupie**, z nagraniem do oceny po każdej. Grupy 1–4 zrobione 2026-12-23, grupa 5 2026-12-24, [wyniki](plans/etap-4/4.5-poligon-chwytow.md#wyniki-grup).
 
 **Gotowe, gdy:** każdy zatwierdzony chwyt ma kartę i zachowuje się zgodnie z nią w rękach postaci, a właściciel zaakceptował wygląd obu ścian.
 Czy różnicę między chwytami czuć w ręku, sprawdzi pad.
@@ -249,6 +250,7 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 | 2026-12-23 | Dwie docelowe ściany zastępują osobną ścianę ze wszystkimi chwytami. Ściana 25 m zostaje do porównań. |
 | 2026-12-23 | Grupa 3 chwytów (stopy) oceniona dobrze. |
 | 2026-12-23 | Potknięcia i upadki przy szybkim tempie są częścią rywalizacji, więc wirtualny gracz ma umieć się mylić. |
+| 2026-12-24 | Grupa 4 chwytów (oblaki) oceniona dobrze. |
 
 ## Jak aktualizować
 

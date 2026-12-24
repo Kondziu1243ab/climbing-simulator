@@ -1,6 +1,6 @@
 # Oblak łagodny (sloper)
 
-**Kod:** `SloperEasy` · **Grupa:** 4 · **Dla:** ręki i stopy · **Stan:** w grze
+**Kod:** `SloperEasy` · **Grupa:** 4 · **Dla:** ręki i stopy · **Stan:** w grze, oceniony przez właściciela 2026-12-24
 
 ![Obie dłonie leżą na jednym łagodnym oblaku. Z prawej ten sam moment z boku](zdjecia/oblak-lagodny.jpg)
 

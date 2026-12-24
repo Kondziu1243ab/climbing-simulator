@@ -15,8 +15,6 @@ import chwyty  # noqa: E402
 sys.stdout.reconfigure(encoding="utf-8")
 
 PROPOSED = {
-    "Pocket3": ((0, 1, -0.3), 0.6, 0.62),
-    "Pocket2": ((0, 1, -0.3), 0.5, 0.44),
     "PinchWide": ((0, 1, 0), 0.9, 0.87),
     "PinchNarrow": ((0, 1, 0), 0.9, 0.62),
 }
