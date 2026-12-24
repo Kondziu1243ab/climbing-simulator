@@ -21,7 +21,7 @@ namespace ClimbingSim.Game
 
         readonly List<Hold> lit = new List<Hold>();
         Transform aim;
-        LineRenderer nextHold;
+        LineRenderer nextHold, lostHold;
         readonly LineRenderer[] trouble = new LineRenderer[4];
 
         void Start()
@@ -35,6 +35,7 @@ namespace ClimbingSim.Game
             aim.localScale = Vector3.one * 0.05f;
 
             nextHold = CreateOutline("NextHold");
+            lostHold = CreateOutline("LostHold");
             for (int i = 0; i < 4; i++) trouble[i] = CreateOutline("Trouble" + (Limb)i);
         }
 
@@ -76,6 +77,18 @@ namespace ClimbingSim.Game
             nextHold.enabled = climber.FeedbackSettings.Outline && sim.Candidate >= 0;
             if (nextHold.enabled) Outline(nextHold, board, board.Holds[sim.Candidate], QualityColor(sim.CandidateQuality), OutlineRadius);
             if (sim.OutOfReach >= 0) Light(board.Holds[sim.OutOfReach], TooFar);
+            ShowLostHold(sim, board);
+        }
+
+        /// <summary>Where the limb was that did not hold. It gets bigger as it fades, like something that has just gone off.</summary>
+        void ShowLostHold(ClimberSimulation sim, Board board)
+        {
+            float visible = sim.LastSlip is FallReport slip ? climber.Feedback.Slipped(slip.Limb.Value) : 0f;
+            lostHold.enabled = climber.FeedbackSettings.Outline && visible > 0f;
+            if (!lostHold.enabled) return;
+            Color color = Bad;
+            color.a = visible;
+            Outline(lostHold, board, board.Holds[sim.LastSlip.Value.Hold], color, OutlineRadius * (1.6f - 0.4f * visible));
         }
 
         void ShowTrouble(Limb limb, ClimberSimulation sim, Board board)

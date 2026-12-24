@@ -18,6 +18,9 @@ Kolejność ustala `ClimberSimulation.Step`:
 | 5 | Tułów, łokcie, kolana, środek ciężkości | `BodyMotion.BuildPose`, `SkeletonPose` | [poza](poza-i-ruch.md) |
 | 6 | Siły na chwytach, brak równowagi i brak zapasu | `Balance` | [siły](sily-i-rownowaga.md) |
 | 7 | Ile ten krok kosztował: energia kończyn, świeże chwyty i zapas łaski | `Balance.Spend`, `Fatigue` | [zmęczenie](zmeczenie.md), [pośpiech](sily-i-rownowaga.md#pośpiech) |
+| 8 | Zapas łaski się skończył? Puszcza kończyna, potem spada ciało | `FallJudge` | [upadek](upadek.md) |
+
+Podczas upadku liczy się już tylko lot ciała (`BodyMotion.Fall`) i zwisające kończyny. Kroki 1–8 wracają na nowej próbie.
 
 Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Obraz, dźwięk i wibracje tylko je czytają i nigdy nie wpływają na symulację.
 
@@ -31,6 +34,7 @@ Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Ob
 | `EffortSolver` | sam rachunek sił, port `effort_solver.py` |
 | `GripQuality` | jak dobrze ustawienie ciała pasuje do chwytu |
 | `Fatigue` | [zmęczenie](zmeczenie.md): sam wzór, port `fatigue_model.py` |
+| `FallJudge` | [upadek](upadek.md): kto puszcza, kiedy spada ciało i dlaczego |
 | `HoldCatalog`, `BoardLayouts` | chwyty i plansze testowe |
 | `Walls`, `Route`, `SpeedWall`, `TrialWall` | [ściany głównego trybu](../sciany.md): lista, układanie rzędów, ściana 25 m i ściana prób |
 | `VirtualPlayer`, `PlayerStyle` | [jeden wirtualny gracz](jak-testowac.md#wirtualny-gracz) do testów, pomiarów i nagrań. Używa tego samego wejścia co człowiek |
@@ -39,7 +43,7 @@ Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Ob
 
 - **Dłoń gracza reaguje od razu.** Wygładzamy tylko resztę ciała.
 - **Każdy ruch ciała płacą chwyty.** Bez tego postać lewituje.
-- **Jedna przyczyna odpadnięcia:** brak równowagi ponad tolerancją dłużej niż zapas łaski. Liczy go `GraceUsed`, a samo spadanie dojdzie w planie 3.5.
+- **Jedna przyczyna odpadnięcia:** brak równowagi ponad tolerancją dłużej niż zapas łaski. Liczy go `GraceUsed`, a skutek należy do `FallJudge`.
 - **Trzech miar nie mieszamy:** `use` to drżenie, `residual` brak równowagi teraz, `wobble` brak zapasu.
 
 Uzasadnienia są w [dokumencie 02](../../analiza/02-fizyka-w-naszej-grze.md). Testy i narzędzia: [jak testować](jak-testowac.md).

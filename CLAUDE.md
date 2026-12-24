@@ -35,7 +35,7 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
 - Projekt Unity 6000.7.1f1 (URP) leży w katalogu głównym repo:
   - `Assets/Scripts/Core/`: solver sił, szkielet, symulacja wspinacza, plansze i `VirtualPlayer`, bez `MonoBehaviour`.
     `ClimberSimulation` ustala tylko kolejność kroku. Praca jest w częściach: `LimbControl` (kończyny i chwytanie), `HipPlanner` (plan bioder),
-    `BodyMotion` (ciężar i poza), `Balance` (siły i [zmęczenie](docs/development/physics/zmeczenie.md)). Wspólny stan trzyma `ClimberBody`. Nową rzecz dodaj do właściwej części.
+    `BodyMotion` (ciężar i poza), `Balance` (siły i [zmęczenie](docs/development/physics/zmeczenie.md)), `FallJudge` ([upadek](docs/development/physics/upadek.md) i jego powód). Wspólny stan trzyma `ClimberBody`. Nową rzecz dodaj do właściwej części.
     `ClimberFeedback` liczy sygnały dla gracza (drżenie, ślizganie, kołysanie, zmęczenie, utrata równowagi). Obraz, dźwięk i wibracje tylko je czytają.
     Główny tryb: `Walls` (lista ścian, [jak dodać nową](docs/development/sciany.md)) i `Run` (odliczanie, zegar, meta), jedyny właściciel stanu biegu.
     `HoldCatalog` to jedyna tabela chwytów w kodzie, a `HoldLab` buduje z niej planszę prób dla każdego chwytu.

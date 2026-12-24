@@ -114,7 +114,7 @@ namespace ClimbingSim.Core.Tests
         {
             holds = board.Data();
             ClimberSimulation climber = null;
-            Report = VirtualPlayer.Climb(board, tempo.Style, new ClimberTuning { fatigue = tired }, extraSteps: tempo.ExtraSteps, watch: sim =>
+            Report = VirtualPlayer.Climb(board, tempo.Style, new ClimberTuning { fatigue = tired, canFall = tired }, extraSteps: tempo.ExtraSteps, watch: sim =>
             {
                 if (climber == null) Begin(climber = sim);
                 else Watch(sim);

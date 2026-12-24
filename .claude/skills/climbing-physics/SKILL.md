@@ -47,6 +47,7 @@ chwyt jest blisko granicy. Bez nich postać kuca przy ścianie. Ciało idzie do 
 4. **Orientacja decyduje.** `cap` mnożymy przez jakość: kąt między osią kończyny a stożkiem tarcia chwytu. Bez tego chwyt do góry nogami trzyma jak prosty.
 5. **Nie mieszaj miar.** `load/cap` = drżenie i zużycie energii. `residual` = brak równowagi teraz. `wobble` = brak zapasu.
 6. **Odpadnięcie ma jedną przyczynę: `residual` ponad tolerancją dłużej niż zapas łaski.** Zmęczenie, zły chwyt i zła pozycja działają tylko przez `cap`.
+   Najpierw widocznie puszcza kończyna, która była na granicy, a chwilę później spada ciało. Powód liczy solver, nie zgadujemy go (`docs/development/physics/upadek.md`).
 7. **Zmęczona kończyna jest słabsza, ale nie bezsilna** (zostaje jej 35% siły). Z każdej słabej pozycji da się wrócić.
 8. **Szybkość musi kosztować.** Bezwładność, świeży chwyt łapiący siłę przez 0,3 s i wolno wracający zapas łaski. Bez nich wygrywa spam ruchów.
 9. **Nie dopisuj reguł, które solver już daje** (premia za nogi, kara za przewieszenie, bonus za przekątną, osobny kod komina).

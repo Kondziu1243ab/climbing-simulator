@@ -35,7 +35,7 @@ namespace ClimbingSim.Game
 
         void Update()
         {
-            bool waiting = Run.State == RunState.Ready || Run.State == RunState.Finished;
+            bool waiting = Run.State == RunState.Ready || Run.State == RunState.Finished || climber.Simulation.Fall.HasValue;
             if (climber.Controls.RestartPressed || waiting && climber.Controls.ConfirmPressed) Begin();
         }
 

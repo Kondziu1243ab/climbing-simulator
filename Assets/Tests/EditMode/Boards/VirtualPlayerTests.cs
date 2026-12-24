@@ -170,7 +170,7 @@ namespace ClimbingSim.Core.Tests
             {
                 TestContext.WriteLine($"{climb.Report}   błędy {climb.Report.Mistakes}, pudła {climb.Report.Missed.Count}");
                 Assert.That(climb.Broken, Is.Null);
-                // Somebody may run out of grace, and in stage 3 that will be a fall. The way up has to stay open.
+                // Somebody may run out of grace, and in the game that is a fall. The way up has to stay open.
                 Assert.That(climb.Report.Done, Is.EqualTo(climb.Report.Moves), climb.Report.ToString());
             }
             Assert.That(climbs.Sum(climb => climb.Report.Mistakes), Is.GreaterThan(8));
@@ -195,7 +195,8 @@ namespace ClimbingSim.Core.Tests
                 string broken = null;
                 ulong print = Fingerprint;
                 int[] last = board.Start.ToArray();
-                Report = VirtualPlayer.Climb(board, style, watch: sim =>
+                // This is about the player, not about the wall: whoever runs out of balance climbs on (falls: FallTests).
+                Report = VirtualPlayer.Climb(board, style, new ClimberTuning { canFall = false }, watch: sim =>
                 {
                     broken ??= sim.Damage(holds);
                     foreach (float value in new[] { sim.Hips.x, sim.Hips.y, sim.Hips.z, sim.Pose.Middle[0].x, sim.Residual })

@@ -12,7 +12,7 @@ namespace ClimbingSim.Game
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         static readonly Color LeftColor = new Color(0.15f, 0.40f, 0.85f), RightColor = new Color(0.95f, 0.50f, 0.10f);
         static readonly Color BodyColor = new Color(0.72f, 0.72f, 0.75f);
-        /// <summary>A tired limb, and a body that is about to fall. Red is also the outline of the limb to blame: both mean trouble now.</summary>
+        /// <summary>A tired limb, and a body that is about to fall or a limb that has let go. Red is also the outline of the limb to blame: trouble now.</summary>
         static readonly Color TiredColor = new Color(1f, 0.88f, 0.1f), LosingColor = new Color(0.9f, 0.08f, 0.05f);
         /// <summary>How much thicker a tired forearm gets: climbers call it pumped.</summary>
         const float Pump = 0.6f;
@@ -92,12 +92,13 @@ namespace ClimbingSim.Game
             {
                 Color color = (i & 1) == 0 ? LeftColor : RightColor;
                 if (climber.Simulation.ActiveLimb == (Limb)i) color = Color.Lerp(color, Color.white, 0.55f);
+                float slipped = climber.FeedbackSettings.Losing ? climber.Feedback.Slipped((Limb)i) : 0f;
                 Vector3 root = board.ToWorld(pose.Root[i]), middle = board.ToWorld(pose.Middle[i]);
                 Vector3 wrist = board.ToWorld(pose.End[i]), tip = board.ToWorld(pose.Tip[i]);
-                Place(upper[i], root, middle, facing, color);
+                Place(upper[i], root, middle, facing, Color.Lerp(color, LosingColor, slipped));
                 // The forearm and the calf get tired, not the whole limb: which side it is has to stay clear.
                 float tired = climber.FeedbackSettings.Tired ? FeedbackMotion.Throb(climber.Feedback.Tired((Limb)i), Time.time) : 0f;
-                color = Color.Lerp(color, TiredColor, tired);
+                color = Color.Lerp(Color.Lerp(color, TiredColor, tired), LosingColor, slipped);
                 SetWidth(lower[i], 1f + Pump * tired);
                 Place(lower[i], middle, wrist, facing, color);
                 // The foot is drawn from the toes backwards through the ankle.

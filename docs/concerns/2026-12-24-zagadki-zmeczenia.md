@@ -6,9 +6,9 @@ Filmy po poprawkach: [zagadki](2026-12-24-zagadki/zagadki-2.mp4) i [ściana pró
 | Nr | Wątpliwość | Stan (2026-12-24) | Gdzie wraca |
 |---|---|---|---|
 | [C14](#c14-łokieć-zawija-się-do-środka) | Łokieć zawija się do środka, ręce ułożone nienaturalnie na prostej drodze | naprawione, czeka na ocenę | 5.3, na realistycznej ręce |
-| [C15](#c15-scena-1-nic-nie-widać) | Scena 1: nic nie widać | naprawione, czeka na ocenę | 3.2 |
+| [C15](#c15-scena-1-nic-nie-widać) | Scena 1: nic nie widać | widać, ale znaczenie niejasne. Przyjęte na teraz | 3.8, z upadkami |
 | [C16](#c16-sceny-4-i-5-co-było-złym-ruchem) | Sceny 4 i 5: co było złym ruchem i czy trzęsienie ustąpiło? | wyjaśnione, obraz poprawiony, czeka na ocenę | 3.2 |
-| [C17](#c17-zmęczyła-się-prawa-a-odpadła-lewa) | Zmęczyła się prawa ręka, a odpadła lewa | wyjaśnione, dokończy to upadek | 3.5 |
+| [C17](#c17-zmęczyła-się-prawa-a-odpadła-lewa) | Zmęczyła się prawa ręka, a odpadła lewa | naprawione w 3.5, czeka na ocenę | 3.5 |
 | [C18](#c18-siły-wracają-za-wolno) | Siły wracają zdecydowanie za wolno | naprawione, czeka na ocenę | 3.8, 4.7 |
 
 Przyjęte od razu: scena 2 („wygląda fajnie, drżenie przy bujaniu"). W scenie 3 nic nie widać i tak ma być, bo nic złego się nie dzieje.
@@ -34,6 +34,9 @@ Na ścianie prób pilnuje tego test. Zostały pojedyncze chwile na stromych i ł
 Prawa ręka była zmęczona, ale stała bezpiecznie. Pokazywał to stały żółty kolor przedramienia, od początku sceny, więc wyglądał jak zwykły kolor postaci.
 **Teraz żółty pulsuje** 1,2 raza na sekundę, a przedramię puchnie mocniej (o 60% zamiast 45%).
 
+**Druga ocena (2026-12-24):** „Nie rozumiem tego pulsowania ręki, ale okej, przejdźmy dalej". Sygnał widać, ale sam nie tłumaczy, co znaczy: ta ręka jest zmęczona,
+choć teraz nic jej nie grozi. Zostaje bez zmian. Oceniamy go jeszcze raz w 3.8, gdy zmęczona ręka naprawdę puszcza. Jeśli dalej będzie niejasny, szukamy innego znaku.
+
 ## C16. Sceny 4 i 5: co było złym ruchem
 
 W obu gracz **podniósł jedną rękę**, a druga nie dała rady sama. Dłoń wisiała jednak tuż nad własnym chwytem, więc nikt nie mógł zobaczyć, że puściła.
@@ -51,7 +54,7 @@ ustąpić. **Teraz** podniesiona dłoń opada o 12 cm pod chwyt i odchodzi od ś
 **Lewa nie odpadła.** Była w powietrzu, bo gracz właśnie ją przenosił. Prawa trzymała wtedy prawie wszystko sama, na granicy siły, bo stopy stały na gładkiej ścianie i mało pomagały.
 Była też bardziej zmęczona po oblakach (0,72 wobec 0,85). To ona nie wytrzymała. Film w tym miejscu stawał, bo odpadania jeszcze nie ma, więc wyglądało to na winę lewej.
 
-**Teraz** napis w filmie mówi, która kończyna nie utrzymała ([zrzut](2026-12-24-zagadki/koniec-sil.jpg)). Prawdziwa odpowiedź to plan [3.5](../plans/etap-3/3.5-odpadniecie.md): najpierw widocznie puści ta, która nie wytrzymała, a dopiero potem poleci ciało.
+**Teraz** napis w filmie mówi, która kończyna nie utrzymała ([zrzut](2026-12-24-zagadki/koniec-sil.jpg)). Prawdziwa odpowiedź to plan [3.5](../plans/etap-3/3.5-odpadniecie.md), i to już działa: najpierw puszcza ta, która nie wytrzymała, robi się czerwona, a na jej chwycie zostaje czerwony okrąg. Dopiero 0,3 s później spada ciało, a na ekranie jest powód.
 
 ## C18. Siły wracają za wolno
 

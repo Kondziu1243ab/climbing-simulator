@@ -11,7 +11,7 @@ Kod: `LimbControl`, wspólne dane w `ClimberBody` i `LimbData`. Sterowanie na pa
 
 ## Od przycisku do chwytu
 
-1. **Przycisk** odrywa kończynę. Ostatniego chwytu puścić się nie da, dopóki nie ma upadku (plan 3.5).
+1. **Przycisk** odrywa kończynę, także ostatnią. Wtedy postać spada ([upadek](upadek.md)).
    **Jedna kończyna naraz** (`OnTheWay`): gdy poprzednia jest jeszcze w drodze do chwytu, wciśnięty przycisk czeka i rusza sam, zwykle po 0,03 s.
    Gałka w tym czasie nie rusza biodrami. Kończyna, która zwisa, nie blokuje pozostałych.
 2. **Gałka** przesuwa celownik (`Aim`) z prędkością 1,3 m/s. Celownik może wyprzedzić kończynę o 25 cm, gdy ciało musi za nią pójść.
@@ -19,7 +19,12 @@ Kod: `LimbControl`, wspólne dane w `ClimberBody` i `LimbData`. Sterowanie na pa
    Chwyt poza zasięgiem to `OutOfReach`.
 4. **Ciało idzie do chwytu pod celownikiem** (`Goal`), nie do samego celownika. Gdy gracz pcha gałkę dalej, idzie za nim.
 5. **Puszczenie przycisku** wysyła kończynę do kandydata, a bez niego z powrotem na stary chwyt. Kończyna wolna dalej zwisa.
-6. Kończyna, która przez 1 s nie dosięga chwytu, zostaje wolna.
+6. **Brakuje do 3 cm? Sięga barkiem** (`StretchFor`). Gdy ręka puści chwyt, ciało od razu trochę opada i wisi na prostej drugiej ręce, a własny chwyt jest
+   1–2 cm za daleko. Bark albo biodro wysuwa się o tyle w ułamek sekundy, dłoń łapie, a potem powoli podciąga za sobą ciało (5 cm na sekundę).
+   Działa tylko w `Placing`, więc gracz prowadzący dłoń nie ma dłuższej ręki.
+7. Kończyna, która przez 1 s nie dosięga chwytu, zostaje wolna. Ciało może tak stać spokojnie, a ona blokowałaby następny ruch.
+
+Kończyna, która nie wytrzymała, też zostaje wolna. Stawia się ją z powrotem zwykłym ruchem.
 
 **Dłoń mija bark od zewnątrz,** 28 cm od niego (`HandPass`), tak jak stopa biodro. Tuż przy barku idzie wolniej (45% prędkości), a gdy łokieć jest wciśnięty
 w ścianę albo nadgarstek zgięty ponad granicę, prawie na nich czeka (`Speed`). Mały ruch dłoni przy barku to duży ruch łokcia.

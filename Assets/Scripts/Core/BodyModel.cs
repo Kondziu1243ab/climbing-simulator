@@ -168,6 +168,8 @@ namespace ClimbingSim.Core
             Vector3 toRoot = root - tip;
             float whole = toRoot.magnitude;
             toRoot /= whole;
+            // Bones do not get longer: to catch a hold a bit too far the joint itself goes towards it.
+            if (whole > BodyModel.Reach(limb)) root = tip + toRoot * (whole = BodyModel.Reach(limb));
 
             // The fingers hook the side that holds, so the wrist is on the other one: below a jug, on the inner side of a side pull.
             // It comes over the hold when the shoulder is on the side that holds. Under an undercling the hand lies almost flat, palm up.

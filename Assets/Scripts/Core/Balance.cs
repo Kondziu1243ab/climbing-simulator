@@ -10,12 +10,17 @@ namespace ClimbingSim.Core
 
         // How much the way of the limb itself counts next to its load (BW). It decides only when the limb hardly touches its hold.
         const float UnloadedForce = 0.02f;
+        /// <summary>Where else the body could have been between the same holds.</summary>
+        static readonly Vector3[] Places = { new Vector3(0f, -0.15f, 0f), new Vector3(0f, -0.3f, 0f), new Vector3(-0.15f, 0f, 0f), new Vector3(0.15f, 0f, 0f) };
+        static readonly HoldData Foothold = HoldCatalog.Get(HoldKind.Foothold).Data;
 
         readonly ClimberBody body;
         readonly EffortSolver moving = new EffortSolver(), probe = new EffortSolver();
         readonly Contact[] contacts = new Contact[4];
+        Vector3 lastPush;
         /// <summary>The same holds as strong as they are now. A grip taken a moment ago is weaker.</summary>
         readonly Contact[] fresh = new Contact[4];
+        readonly Contact[] without = new Contact[4];
         readonly LimbData[] holding = new LimbData[4];
         /// <summary>Which way each of them can push the body: an arm pulls it to the hand, a leg pushes it off the foot.</summary>
         readonly Vector3[] along = new Vector3[4];
@@ -29,7 +34,7 @@ namespace ClimbingSim.Core
         public float StillStrain { get; private set; }
         public float Residual { get; private set; }
         public float Wobble { get; private set; }
-        /// <summary>Seconds of grace that are gone. Over the limit in the tuning the climber falls (plan 3.5).</summary>
+        /// <summary>Seconds of grace that are gone. What happens over the limit in the tuning is up to FallJudge.</summary>
         public float GraceUsed { get; private set; }
         public Vector3 ForceDeficit => moving.ForceDeficit;
         public Vector3 MomentError => moving.MomentError;
@@ -51,11 +56,50 @@ namespace ClimbingSim.Core
             GraceUsed = over > 1f ? GraceUsed + dt * Mathf.Min(over, tuning.graceSpeed) : Mathf.Max(0f, GraceUsed - tuning.graceReturn * dt);
         }
 
+        public void LeaveGrace(float seconds) => GraceUsed = Mathf.Max(0f, body.Tuning.grace - seconds);
+
+        /// <summary>How much balance would be missing now, if one trouble went away and everything else stayed.</summary>
+        public float ResidualWithout(FallReason trouble)
+        {
+            if (trouble != FallReason.OffBalance) return ResidualWithout(trouble, Vector3.zero);
+            float least = float.PositiveInfinity;
+            foreach (Vector3 place in Places) least = Mathf.Min(least, ResidualWithout(trouble, place));
+            return least;
+        }
+
+        float ResidualWithout(FallReason trouble, Vector3 moved)
+        {
+            int count = 0;
+            Vector3 com = body.Pose.CenterOfMass + moved;
+            foreach (LimbData limb in body.Limbs)
+            {
+                if (limb.State != LimbState.Planted) continue;
+                bool hand = limb.Id.IsHand();
+                Vector3 root = body.Hips + body.Root(limb) + moved;
+                HoldData hold = body.Holds[limb.Hold];
+                if (trouble == FallReason.BadFeet && !hand) hold = Foothold;
+                Vector3 axis = body.GripPoint(limb, limb.Hold) - root, direction = hold.DirectionFor(limb.Id);
+                // The same hold, but turned to the arm. A sloper stays a sloper.
+                if (trouble == FallReason.BadAngle && hand)
+                    direction = (Vector3)(((Vector2)axis).normalized * ((Vector2)direction).magnitude) + Vector3.forward * direction.z;
+                float strength = trouble == FallReason.Tired ? 1f : Fatigue.Strength(limb.Energy, body.Tuning);
+                float grip = trouble == FallReason.TooFast ? 1f : limb.Grip;
+                without[count++] = new Contact
+                {
+                    Position = root + axis, Direction = direction, Friction = hold.Friction,
+                    Capacity = hold.Capacity(limb.Id) * GripQuality.Evaluate(direction, hold.Friction, hand ? axis : -axis) * strength * grip
+                };
+            }
+            Vector3 push = trouble == FallReason.TooFast ? Vector3.zero : lastPush;
+            return probe.Solve(without, count, com, body.Up + push, 10, 50, false);
+        }
+
         /// <param name="push">What the holds have to give on top of the weight.</param>
         /// <param name="warmStart">Go on from the last solution, if it was for the same limbs.</param>
         public void Solve(Vector3 push, bool warmStart)
         {
             int count = 0, mask = body.PlantedMask;
+            lastPush = push;
             foreach (LimbData limb in body.Limbs)
             {
                 limb.Force = Vector3.zero;

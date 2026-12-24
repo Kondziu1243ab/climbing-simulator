@@ -186,18 +186,45 @@ namespace ClimbingSim.Core.Tests
                 Assert.That(holds[move.Hold].IsFor(move.Limb), $"hold {move.Hold}");
         }
 
-        /// <summary>A climber on P1 with a referee.</summary>
+        [Test]
+        public void HandThatFallsPastTheButtonDoesNotStopTheClock()
+        {
+            Player Falling(Vector2 button) => new Player(button, Create(Station(HoldKind.Edge, 0.25f, 1.5f, HoldKind.Smear), tuning: new ClimberTuning()));
+            var hanging = new ClimberInput { Selected = Limb.RightHand };
+            var first = Falling(new Vector2(5f, 0f));
+            first.Start();
+            for (int i = 0; i < 300 && first.Simulation.Phase != ClimberPhase.Falling; i++) first.Step(hanging);
+            for (int i = 0; i < 25; i++) first.Step(hanging);
+
+            var second = Falling(first.Simulation.Tip(Limb.LeftHand));
+            second.Start();
+            int passed = 0;
+            for (int i = 0; i < 400; i++)
+            {
+                second.Step(hanging);
+                if (second.Touches(Limb.LeftHand)) passed++;
+                Assert.That(second.Run.State, Is.EqualTo(RunState.Running), $"step {i}, {second.Simulation.Phase}");
+            }
+            Assert.That(second.Simulation.Phase, Is.EqualTo(ClimberPhase.Falling));
+            Assert.That(passed, Is.GreaterThan(0), "the hand never came near the button");
+        }
+
+        /// <summary>A climber on P1, or somewhere else, with a referee.</summary>
         sealed class Player
         {
             public const float Radius = 0.1f;
             public readonly ClimberSimulation Simulation;
             public readonly Run Run;
+            readonly FinishButton finish;
 
-            public Player(Vector2 button)
+            public Player(Vector2 button, ClimberSimulation climber = null)
             {
-                Simulation = Create("P1");
-                Run = new Run(new FinishButton(button, Radius));
+                Simulation = climber ?? Create("P1");
+                finish = new FinishButton(button, Radius);
+                Run = new Run(finish);
             }
+
+            public bool Touches(Limb hand) => finish.IsTouchedBy(Simulation.Tip(hand));
 
             public void Start()
             {

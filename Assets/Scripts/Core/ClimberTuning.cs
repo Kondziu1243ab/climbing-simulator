@@ -77,6 +77,13 @@ namespace ClimbingSim.Core
         /// <summary>How fast the grace comes back, compared with how fast it goes.</summary>
         public float graceReturn = 0.25f;
 
+        /// <summary>Without it an unbalanced body only sags and swings, so a board can be looked at to its end.</summary>
+        public bool canFall = true;
+        /// <summary>When the grace is gone, the most loaded limb slips first and leaves a last chance. Without it the whole body falls at once.</summary>
+        public bool limbSlips = true;
+        /// <summary>Grace that is left after this limb has slipped.</summary>
+        public float lastChance = 0.45f;
+
         /// <summary>Missing balance (BW) that still counts as holding on.</summary>
         public float residualTolerance = 0.08f;
     }

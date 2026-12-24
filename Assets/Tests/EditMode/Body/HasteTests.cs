@@ -55,7 +55,7 @@ namespace ClimbingSim.Core.Tests
         /// <summary>Hands on gentle slopers, feet on the smooth wall. The right hand has let go for a moment and has just taken its hold again.</summary>
         static ClimberSimulation AfterTakingTheHoldAgain(float gripStart)
         {
-            var tuning = new ClimberTuning { fatigue = false, gripStart = gripStart };
+            var tuning = new ClimberTuning { fatigue = false, canFall = false, gripStart = gripStart };
             ClimberSimulation sim = Create(Station(HoldKind.SloperEasy, 0.25f, 1.5f, HoldKind.Smear), tuning: tuning).Wait(2f).Hold(LiftRightHand, 10);
             for (int i = 0; sim.State(Limb.RightHand) != LimbState.Planted; i++)
             {

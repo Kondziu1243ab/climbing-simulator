@@ -27,9 +27,11 @@ namespace ClimbingSim.Game
             progress.anchorMax = new Vector2(1f, Mathf.Clamp01(height / top));
             distance.text = $"do mety\n{Mathf.Max(0f, top - height):0} m";
 
-            title.text = Title(run);
-            detail.text = Detail(run);
-            hint.text = run.State == RunState.Finished || climber.GrabCount >= GrabsWithHint ? "" : Controls;
+            // Until there is a rope (plan 3.7), a fall is the end of the attempt. After the finish it does not matter any more.
+            FallReport? fall = run.State == RunState.Finished ? null : climber.Fall;
+            title.text = fall.HasValue ? "Upadek" : Title(run);
+            detail.text = fall.HasValue ? FallText.Describe(fall.Value) + "\nA / Enter: od nowa" : Detail(run);
+            hint.text = fall.HasValue || run.State == RunState.Finished || climber.GrabCount >= GrabsWithHint ? "" : Controls;
         }
 
         string Title(Run run) => run.State switch

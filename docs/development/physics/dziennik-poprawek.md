@@ -72,7 +72,17 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Stopa dostaje winę za zły kąt ręki (2.7, C7) | znak nie patrzył na jakość chwytu | wina stóp tylko przy dobrym ustawieniu ręki | `BadAngleDoesNotBlameTheFeet` |
 | Odwrócony stopień: obraz wini rękę, a winna jest stopa (4.4, grupa 3) | stopa bez obciążenia nie miała siły, więc nie liczyła się jako śliska | liczy się też kierunek samej nogi (`along` w `Balance`), ważny tylko bez obciążenia | `BadFootholdIsBlamedAndNotTheHand` |
 | Żółty okrąg wygląda jak utrata staminy (2.7, C5) | dwa okręgi o różnym znaczeniu | został tylko czerwony, dla powodu | – (sam wygląd) |
+| Zmęczyła się prawa ręka, a wygląda, jakby odpadła lewa (3.2, [C17](../../concerns/2026-12-24-zagadki-zmeczenia.md)) | lewa była w powietrzu, a prawej, która nie utrzymała, nic nie wyróżniało | najpierw widocznie puszcza kończyna na granicy (`FallJudge`), 0,3 s później spada ciało. Jest czerwona, a na jej chwycie zostaje okrąg | `HandThatDidNotHoldLetsGoFirst` |
+| Podany powód upadku to „za słabe chwyty", choć gracz sięgał za daleko (3.5) | próba bez dźwigni tłumaczyła albo wszystko, albo nic | sprawdzamy cztery prawdziwe miejsca ciała obok i niżej (`Places`) | `LimbWithStrengthLeftNeverSlips` |
 | Od pierwszego sygnału do odpadnięcia 0,4 s, a przy najgorszym błędzie 0,08 s ([3.2](../../plans/etap-3/3.2-drzenie.md)) | łaska ubywała bez limitu, proporcjonalnie do braku równowagi | najwyżej 1,5 raza szybciej (`graceSpeed`) | `EvenTheWorstMistakeLeavesHalfASecond`, `SuddenMistakeLeavesTimeToAnswer` |
+
+## Upadek
+
+| Objaw | Przyczyna | Poprawka | Test |
+|---|---|---|---|
+| Po nagłym błędzie dłoń nie łapie własnego chwytu, choć gracz zareagował od razu ([3.4](../../plans/etap-3/3.4-tempo-i-zapas-laski.md), 3.5) | ciało opadło o 2 cm i wisi na prostej ręce, więc chwyt jest 1–2 cm poza zasięgiem i dłoń oddala się razem z ciałem | bark sięga do 3 cm dalej, a potem powoli podciąga ciało (`StretchFor`) | `SuddenMistakeCanBePutRight` |
+| Kończyna podniesiona zaraz po złapaniu traci własny chwyt o ułamek milimetra (3.5) | wysunięty bark cofał się, gdy gracz już prowadził dłoń | w `Moving` nic się nie cofa | `PressingAButtonNeverPutsTheOwnHoldOutOfReach` |
+| Długa ostatnia szansa zrzuca drugą kończynę (3.5) | sędzia brał ją za odzyskany zapas łaski | powrót do trzymania liczy się od poziomu tuż po puszczeniu (`Steady`) | `HandThatDidNotHoldLetsGoFirst` |
 
 ## Pomiary i narzędzia
 
@@ -115,6 +125,8 @@ Nie próbuj ich ponownie bez nowego powodu:
 - **Kara za rękę w poprzek już od 38 cm** (4.4, grupa 4): na P4 nadgarstek zgina się do 82°. Od 45 cm waga 2 i 5 działają tak samo.
 - **Łaska ubywająca najwyżej 1,3 raza szybciej** (3.2): ostrzeżenie dłuższe o 0,06–0,08 s, ale pośpiech przestaje kosztować. Na ścianie prób z „ręka za ręką" spada
   1 z 4 graczy zamiast 3. Krótsza łaska z mniejszym limitem (0,7 s i 1,1) działa tak samo. Pilnuje tego `HandAfterHandInAHurryCostsBalanceOnTheSmoothPart`.
+- **Ostatnia szansa 0,3 s zapasu** (3.5): naprawdę 0,2 s, ratuje tylko tego, kto puścił przycisk w tej samej chwili. **0,6 s:** ciało opada o 56 cm, a stopy dalej stoją.
+- **Puszcza zawsze najbardziej obciążona kończyna** (3.5), także z połową sił: zjeżdża stopa, która stała pewnie, i gracz szuka błędu w złym miejscu.
 - **Zmęczenie liczone z sił w spoczynku** (3.1): szarpnięcia kosztują najwyżej 0,04 energii, więc liczymy z tych samych sił, które widzi gracz.
 - **Siły wracające coraz wolniej** (3.1, zmienione po ocenie właściciela w 3.2): od połowy energii odpoczynek trwał kilka razy dłużej niż zmęczenie.
 - **Szybszy odpoczynek bez szybszego męczenia** (3.2): przy `recovery` 1,86 i `reserve` 8 zmęczenie znika. Na ścianie prób nikt nie odpada bez odpoczynku.

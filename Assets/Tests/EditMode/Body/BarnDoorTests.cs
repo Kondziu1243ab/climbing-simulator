@@ -8,7 +8,7 @@ namespace ClimbingSim.Core.Tests
     [Category(Group.Body)]
     public class BarnDoorTests
     {
-        static ClimberSimulation Create(float hipAssist) => TestClimb.Create("P10", new ClimberTuning { fatigue = false, hipAssist = hipAssist });
+        static ClimberSimulation Create(float hipAssist) => TestClimb.Create("P10", new ClimberTuning { fatigue = false, canFall = false, hipAssist = hipAssist });
 
         static void Hold(ClimberSimulation sim, float stick, float seconds) =>
             sim.Hold(new ClimberInput { Move = new Vector2(stick, 0f) }, Mathf.RoundToInt(seconds / Dt));
@@ -92,19 +92,6 @@ namespace ClimbingSim.Core.Tests
             sim.Step(default, Dt);
             Assert.That(sim.State(Limb.RightHand), Is.EqualTo(LimbState.Free));
             Assert.That(sim.HoldOf(Limb.RightHand), Is.EqualTo(-1));
-        }
-
-        [Test]
-        public void LastGripCannotBeLetGo()
-        {
-            ClimberSimulation sim = Create(1f);
-            for (int i = 0; i < 200; i++)
-            {
-                sim.Step(new ClimberInput { Selected = i / 3 % 2 == 0 ? Limb.LeftHand : Limb.LeftFoot, Move = Vector2.left }, Dt);
-                int planted = 0;
-                for (int limb = 0; limb < 4; limb++) if (sim.State((Limb)limb) == LimbState.Planted) planted++;
-                Assert.That(planted, Is.GreaterThan(0), $"step {i}");
-            }
         }
 
         /// <summary>A far reach brings the shoulder and the hip of that side to the wall, on both sides alike.</summary>

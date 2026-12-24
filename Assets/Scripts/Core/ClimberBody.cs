@@ -22,6 +22,9 @@ namespace ClimbingSim.Core
         /// <summary>Part of the strength that a hold taken a moment ago already gives. Grows to 1.</summary>
         public float Grip = 1f;
 
+        /// <summary>How much further than its length the limb reaches now, because the shoulder or the hip goes after it.</summary>
+        public float Stretch;
+
         // Result of the last force solution.
         public Vector3 Force;
         public float Quality, Use;
@@ -30,7 +33,7 @@ namespace ClimbingSim.Core
 
         public LimbData(Limb id) => Id = id;
 
-        public float Reach => BodyModel.Reach(Id);
+        public float Reach => BodyModel.Reach(Id) + Stretch;
     }
 
     /// <summary>

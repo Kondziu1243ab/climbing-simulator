@@ -40,7 +40,7 @@ namespace ClimbingSim.Core.Tests
         {
             var climber = Climber(hand, foot);
             int first = -1, step = 0;
-            for (; climber.Sim.GraceUsed <= climber.Sim.Tuning.grace; step++)
+            for (; climber.Sim.Phase == ClimberPhase.Holding; step++)
             {
                 Assert.That(step, Is.LessThan(3000), "this climber never falls");
                 Step(climber, LiftRightHand);
@@ -116,7 +116,7 @@ namespace ClimbingSim.Core.Tests
             ClimberSimulation sim = Create(Station(new HoldPlacement(HoldKind.Edge, -0.25f, 1.5f, 180f), new HoldPlacement(HoldKind.Edge, 0.25f, 1.5f, 180f), HoldKind.Smear),
                 tuning: new ClimberTuning());
             float worst = 0f, lacking = 0f;
-            while (sim.GraceUsed <= sim.Tuning.grace)
+            while (sim.Phase == ClimberPhase.Holding)
             {
                 Assert.That(lacking, Is.LessThan(5f), "something holds the body");
                 sim.Step(LiftRightHand, Dt);
@@ -219,7 +219,7 @@ namespace ClimbingSim.Core.Tests
         public void ShoulderOfATiredArmSinksAndItsHandStays()
         {
             var climber = Climber(HoldKind.Sloper, HoldKind.Foothold);
-            Step(climber, LiftRightHand, 1400);
+            Step(climber, LiftRightHand, 1150);
             Step(climber, default, 200);
             Assert.That(climber.Feedback.Tired(Limb.LeftHand), Is.GreaterThan(0.6f));
             SkeletonPose still = climber.Sim.Pose;
@@ -261,7 +261,7 @@ namespace ClimbingSim.Core.Tests
         public void BodyThatIsAboutToFallShakesAsAWhole()
         {
             var climber = Climber(HoldKind.Edge, HoldKind.Smear);
-            while (climber.Sim.GraceUsed <= climber.Sim.Tuning.grace) Step(climber, LiftRightHand);
+            while (climber.Sim.Phase == ClimberPhase.Holding) Step(climber, LiftRightHand);
             SkeletonPose still = climber.Sim.Pose;
             var shown = new SkeletonPose();
             float hips = 0f, head = 0f;

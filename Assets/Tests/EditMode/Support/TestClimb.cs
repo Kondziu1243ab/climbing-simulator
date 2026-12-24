@@ -26,10 +26,10 @@ namespace ClimbingSim.Core.Tests
         public static readonly ClimberInput LiftRightHand = new ClimberInput { Selected = Limb.RightHand };
 
         /// <summary>
-        /// Without fatigue: a test of a hold, a pose or a board looks at one thing at a time, and the result must not depend on how long it waits.
-        /// Fatigue has its own tests, which take the tuning of the game.
+        /// Without fatigue and falls: a test of a hold, a pose or a board looks at one thing at a time, and the result must not depend on how long it waits.
+        /// A report still tells when the climber would have fallen. Fatigue and falls have their own tests, which take the tuning of the game.
         /// </summary>
-        public static ClimberTuning Rested => new ClimberTuning { fatigue = false };
+        public static ClimberTuning Rested => new ClimberTuning { fatigue = false, canFall = false };
 
         public static ClimberSimulation Create(BoardLayout board, ClimberTuning tuning = null) =>
             new ClimberSimulation(board.Data(), board.Start, board.Up, tuning ?? Rested);

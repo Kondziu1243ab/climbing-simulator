@@ -13,6 +13,7 @@ using UnityEngine.InputSystem.LowLevel;
 /// Run: the wall of the open scene, with parts of it on the film. Mistakes: the same wall with a player who goes wrong.
 /// Lab: the boards of one group of holds, all of them on the film. Trial: the wall for fatigue, without a rest and with it.
 /// Puzzles: short scenes without any explanation, to find out whether a person understands the signals.
+/// Falls: ten falls. The reason that the game gives comes a moment later, so that a person can first think of an own one.
 /// </summary>
 public static class RecordRun
 {
@@ -54,11 +55,10 @@ public static class RecordRun
     static string photo, snapshot;
     static Camera side;
     static Transform[] bars;
-    /// <summary>Seconds without balance, and whether they ran out. Here the climber is going to fall (plan 3.5).</summary>
-    static float grace;
-    static bool lost, stopWhenLost;
+    static bool stopWhenLost;
 
     static ClimberSimulation Sim => climber.Simulation;
+    static bool Lost => Sim.Phase == ClimberPhase.Falling;
     static bool Running => run == null || run.Run.State == RunState.Running;
     static float Clock => run == null ? Time.time - boardBegin : run.Run.Seconds;
 
@@ -146,17 +146,15 @@ public static class RecordRun
                 await StartRun();
                 taken = first;
                 last = null;
-                grace = 0f;
-                lost = false;
                 string result = await Climb(moves, player);
-                if (lost)
+                if (Lost)
                 {
-                    label.text = $"{title}: {HardestPressed()} nie utrzyma, tu odpadnie";
+                    label.text = FallText.Describe(Sim.Fall.Value);
                     label.color = new Color(1f, 0.35f, 0.25f);
                     snapshot = "Recordings/trial-koniec-sil.jpg";
                     for (int i = 0; i < 2 * FramesPerSecond; i++) await Frame();
                 }
-                all += $"{title}: {(lost ? "traci równowagę" : run.Run.State.ToString())} po {Clock:F1} s, {result}; ";
+                all += $"{title}: {(Lost ? "upadek, " + Sim.Fall : run.Run.State.ToString())} po {Clock:F1} s, {result}; ";
             }
             stopWhenLost = false;
             return all;
@@ -189,8 +187,8 @@ public static class RecordRun
         climber = Object.FindAnyObjectByType<Climber>();
         if (climber == null || climber.Boards.Count != HoldLab.Boards.Count) return "STOP: otwórz scenę HoldLab i wejdź w Play Mode";
         var boards = new Board[Scenes.Length];
-        for (int i = 0; i < boards.Length; i++) boards[i] = Station(Scenes[i], -20f - 6f * i);
-        typeof(Climber).GetField("boards", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(climber, boards);
+        for (int i = 0; i < boards.Length; i++) boards[i] = Wall(Station(Scenes[i].Hand, Scenes[i].Foot), -20f - 6f * i);
+        UseBoards(boards);
         TextMesh label = Label();
         shots = new int[0];
         return await Record("puzzles", Scenes.Length, async () =>
@@ -209,14 +207,12 @@ public static class RecordRun
                 hidden = false;
                 boardBegin = Time.time;
                 taken = i * SheetColumns;
-                grace = 0f;
-                lost = false;
                 float length = scene.Calm + Mathf.Abs(scene.Lift < 0f ? 6f : scene.Lift) + scene.After, next = 0f;
                 string signals = "";
                 async Task Show(float seconds, Limb? limb = null)
                 {
                     float end = Time.time + seconds;
-                    while (seconds < 0f ? !lost : Time.time < end)
+                    while (seconds < 0f ? !Lost : Time.time < end)
                     {
                         Send(limb, Vector2.zero);
                         wanted = Clock >= next && taken < (i + 1) * SheetColumns;
@@ -233,7 +229,7 @@ public static class RecordRun
                 if (scene.Lift != 0f) await Show(scene.Lift, scene.Lifted);
                 if (scene.After > 0f) await Show(scene.After);
                 Send(null, Vector2.zero);
-                all += $"Scena {i + 1}{(lost ? " (stracona równowaga)" : "")}:{signals}\n";
+                all += $"Scena {i + 1}{(Lost ? " (upadek)" : "")}:{signals}\n";
             }
             return all;
         });
@@ -248,37 +244,142 @@ public static class RecordRun
         }
     }
 
-    /// <summary>Two holds for the hands above two for the feet, as in the tests.</summary>
-    static Board Station(Puzzle scene, float x)
+    /// <summary>One fall: where, how tired before the film, and what the player does then. The reason is not written here, the game has to find it.</summary>
+    struct Tumble
     {
-        var board = new GameObject("Puzzle").AddComponent<Board>();
-        board.transform.position = new Vector3(x, 1f, 0f);    // a slipping foot must not go into the ground
+        public BoardLayout Where;
+        /// <summary>Held up before and in the film. Before: seconds on one hand that nobody sees.</summary>
+        public Limb? Lifted;
+        public float Before;
+        public Vector2 Stick;
+        /// <summary>Seconds of one press, when the hands change all the time and nobody waits until the last one holds.</summary>
+        public float Changing;
+        /// <summary>Climbs the moves of the board instead.</summary>
+        public bool Climbs;
+    }
+
+    static BoardLayout Steeper(string name, float overhang)
+    {
+        BoardLayout board = BoardLayouts.Get(name);
+        return new BoardLayout(board.Name, "", overhang, board.Holds, board.Moves, width: board.Width);
+    }
+
+    static readonly Tumble[] Tumbles =
+    {
+        new Tumble { Where = Station(HoldKind.Edge, HoldKind.Smear), Lifted = Limb.LeftHand },
+        new Tumble { Where = Station(HoldKind.Sloper, HoldKind.Foothold), Lifted = Limb.RightHand, Before = 9f },
+        new Tumble { Where = Station(HoldKind.Edge, HoldKind.Foothold, 15f, 180f), Lifted = Limb.RightHand },
+        new Tumble { Where = BoardLayouts.Get("P10"), Stick = Vector2.right },
+        new Tumble { Where = Station(HoldKind.Jug, HoldKind.Smear), Lifted = Limb.LeftHand },
+        new Tumble { Where = Station(HoldKind.SmallEdge, HoldKind.Foothold, 30f), Lifted = Limb.LeftHand },
+        new Tumble { Where = Station(HoldKind.Jug, HoldKind.Smear), Changing = 0.2f },
+        new Tumble { Where = Station(HoldKind.Pocket2, HoldKind.Smear) },
+        new Tumble { Where = Steeper("P5", 15f), Climbs = true },
+        new Tumble { Where = BoardLayouts.Get("P10"), Lifted = Limb.LeftHand }
+    };
+
+    public static async Task<string> Falls()
+    {
+        run = null;
+        climber = Object.FindAnyObjectByType<Climber>();
+        if (climber == null || climber.Boards.Count != HoldLab.Boards.Count) return "STOP: otwórz scenę HoldLab i wejdź w Play Mode";
+        var boards = new Board[Tumbles.Length];
+        for (int i = 0; i < boards.Length; i++) boards[i] = Wall(Tumbles[i].Where, -20f - 6f * i);
+        UseBoards(boards);
+        TextMesh label = Label();
+        shots = new int[0];
+        return await Record("falls", Tumbles.Length, async () =>
+        {
+            string all = "";
+            for (int i = 0; i < Tumbles.Length; i++)
+            {
+                Tumble scene = Tumbles[i];
+                label.text = $"Upadek {i + 1}";
+                label.color = Color.white;
+                climber.SelectBoard(i);
+                last = null;
+                hidden = true;
+                await Wait(0.3f);
+                await Wait(scene.Before, scene.Lifted);
+                await Wait(scene.Before > 0f ? 0.7f : 0f);
+                hidden = false;
+                await Wait(0.7f);
+                boardBegin = Time.time;
+                taken = i * SheetColumns;
+                float slipped = 0f, next = 0f;
+                var player = new VirtualPlayer(scene.Where.Data(), scene.Where.Moves, Steady);
+                while (!Lost && Clock < 9f)
+                {
+                    ClimberInput input = scene.Climbs ? player.Input(Sim) : new ClimberInput { Selected = scene.Lifted, Move = scene.Stick };
+                    if (scene.Changing > 0f) input.Selected = (Limb)((int)(Clock / scene.Changing) % 2);
+                    Send(input.Selected, input.Move);
+                    // Four pictures of the way to the fall, then the slip and the fall.
+                    wanted = Clock >= next && taken < i * SheetColumns + 4;
+                    if (wanted) next += 0.35f;
+                    if (Sim.SlipCount > 0 && slipped == 0f)
+                    {
+                        slipped = Clock;
+                        taken = i * SheetColumns + 4;
+                        wanted = true;
+                    }
+                    await Frame();
+                    if (scene.Climbs) player.Look(Sim, Time.deltaTime);
+                }
+                float fell = Clock;
+                taken = i * SheetColumns + 5;
+                all += $"\n  {i + 1}: {(slipped > 0f ? $"puszcza po {slipped:F1} s, " : "")}upadek po {fell:F1} s. {(Lost ? FallText.Describe(Sim.Fall.Value) : "NIE SPADA")}";
+                Send(null, Vector2.zero);
+                wanted = true;
+                for (int k = 0; k < 1.5f * FramesPerSecond; k++)
+                {
+                    if (k == FramesPerSecond / 5) wanted = true;
+                    await Frame();
+                }
+                if (Lost) label.text = $"Upadek {i + 1}. {FallText.Describe(Sim.Fall.Value)}";
+                label.color = new Color(1f, 0.8f, 0.3f);
+                wanted = true;
+                for (int k = 0; k < 2.7f * FramesPerSecond; k++) await Frame();
+            }
+            return all;
+        });
+    }
+
+    static void UseBoards(Board[] boards) =>
+        typeof(Climber).GetField("boards", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(climber, boards);
+
+    /// <summary>Two holds for the hands above two for the feet, as in the tests.</summary>
+    static BoardLayout Station(HoldKind hand, HoldKind foot, float overhang = 0f, float turn = 0f) => new BoardLayout("Station", "", overhang, new[]
+    {
+        new HoldPlacement(hand, -0.25f, 1.5f, turn), new HoldPlacement(hand, 0.25f, 1.5f, turn),
+        new HoldPlacement(foot, -0.25f, 0.1f), new HoldPlacement(foot, 0.25f, 0.1f)
+    }, new ClimbMove[0], width: 3f);
+
+    /// <summary>A wall that is only in the memory of this Play Mode.</summary>
+    static Board Wall(BoardLayout layout, float x)
+    {
+        var board = new GameObject(layout.Name).AddComponent<Board>();
+        // Some room to fall, and a slipping foot must not go into the ground.
+        board.transform.SetPositionAndRotation(new Vector3(x, 1f, 0f), Quaternion.Euler(-layout.Overhang, 0f, 0f));
         GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
         wall.transform.SetParent(board.transform, false);
         wall.transform.localPosition = new Vector3(0f, 1f, 0.05f);
-        wall.transform.localScale = new Vector3(3f, 4f, 0.1f);
+        wall.transform.localScale = new Vector3(layout.Width, 4f, 0.1f);
         wall.GetComponent<Renderer>().sharedMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Wall.mat");
         var data = new UnityEditor.SerializedObject(board);
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < layout.Holds.Count; i++)
         {
-            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Holds/{(i < 2 ? scene.Hand : scene.Foot)}.prefab");
-            GameObject hold = Object.Instantiate(prefab, board.transform);
-            hold.transform.localPosition = new Vector3(i % 2 == 0 ? -0.25f : 0.25f, i < 2 ? 1.5f : 0.1f, 0f);
-            data.FindProperty("start").GetArrayElementAtIndex(i).objectReferenceValue = hold.GetComponent<Hold>();
+            HoldPlacement placement = layout.Holds[i];
+            GameObject hold = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Holds/{placement.Kind}.prefab"), board.transform);
+            hold.transform.localPosition = placement.Position;
+            hold.transform.localRotation = Quaternion.Euler(0f, 0f, placement.Rotation);
+            int slot = System.Array.IndexOf(layout.Start, i);
+            if (slot >= 0) data.FindProperty("start").GetArrayElementAtIndex(slot).objectReferenceValue = hold.GetComponent<Hold>();
         }
         data.ApplyModifiedPropertiesWithoutUndo();
         return board;
     }
 
     static readonly string[] LimbNames = { "lewa ręka", "prawa ręka", "lewa noga", "prawa noga" };
-
-    /// <summary>The limb that is closest to its limit. Usually not the one in the air, which carries nothing.</summary>
-    static string HardestPressed()
-    {
-        int worst = 0;
-        for (int i = 1; i < 4; i++) if (Sim.Use((Limb)i) > Sim.Use((Limb)worst)) worst = i;
-        return LimbNames[worst];
-    }
 
     /// <summary>The energy of the four limbs in the upper left corner, only for the film: the game shows it on the body.</summary>
     static Transform[] EnergyBars()
@@ -353,7 +454,7 @@ public static class RecordRun
     static async Task<string> Climb(BoardLayout board, PlayerStyle style)
     {
         var player = new VirtualPlayer(board.Data(), board.Moves, style);
-        while (!player.Done && Running && !(stopWhenLost && lost) && Time.realtimeSinceStartup - begin < 95f)
+        while (!player.Done && Running && !(stopWhenLost && Lost) && Time.realtimeSinceStartup - begin < 95f)
         {
             ClimberInput input = player.Input(Sim);
             Send(input.Selected, input.Move);
@@ -369,7 +470,7 @@ public static class RecordRun
         for (int i = 0; i < FramesPerSecond; i++) await Frame();
         VirtualPlayerReport report = player.Report;
         bool finished = run != null && run.Run.State == RunState.Finished;
-        return $"ruchów {report.Done + (finished ? 1 : 0)}/{report.Moves}{(lost ? " (stracona równowaga)" : "")}, błędy {report.Mistakes}, powtórki {report.Missed.Count} " +
+        return $"ruchów {report.Done + (finished ? 1 : 0)}/{report.Moves}{(Lost ? " (upadek)" : "")}, błędy {report.Mistakes}, powtórki {report.Missed.Count} " +
             $"[{string.Join(", ", System.Linq.Enumerable.Select(report.Missed, move => move + 1))}]";
     }
 
@@ -379,8 +480,6 @@ public static class RecordRun
         last = null;
         frames = filmed = jumps = taken = 0;
         hidden = false;
-        grace = 0f;
-        lost = false;
         worst = trembling = 0f;
         begin = Time.realtimeSinceStartup;
         Application.runInBackground = true;
@@ -448,8 +547,6 @@ public static class RecordRun
         frames++;
         if (side != null) MoveSideCamera();
         if (bars != null) ShowEnergy();
-        grace = Mathf.Max(grace, Sim.GraceUsed);
-        lost |= grace > Sim.Tuning.grace;
         SkeletonPose pose = climber.SmoothPose;
         if (last == null) last = new SkeletonPose();
         else if (Running)

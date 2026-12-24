@@ -45,7 +45,7 @@ namespace ClimbingSim.Core
     /// <summary>
     /// The climber on the wall, without MonoBehaviour. This class only sets the order of a step and shows the result:
     /// LimbControl (input, hold choice), HipPlanner and BodyMotion (pose), Balance (forces). They share a ClimberBody.
-    /// Limbs get tired (Fatigue), but nobody falls yet (plan 3.5): an unbalanced body only sags and swings.
+    /// Limbs get tired (Fatigue). An unbalanced body sags and swings, and when its grace is gone it falls (FallJudge).
     /// </summary>
     public sealed class ClimberSimulation
     {
@@ -54,6 +54,7 @@ namespace ClimbingSim.Core
         readonly Balance balance;
         readonly HipPlanner planner;
         readonly BodyMotion motion;
+        readonly FallJudge falls;
 
         public ClimberTuning Tuning => body.Tuning;
         /// <summary>Direction opposite to gravity in wall space. Tilts for overhangs.</summary>
@@ -100,6 +101,12 @@ namespace ClimbingSim.Core
         public float Grip(Limb limb) => body.Limbs[(int)limb].Grip;
         /// <summary>Seconds without balance that are gone, up to the grace of the tuning. They come back slowly.</summary>
         public float GraceUsed => balance.GraceUsed;
+        public ClimberPhase Phase => falls.Phase;
+        /// <summary>The last limb that let go on its own and why, or null. SlipCount increases every time.</summary>
+        public FallReport? LastSlip => falls.LastSlip;
+        public int SlipCount => falls.SlipCount;
+        /// <summary>Why the climber fell, or null.</summary>
+        public FallReport? Fall => falls.Fall;
         /// <summary>How close the force is to the edge of friction. At 1 the limb is about to slip.</summary>
         public float Slip(Limb limb) => body.Limbs[(int)limb].Slip;
 
@@ -112,6 +119,7 @@ namespace ClimbingSim.Core
             balance = new Balance(body);
             planner = new HipPlanner(body, balance);
             motion = new BodyMotion(body, planner, balance);
+            falls = new FallJudge(body, limbs, balance);
 
             // A body that has just let go with one side is out of balance and has to find it in front of the player.
             if (body.PlantedMask == 0b1111)
@@ -142,6 +150,13 @@ namespace ClimbingSim.Core
 
         public void Step(in ClimberInput input, float dt)
         {
+            if (Phase == ClimberPhase.Falling)
+            {
+                motion.Fall(dt);
+                limbs.Trail(dt);
+                motion.BuildPose(dt);
+                return;
+            }
             limbs.Select(input.Selected);
             limbs.Move(input.Move, dt);
             if (body.PlantedMask != balance.SolvedMask) balance.Solve(motion.Push, false);  // the search needs forces of the current limbs
@@ -151,6 +166,7 @@ namespace ClimbingSim.Core
             motion.BuildPose(dt);
             balance.Solve(motion.Push, true);
             balance.Spend(dt);
+            falls.Step();
         }
     }
 }

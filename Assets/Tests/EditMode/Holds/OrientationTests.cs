@@ -12,7 +12,7 @@ namespace ClimbingSim.Core.Tests
     {
         /// <param name="helper">Without it the hips stay where the stick puts them.</param>
         static ClimberSimulation Rest(IEnumerable<HoldData> holds, Vector2 lean = default, float helper = 1f) =>
-            Create(holds.ToList(), BoardLayouts.Get("P4").Overhang, tuning: new ClimberTuning { fatigue = false, hipAssist = helper })
+            Create(holds.ToList(), BoardLayouts.Get("P4").Overhang, tuning: new ClimberTuning { fatigue = false, canFall = false, hipAssist = helper })
                 .Wait(3f).Hold(new ClimberInput { Move = lean }, 200);
 
         /// <summary>Station of P4 with the hold turned by 45 degrees times the number.</summary>

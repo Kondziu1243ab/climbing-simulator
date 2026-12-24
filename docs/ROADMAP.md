@@ -25,10 +25,13 @@ Chwyty są przed zmęczeniem (decyzja z 2026-12-23): zmęczenie liczy się wzgl�
 gracz umie się mylić. **Kończyny się męczą** (3.1), a prowizoryczna ściana prób (3.10) pokazuje to w niecałą minutę.
 **Pośpiech kosztuje** na trudnych odcinkach (3.4), a na raz rusza się tylko jedna kończyna. **Po ciele widać**
 zmęczenie, granicę siły i to, że zaraz się odpadnie (3.2, poprawione po ocenie właściciela: łokcie, odpoczynek tak szybki jak męczenie, widać podniesioną rękę).
-**Następne:** odpadnięcie ([3.5](plans/etap-3/3.5-odpadniecie.md)).
+**Postać odpada** (3.5): najpierw puszcza ta kończyna, która nie wytrzymała, chwilę później spada ciało, a gra podaje powód. Nagły błąd da się naprawić.
+**Następne:** ragdoll przy upadku ([3.6](plans/etap-3/3.6-ragdoll.md)), potem lina i powrót na ścianę (3.7).
 
-**Ściana 25 m jest teraz za trudna** na gładkim odcinku, ok. 10 m nad ziemią. Wszyscy z ośmiu wirtualnych graczy tracą tam równowagę, a sześciu nie dochodzi do mety.
-Zostawiamy to do nowych ścian (4.7). Odpadania jeszcze nie ma, więc gracz tam po prostu utyka.
+**Równolegle:** druga sesja zbiera w dokumentach typy ścianek wspinaczkowych, jako materiał do 4.7 i 4.8.
+
+**Ściana 25 m jest teraz za trudna** na gładkim odcinku, ok. 10 m nad ziemią. Z ośmiu wirtualnych graczy bez błędów spada tam trzech, a z ośmiu z błędami do mety dochodzi jeden (2026-12-24).
+Zostawiamy to do nowych ścian (4.7).
 
 **Do grania i prób:** `TrialWall` (krótka ściana prób) i `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
 Obok jest 13 plansz testowych i 14 typów chwytów, a wirtualny gracz przechodzi je i główną ścianę w testach.
@@ -128,9 +131,9 @@ Czy różnicę między chwytami czuć w ręku, sprawdzi pad.
 
 - [x] [3.10](plans/etap-3/3.10-mala-plansza-prob.md) Prowizoryczna ściana do zmęczenia i upadków (na początek)
 - [x] [3.1](plans/etap-3/3.1-zmeczenie.md) Zmęczenie kończyn
-- [x] [3.2](plans/etap-3/3.2-drzenie.md) Drżenie i sygnały zmęczenia (poprawione po pierwszej ocenie, czekają na drugą)
+- [x] [3.2](plans/etap-3/3.2-drzenie.md) Drżenie i sygnały zmęczenia (przyjęte, znaczenie pulsowania ocenimy jeszcze raz w 3.8)
 - [x] [3.4](plans/etap-3/3.4-tempo-i-zapas-laski.md) Tempo: świeży chwyt i zapas łaski
-- [ ] [3.5](plans/etap-3/3.5-odpadniecie.md) Odpadnięcie: trzyma, drży, puszcza, spada
+- [x] [3.5](plans/etap-3/3.5-odpadniecie.md) Odpadnięcie: trzyma, drży, puszcza, spada (czeka na ocenę powodów)
 - [ ] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku
 - [ ] [3.7](plans/etap-3/3.7-lina-i-powrot.md) Lina: zatrzymanie i powrót na ścianę
 - [ ] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze w pionie i strojenie całości
@@ -260,6 +263,8 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 | 2026-12-24 | Grupy 4 (oblaki), 5 (dziurki) i 6 (ściskacze) chwytów ocenione dobrze. |
 | 2026-12-24 | Zmęczenie, potknięcia i upadki przed dwiema docelowymi ścianami, na prowizorycznej ścianie skrojonej pod te mechaniki. Zmienia to kolejność z 2026-12-23. |
 | 2026-12-24 | Na razie jedna kończyna w ruchu: następna czeka, aż poprzednia złapie chwyt ([C4](concerns/2026-12-22-zagadki-czemu-pozycja-jest-zla.md)). |
+| 2026-12-24 | Sygnały zmęczenia (3.2) przyjęte, choć znaczenie pulsującej ręki nie jest dla właściciela jasne ([C15](concerns/2026-12-24-zagadki-zmeczenia.md#c15-scena-1-nic-nie-widać)). |
+| 2026-12-24 | Research typów ścianek idzie już teraz, równolegle w drugiej sesji i tylko w dokumentach: każdy typ dostaje własny opis. Ściany testowe i docelowe buduje ta sesja. |
 | 2026-12-24 | Najpierw dwie ściany testowe według wizji agenta (4.7): fizyka, mechaniki i grywalność. Research prawdziwych ścianek i docelowe ściany dopiero potem (4.8). |
 
 ## Jak aktualizować

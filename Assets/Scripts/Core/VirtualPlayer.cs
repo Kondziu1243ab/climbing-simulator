@@ -40,7 +40,7 @@ namespace ClimbingSim.Core
         public VirtualPlayerReport Report { get; } = new VirtualPlayerReport();
         /// <summary>How many moves are behind the player, missed ones too.</summary>
         public int Index => index;
-        /// <summary>At the end of the moves, or stuck.</summary>
+        /// <summary>At the end of the moves, stuck, or off the wall.</summary>
         public bool Done { get; private set; }
 
         public VirtualPlayer(IReadOnlyList<HoldData> holds, IReadOnlyList<ClimbMove> moves, PlayerStyle style = null)
@@ -159,6 +159,7 @@ namespace ClimbingSim.Core
         /// <summary>Sees what came out of the input in this time and decides what is next.</summary>
         public void Look(ClimberSimulation sim, float seconds)
         {
+            Done |= sim.Phase == ClimberPhase.Falling;
             if (Done) return;
             if (pause > 0f)
             {
@@ -274,7 +275,10 @@ namespace ClimbingSim.Core
                 Report.MinEnergy = Mathf.Min(Report.MinEnergy, sim.Energy((Limb)i));
             }
             Report.GraceUsed = Mathf.Max(Report.GraceUsed, sim.GraceUsed);
-            if (Report.FallMove < 0 && sim.GraceUsed > sim.Tuning.grace) Report.FallMove = index < plan.Count ? plan[index].Number : plan.Count;
+            Report.Slips = sim.SlipCount;
+            Report.Fall = sim.Fall;
+            bool lost = sim.Fall.HasValue || !sim.Tuning.canFall && sim.GraceUsed > sim.Tuning.grace;
+            if (Report.FallMove < 0 && lost) Report.FallMove = index < plan.Count ? plan[index].Number : plan.Count;
         }
     }
 
@@ -284,8 +288,11 @@ namespace ClimbingSim.Core
         public int Moves, Done;
         /// <summary>First move that did not end on its hold, or -1.</summary>
         public int FirstMiss = -1;
-        /// <summary>Move in which the grace ran out, or -1.</summary>
+        /// <summary>Move in which the climber fell, or would have fallen if the tuning allowed it. -1: none.</summary>
         public int FallMove = -1;
+        public FallReport? Fall;
+        /// <summary>How many times a limb let go on its own.</summary>
+        public int Slips;
         /// <summary>Mistakes that the player made on purpose and that had an effect.</summary>
         public int Mistakes;
         /// <summary>Moves that did not work, although the player made no mistake. A move that needed more attempts is here more than once.</summary>
@@ -300,6 +307,7 @@ namespace ClimbingSim.Core
 
         public override string ToString() =>
             $"{(ReachedTop ? "góra " : FallMove >= 0 ? $"spada w {FallMove + 1}." : $"nie sięga w {FirstMiss + 1}.")}".PadRight(16) +
-            $"ruch {Done,2}/{Moves,-2} {Seconds,5:F1} s   wykorzystanie {MaxUse:F2}   brak równowagi {MaxResidual:F2}   zapas łaski {GraceUsed:F2} s   energia {MinEnergy:F2}";
+            $"ruch {Done,2}/{Moves,-2} {Seconds,5:F1} s   wykorzystanie {MaxUse:F2}   brak równowagi {MaxResidual:F2}   zapas łaski {GraceUsed:F2} s   energia {MinEnergy:F2}" +
+            (Fall.HasValue ? $"   {Fall}" : "");
     }
 }

@@ -14,6 +14,7 @@ równowagi brakuje. Szuka rozkładu, który najmniej wykorzystuje chwyty, więc 
 | Próba innego miejsca bioder | 4 × 20 |
 | Próba „a gdyby puścić tę kończynę" | 3 × 15 |
 | Pchnięcie dla `wobble`, jedno z czterech na krok | 5 × 25 |
+| Próba „a gdyby nie ten kłopot” dla [powodu upadku](upadek.md#powód), jedna na krok i tylko bez równowagi | 10 × 50 |
 
 ## Dwa rachunki w każdym kroku
 
@@ -37,6 +38,7 @@ Szybkość kosztuje na trzy sposoby. Liczby są w `ClimberTuning`, te same co w 
 1. **Bezwładność:** każde przyspieszenie ciała płacą chwyty.
 2. **Świeży chwyt** (`Grip`): zaraz po złapaniu daje 40% siły (`gripStart`), a pełną po 0,3 s (`gripTime`). Także po złapaniu tego samego chwytu.
 3. **Zapas łaski** (`GraceUsed`): 0,8 s bez równowagi (`grace`). Ubywa tym szybciej, im więcej jej brakuje, ale najwyżej 1,5 raza szybciej (`graceSpeed`), więc na reakcję zostaje co najmniej pół sekundy. Wraca 4 razy wolniej (`graceReturn`).
+   Co się dzieje, gdy się skończy: [upadek](upadek.md).
 
 Na dobrych chwytach pośpiech jest darmowy, i tak ma być. Kosztuje, gdy druga ręka puszcza zaraz po pierwszej, a stopy słabo trzymają.
 

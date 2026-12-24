@@ -5,7 +5,10 @@ namespace ClimbingSim.Core
     /// <summary>The weight of the body: how the hips follow the plan, sag and swing, how the torso leans and the body turns.</summary>
     sealed class BodyMotion
     {
-        const float Gravity = 9.81f, JoltTime = 0.05f, PushTime = 0.03f;
+        public const float Gravity = 9.81f;
+        // Height of the hips of a body that lies on the ground.
+        const float Lying = 0.3f;
+        const float JoltTime = 0.05f, PushTime = 0.03f;
         const float TurnFrequency = 6f;
         public const float MaxTurn = 60f;
 
@@ -66,6 +69,7 @@ namespace ClimbingSim.Core
             pushStrength = Mathf.Lerp(pushStrength, Mathf.Clamp(1f - pushed / tuning.pushLimit, 0.1f, 1f), 1f - Mathf.Exp(-dt / PushTime));
             Vector3 muscles = Vector3.ClampMagnitude(
                 response * response * (HipsTarget - body.Hips) - 2f * damping * response * body.Velocity, tuning.maxAcceleration * pushStrength);
+            if (body.PlantedMask == 0) muscles = Vector3.zero;      // nothing to push against
             // Whatever the holds do not provide pulls the body away, once it is more than the tolerance.
             Vector3 deficit = balance.ForceDeficit;
             deficit -= Vector3.ClampMagnitude(deficit, tuning.residualTolerance);
@@ -86,6 +90,18 @@ namespace ClimbingSim.Core
             body.MissingForce *= Mathf.Exp(-dt / Mathf.Max(tuning.reactionTime, 1e-3f));
 
             SwingTorso(acceleration, instability, dt);
+        }
+
+        /// <summary>Nothing holds the body. Only a simple fall down to the ground: the ragdoll comes in plan 3.6.</summary>
+        public void Fall(float dt)
+        {
+            body.Velocity -= body.Up * (Gravity * dt);
+            body.Hips += body.Velocity * dt;
+            body.Hips.z = Mathf.Max(body.Hips.z, BodyModel.MinWallDistance);
+            float under = Lying - Vector3.Dot(body.Hips, body.Up);
+            if (under <= 0f) return;
+            body.Hips += body.Up * under;
+            body.Velocity = Vector3.zero;
         }
 
         /// <summary>

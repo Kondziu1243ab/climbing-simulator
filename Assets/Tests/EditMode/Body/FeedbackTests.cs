@@ -17,8 +17,10 @@ namespace ClimbingSim.Core.Tests
 
             public Player(BoardLayout board, float helper = 1f)
             {
-                Simulation = Create(board, new ClimberTuning { fatigue = false, hipAssist = helper });
+                Simulation = Create(board, new ClimberTuning { fatigue = false, canFall = false, hipAssist = helper });
             }
+
+            public Player(ClimberSimulation simulation) => Simulation = simulation;
 
             public Player Step(ClimberInput input, int steps = 1)
             {
@@ -237,6 +239,31 @@ namespace ClimbingSim.Core.Tests
                 Assert.That(Vector3.Distance(shown.Middle[0], climber.Simulation.Pose.Middle[0]), Is.LessThan(0.002f), $"use {use:F2}");
             }
             Assert.That(faint, Is.GreaterThan(5), "the load never went through the range in question");
+        }
+
+        /// <summary>The player has to see which limb did not hold, and the body stays red while it falls.</summary>
+        [Test]
+        public void LimbThatLetGoIsMarkedUntilTheBodyIsSafe()
+        {
+            foreach (bool saved in new[] { true, false })
+            {
+                var climber = new Player(Create(Station(HoldKind.Jug, 0.25f, 1.5f, HoldKind.Smear), tuning: new ClimberTuning())).Step(default, 100);
+                for (int i = 0; i < 2000 && climber.Simulation.Phase == ClimberPhase.Holding; i++)
+                {
+                    Assert.That(climber.Feedback.Slipped(Limb.LeftHand), Is.Zero);
+                    climber.Step(LiftRightHand);
+                }
+                Assert.That(climber.Simulation.Phase, Is.EqualTo(ClimberPhase.Slipping));
+                Assert.That(climber.Feedback.Slipped(Limb.LeftHand), Is.EqualTo(1f), "in the same step");
+                Assert.That(climber.Feedback.Slipped(Limb.RightHand), Is.Zero, "the player lifted this one");
+                Assert.That(climber.Feedback.Losing, Is.EqualTo(1f));
+
+                climber.Step(saved ? default : LiftRightHand, 300);
+                Assert.That(climber.Simulation.Phase, Is.EqualTo(saved ? ClimberPhase.Holding : ClimberPhase.Falling));
+                Assert.That(climber.Feedback.Slipped(Limb.LeftHand), Is.EqualTo(saved ? 0f : 1f));
+                Assert.That(climber.Feedback.Losing, saved ? Is.LessThan(1f) : (NUnit.Framework.Constraints.IResolveConstraint)Is.EqualTo(1f));
+                Assert.That(climber.Feedback.Shaking, Is.Zero);
+            }
         }
 
         /// <summary>A hand to blame creeps on its hold. A longer slide looked like letting go.</summary>

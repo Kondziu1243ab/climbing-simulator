@@ -15,10 +15,12 @@ Jak do tego doszliśmy: [plan 2.7](../../plans/etap-2/2.7-widac-czemu-pozycja-je
 | `Loose` | kończyna podniesiona, ale gałka jeszcze jej nigdzie nie wysłała | dłoń opada 12 cm pod chwyt i odchodzi od ściany, stopa opada o 6 cm |
 | `Losing` | zużyta część zapasu łaski, od pierwszego kroku bez równowagi | tułów i głowa czerwienieją. Przy 1 postać odpada |
 | `Shaking` | to samo, ale tylko gdy równowagi brakuje teraz | całe ciało się trzęsie, 1–2,5 cm. Ustaje w kroku, w którym gracz się uratował |
+| `Slipped` | kończyna nie wytrzymała i sama puściła | cała kończyna robi się czerwona, a na straconym chwycie zostaje czerwony okrąg. Po ratunku gaśnie w 1,2 s, po upadku zostaje |
 | `Opening` | ciało się obraca | odwraca się od ściany jak drzwi |
 | `Fresh` | kończyna właśnie złapała | biały błysk, 0,25 s |
 
-**Trzy stopnie, od najsłabszego:** zmęczona (żółta, powoli pulsuje) → na granicy (drży ta kończyna) → zaraz odpadniesz (całe ciało czerwone i się trzęsie).
+**Cztery stopnie, od najsłabszego:** zmęczona (żółta, powoli pulsuje) → na granicy (drży ta kończyna) → zaraz odpadniesz (całe ciało czerwone i się trzęsie)
+→ puściła (czerwona kończyna, a ułamek sekundy później spada całe ciało). Po upadku powód jest napisany na ekranie (`FallText`, [upadek](upadek.md#powód)).
 
 Okrąg w kolorze jakości pokazuje następny chwyt, także przez ciało. Ciemny chwyt jest poza zasięgiem.
 

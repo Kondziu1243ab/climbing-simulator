@@ -28,9 +28,13 @@ namespace ClimbingSim.Core
         const float SlideSeconds = 0.8f, SlideOff = 0.75f, SlideSpeed = 8f;
 
         readonly float[] tremble = new float[4], tired = new float[4], fresh = new float[4], slip = new float[4], slide = new float[4], phase = new float[4], loose = new float[4];
+        /// <summary>After a rescue it stays visible this long which limb had slipped.</summary>
+        const float SlippedSeconds = 1.2f;
+
+        readonly float[] slipped = new float[4];
         readonly Vector3[] slideWay = new Vector3[4];
         readonly bool[] hangs = new bool[4];
-        int seenGrabs;
+        int seenGrabs, seenSlips;
 
         /// <summary>How close this grip is to its limit. Comes and goes at once: players of Cairn complained about a delay both ways.</summary>
         public float Tremble(Limb limb) => tremble[(int)limb];
@@ -52,6 +56,8 @@ namespace ClimbingSim.Core
         /// <summary>How far the slipping limb is off its hold now, from 0 to 1, and which way along the wall the load pulls it.</summary>
         public float Slide(Limb limb) => slide[(int)limb];
         public Vector3 SlideWay(Limb limb) => slideWay[(int)limb];
+        /// <summary>1 when this limb did not hold and let go on its own. It fades after a rescue, and stays when the body falls.</summary>
+        public float Slipped(Limb limb) => slipped[(int)limb];
         /// <summary>The limb has no hold and nobody moves it.</summary>
         public bool Hangs(Limb limb) => hangs[(int)limb];
         /// <summary>How little reserve of balance is left.</summary>
@@ -68,9 +74,13 @@ namespace ClimbingSim.Core
         {
             bool grabbed = climber.GrabCount != seenGrabs;
             seenGrabs = climber.GrabCount;
+            Limb? off = climber.SlipCount != seenSlips ? climber.LastSlip.Value.Limb : null;
+            seenSlips = climber.SlipCount;
             for (int i = 0; i < 4; i++)
             {
                 hangs[i] = climber.State((Limb)i) == LimbState.Free;
+                if (off == (Limb)i) slipped[i] = 1f;
+                else if (climber.Phase == ClimberPhase.Holding) slipped[i] = Mathf.Max(0f, slipped[i] - dt / SlippedSeconds);
                 tremble[i] = SmoothStep(TrembleFrom, TrembleTo, climber.Use((Limb)i));
                 tired[i] = SmoothStep(TiredFrom, TiredTo, climber.Energy((Limb)i));
                 bool waits = climber.State((Limb)i) == LimbState.Moving && climber.IsAtItsHold((Limb)i, AtItsHold);
@@ -82,8 +92,8 @@ namespace ClimbingSim.Core
             for (int i = 0; i < 2; i++) slip[i] = Mathf.Max(0f, tremble[i] - Mathf.Max(slip[2], slip[3]));
             for (int i = 0; i < 4; i++) SlideLimb(i, climber.Force((Limb)i), dt);
             Sway = Mathf.Lerp(Sway, SmoothStep(SwayFrom, SwayTo, climber.Wobble), 1f - Mathf.Exp(-dt / SwayTime));
-            Losing = Mathf.Clamp01(climber.GraceUsed / climber.Tuning.grace);
-            Shaking = climber.Residual > climber.Tuning.residualTolerance ? Losing : 0f;
+            Losing = climber.Phase == ClimberPhase.Holding ? Mathf.Clamp01(climber.GraceUsed / climber.Tuning.grace) : 1f;
+            Shaking = climber.Phase != ClimberPhase.Falling && climber.Residual > climber.Tuning.residualTolerance ? Losing : 0f;
             Opening = Mathf.Clamp01(Mathf.Abs(climber.Turn) / BodyMotion.MaxTurn);
         }
 

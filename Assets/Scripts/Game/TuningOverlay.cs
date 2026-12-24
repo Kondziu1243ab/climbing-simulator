@@ -50,7 +50,8 @@ namespace ClimbingSim.Game
         {
             if (attempt != climber.Attempt) graph.Clear();
             attempt = climber.Attempt;
-            graph.Add(climber.Simulation);
+            // After a fall the graph stays: the last seconds show what has happened.
+            if (climber.Simulation.Phase != ClimberPhase.Falling) graph.Add(climber.Simulation);
         }
 
         static Keyframe Flat(float time, float value) => new Keyframe(time, value, 0f, 0f, 0f, 0f);
@@ -116,6 +117,9 @@ namespace ClimbingSim.Game
                 "LT / RT ręce, LB / RB nogi: przytrzymaj, celuj lewą gałką, puść żeby chwycić. Prawa gałka: rozejrzyj się.\n" +
                 "Krzyżak lewo / prawo (B / N): zmiana planszy   Start (R): od nowa   Select (Tab): podgląd   Klawiatura: U I J K + WSAD");
             GUI.Label(new Rect(12, 8, width, 22), climber.Board.Title);
+            if (climber.Simulation.Fall is FallReport fall)
+                GUI.Label(new Rect(0f, 0.3f * height, width, 60f), $"<size=22><b>{FallText.Describe(fall)}</b></size>",
+                    new GUIStyle(GUI.skin.label) { richText = true, alignment = TextAnchor.UpperCenter, wordWrap = true });
             if (visible) DrawPanel(new Rect(12, 32, PanelWidth, height - 90));
         }
 
@@ -132,6 +136,8 @@ namespace ClimbingSim.Game
                 if (chosen != climber.BoardIndex) climber.SelectBoard(chosen);
             }
             graph.Draw(ContentWidth);
+            if (sim.LastSlip is FallReport slip) GUILayout.Label((sim.Fall.HasValue ? "Upadek. " : "Ostatnie wyślizgnięcie. ") + FallText.Describe(slip));
+            else if (sim.Fall is FallReport fall) GUILayout.Label("Upadek. " + FallText.Describe(fall));
             for (int i = 0; i < 4; i++)
             {
                 var limb = (Limb)i;
@@ -188,13 +194,17 @@ namespace ClimbingSim.Game
             Slider("Zapas łaski [s]", ref t.grace, 0.2f, 3f);
             Slider("Powrót łaski", ref t.graceReturn, 0f, 1f);
             Slider("Najszybsza utrata łaski", ref t.graceSpeed, 1f, 5f);
+            Header("Odpadanie");
+            t.canFall = GUILayout.Toggle(t.canFall, " Bez równowagi postać odpada");
+            t.limbSlips = GUILayout.Toggle(t.limbSlips, " Najpierw puszcza kończyna, która nie wytrzymała");
+            Slider("Ostatnia szansa [s]", ref t.lastChance, 0f, 0.8f);
             Header("Sygnały dla gracza");
             FeedbackSettings signals = climber.FeedbackSettings;
             signals.Tremble = GUILayout.Toggle(signals.Tremble, " Drżenie kończyny blisko granicy");
             signals.Slip = GUILayout.Toggle(signals.Slip, " Ślizganie kończyny, która jest powodem");
             signals.Sway = GUILayout.Toggle(signals.Sway, " Kołysanie bez zapasu równowagi");
             signals.Tired = GUILayout.Toggle(signals.Tired, " Zmęczenie: żółta kończyna, niższy bark");
-            signals.Losing = GUILayout.Toggle(signals.Losing, " Zaraz odpadnie: czerwone ciało, drżenie");
+            signals.Losing = GUILayout.Toggle(signals.Losing, " Odpada: czerwone ciało, czerwona kończyna");
             signals.Flash = GUILayout.Toggle(signals.Flash, " Błysk złapanego chwytu");
             signals.Outline = GUILayout.Toggle(signals.Outline, " Obrys następnego i zagrożonego chwytu");
             if (GUILayout.Button("Przywróć wartości startowe")) JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new ClimberTuning()), t);

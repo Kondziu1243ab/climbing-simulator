@@ -9,6 +9,9 @@ namespace ClimbingSim.Core
         const float HangFrequency = 5f, HangDamping = 0.25f, DropSpeed = 3f;
         // A hold that the limb cannot reach for this long is lost, because the body has dropped too far.
         const float PlaceLimit = 1f;
+        // A body that rests on straight arms sinks a bit as soon as one of them lets go, and its hold is then out of reach.
+        // The shoulder goes after it this far, and then pulls the body back this fast.
+        const float Give = 0.03f, GiveSpeed = 0.5f, PullSpeed = 0.05f;
         // A fully stretched limb is exactly at its limit. Rounding must not decide whether it reaches its own hold.
         const float ReachRounding = 1e-4f;
         // A hand on its way passes its shoulder at this distance.
@@ -42,8 +45,7 @@ namespace ClimbingSim.Core
             if (next == body.ActiveLimb) return;
             if (body.ActiveLimb >= 0) Release();
             if (OnTheWay(next)) return;
-            // The last grip stays: falling comes in plan 3.5.
-            if (next < 0 || (body.PlantedMask & ~(1 << next)) == 0) return;
+            if (next < 0) return;
             LimbData limb = body.Limbs[next];
             body.ActiveLimb = next;
             body.Aim = limb.Tip;
@@ -77,8 +79,14 @@ namespace ClimbingSim.Core
             Candidate = OutOfReach = -1;
         }
 
-        void LetGo(LimbData limb)
+        /// <summary>The limb has no hold any more and hangs, whether the player wanted it or not.</summary>
+        public void LetGo(LimbData limb)
         {
+            if (body.ActiveLimb == (int)limb.Id)
+            {
+                body.ActiveLimb = -1;
+                Candidate = OutOfReach = -1;
+            }
             limb.Hold = -1;
             limb.State = LimbState.Free;
             limb.HangVelocity = body.Velocity;
@@ -90,12 +98,22 @@ namespace ClimbingSim.Core
             foreach (LimbData limb in body.Limbs)
             {
                 Vector3 root = body.Hips + body.Root(limb);
+                StretchFor(limb, root, dt);
                 float reach = limb.Reach - ClimberBody.ReachMargin;
                 if (limb.State != LimbState.Moving && body.IsShared(limb, limb.Hold)) MakeRoom(limb, dt);
                 if (limb.State == LimbState.Free) Hang(limb, dt);
                 else if (limb.State == LimbState.Moving) Steer(limb, root, reach, stick, dt);
                 else if (limb.State == LimbState.Placing) Place(limb, root, reach, dt);
             }
+        }
+
+        void StretchFor(LimbData limb, Vector3 root, float dt)
+        {
+            // A limb that is lifted again right away must still reach the hold that it comes from.
+            if (limb.State == LimbState.Moving) return;
+            bool taking = limb.State == LimbState.Placing;
+            float missing = taking ? Vector3.Distance(body.GripPoint(limb, limb.Hold), root) - BodyModel.Reach(limb.Id) + 2f * ClimberBody.ReachMargin : 0f;
+            limb.Stretch = Mathf.MoveTowards(limb.Stretch, Mathf.Clamp(missing, 0f, Give), (taking ? GiveSpeed : PullSpeed) * dt);
         }
 
         void MakeRoom(LimbData limb, float dt)
@@ -111,6 +129,16 @@ namespace ClimbingSim.Core
                 - 2f * HangDamping * HangFrequency * (limb.HangVelocity - body.Velocity)) * dt;
             limb.Tip += limb.HangVelocity * dt;
             limb.HangLength = Mathf.MoveTowards(limb.HangLength, ClimberBody.HangReach(limb), DropSpeed * dt);
+        }
+
+        /// <summary>In a fall nothing pulls the limbs down relative to the body, so they stay where they were.</summary>
+        public void Trail(float dt)
+        {
+            foreach (LimbData limb in body.Limbs)
+            {
+                limb.HangVelocity -= (body.Up * BodyMotion.Gravity + 2f * HangDamping * HangFrequency * (limb.HangVelocity - body.Velocity)) * dt;
+                limb.Tip += limb.HangVelocity * dt;
+            }
         }
 
         void Steer(LimbData limb, Vector3 root, float reach, Vector2 stick, float dt)
