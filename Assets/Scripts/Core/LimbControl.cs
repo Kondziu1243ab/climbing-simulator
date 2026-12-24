@@ -7,6 +7,8 @@ namespace ClimbingSim.Core
     {
         // A free limb swings like a pendulum of its length.
         const float HangFrequency = 5f, HangDamping = 0.25f, DropSpeed = 3f;
+        // A straight limb bends slowly: close to its full length 1 cm less throws the knee by 5 cm.
+        const float BendSpeed = 0.3f;
         // A hold that the limb cannot reach for this long is lost, because the body has dropped too far.
         const float PlaceLimit = 1f;
         // A body that rests on straight arms sinks a bit as soon as one of them lets go, and its hold is then out of reach.
@@ -24,6 +26,8 @@ namespace ClimbingSim.Core
         const float AsideTime = 0.2f;
         // The magnet prefers a free hold to one that the other hand has. In radii of the magnet.
         const float SharedPenalty = 0.5f;
+        // Speed of the hands in a jump, relative to the body (m/s).
+        const float FlySpeed = 5f;
 
         readonly ClimberBody body;
 
@@ -128,16 +132,43 @@ namespace ClimbingSim.Core
             limb.HangVelocity += (HangFrequency * HangFrequency * (body.HangPoint(limb) - limb.Tip)
                 - 2f * HangDamping * HangFrequency * (limb.HangVelocity - body.Velocity)) * dt;
             limb.Tip += limb.HangVelocity * dt;
-            limb.HangLength = Mathf.MoveTowards(limb.HangLength, ClimberBody.HangReach(limb), DropSpeed * dt);
+            float length = ClimberBody.HangReach(limb);
+            limb.HangLength = Mathf.MoveTowards(limb.HangLength, length, (limb.HangLength > length ? BendSpeed : DropSpeed) * dt);
         }
 
         /// <summary>In a fall nothing pulls the limbs down relative to the body, so they stay where they were.</summary>
         public void Trail(float dt)
         {
+            foreach (LimbData limb in body.Limbs) Trail(limb, dt);
+        }
+
+        void Trail(LimbData limb, float dt)
+        {
+            limb.HangVelocity -= (body.Up * BodyMotion.Gravity + 2f * HangDamping * HangFrequency * (limb.HangVelocity - body.Velocity)) * dt;
+            limb.Tip += limb.HangVelocity * dt;
+        }
+
+        /// <summary>A hand leaves its hold for another one that it can take only in the air.</summary>
+        public void SendTo(LimbData hand, int hold, bool shared)
+        {
+            hand.Hold = hold;
+            hand.State = LimbState.Placing;
+            hand.PlaceTime = 0f;
+            hand.Aside = shared ? 1f : 0f;
+        }
+
+        /// <summary>In a jump the hands go up to their holds, faster than when climbing, and the feet trail behind the body.</summary>
+        /// <param name="take">Only a body in the air takes a hold. During the push the hand waits at it.</param>
+        public void Fly(float dt, bool take)
+        {
             foreach (LimbData limb in body.Limbs)
             {
-                limb.HangVelocity -= (body.Up * BodyMotion.Gravity + 2f * HangDamping * HangFrequency * (limb.HangVelocity - body.Velocity)) * dt;
-                limb.Tip += limb.HangVelocity * dt;
+                if (limb.State == LimbState.Free) Trail(limb, dt);
+                if (limb.State != LimbState.Placing) continue;
+                Vector3 root = body.Hips + body.Root(limb), target = body.GripPoint(limb, limb.Hold);
+                Vector3 tip = ClimberBody.ClampToSphere(target, root, limb.Reach - ClimberBody.ReachMargin);
+                limb.Tip = Vector3.MoveTowards(limb.Tip + body.Velocity * dt, tip, FlySpeed * dt);
+                if (take && (limb.Tip - target).sqrMagnitude <= 1e-6f) Take(limb, target);
             }
         }
 
@@ -176,6 +207,11 @@ namespace ClimbingSim.Core
                 if (limb.PlaceTime >= PlaceLimit) LetGo(limb);
                 return;
             }
+            Take(limb, target);
+        }
+
+        void Take(LimbData limb, Vector3 target)
+        {
             limb.Tip = target;
             limb.State = LimbState.Planted;
             limb.Grip = body.Tuning.gripStart;

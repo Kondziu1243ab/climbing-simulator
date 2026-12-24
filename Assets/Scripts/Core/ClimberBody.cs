@@ -46,6 +46,10 @@ namespace ClimbingSim.Core
         /// <summary>A hand that passes next to its shoulder comes off the wall this much more. Without it the folded arm drives its elbow into the wall.</summary>
         public const float HandLift = 0.05f;
         const float HangLength = 0.93f;  // a free limb hangs almost straight
+        /// <summary>The strongest push of one leaning foot against the wall (BW), and how far a leg brings its foot to the wall from where it would hang.</summary>
+        const float LeanCapacity = 0.5f, LeanReach = 0.5f;
+        // Distance of the tip from its place at the wall where the foot leans fully, and where it does not touch the wall any more.
+        const float Leaning = 0.03f, OffTheWall = 0.1f;
         // Half of the distance between two hands on one hold.
         const float HandRoom = 0.04f;
 
@@ -90,6 +94,39 @@ namespace ClimbingSim.Core
             }
         }
 
+        /// <summary>The same with two more bits for the feet that lean against the wall: everything that holds the body in its place.</summary>
+        public int ContactMask
+        {
+            get
+            {
+                int mask = PlantedMask;
+                for (int i = 2; i < 4; i++)
+                    if (Leans(Limbs[i], Limbs[i].Tip, out _)) mask |= 1 << (i + 2);
+                return mask;
+            }
+        }
+
+        /// <summary>
+        /// Somebody who hangs only on the hands puts the feet against the wall, or the wall would come to the face: the weight is in front of the hands.
+        /// With a foot on a hold the other one hangs loose.
+        /// </summary>
+        public bool HangsOnHands => (PlantedMask & 0b0011) != 0 && (PlantedMask & 0b1100) == 0;
+
+        /// <summary>The wall only pushes a leaning foot away. There is no friction, so it carries no weight: feet stand only on marked holds.</summary>
+        public bool Leans(LimbData limb, Vector3 tip, out Contact wall)
+        {
+            wall = default;
+            if (limb.State != LimbState.Free || limb.Id.IsHand() || !HangsOnHands) return false;
+            float near = Mathf.InverseLerp(Hover + OffTheWall, Hover + Leaning, tip.z);
+            if (near < 0.1f) return false;
+            wall = WallAt(tip);
+            wall.Capacity *= near;
+            return true;
+        }
+
+        public static Contact WallAt(Vector3 foot) =>
+            new Contact { Position = new Vector3(foot.x, foot.y, 0f), Direction = Vector3.forward, Capacity = LeanCapacity };
+
         public bool HandsPlanted => Limbs[0].State == LimbState.Planted && Limbs[1].State == LimbState.Planted;
 
         public bool HandsHeld => Limbs[0].State != LimbState.Free && Limbs[1].State != LimbState.Free;
@@ -114,14 +151,19 @@ namespace ClimbingSim.Core
         /// <summary>Where on the hold this limb is or would be.</summary>
         public Vector3 GripPoint(LimbData limb, int hold)
         {
-            HoldData h = Holds[hold];
             bool here = limb.Hold == hold && limb.State != LimbState.Moving;
-            float aside = here ? limb.Aside : IsShared(limb, hold) ? 1f : 0f;
+            return PointOn(limb.Id, hold, here ? limb.Aside : IsShared(limb, hold) ? 1f : 0f);
+        }
+
+        /// <param name="aside">From 0 in the middle of the hold to 1 at the side of this hand.</param>
+        public Vector3 PointOn(Limb limb, int hold, float aside)
+        {
+            HoldData h = Holds[hold];
             if (aside == 0f) return h.Position;
             // The left hand is on the left, and on a hold turned sideways it is the lower one.
             Vector3 along = new Vector3(h.Direction.y, -h.Direction.x, 0f).normalized;
             if (along.x + 0.01f * along.y < 0f) along = -along;
-            return h.Position + along * (limb.Id.Side() * aside * HandRoom);
+            return h.Position + along * (limb.Side() * aside * HandRoom);
         }
 
         public static float HangReach(LimbData limb) => limb.Reach * HangLength;
@@ -130,6 +172,7 @@ namespace ClimbingSim.Core
         public Vector3 HangPoint(LimbData limb)
         {
             Vector3 point = Hips + Root(limb) - Up * HangReach(limb);
+            if (!limb.Id.IsHand() && HangsOnHands) point.z -= LeanReach;
             point.z = Mathf.Max(point.z, Hover);
             return point;
         }
@@ -147,7 +190,10 @@ namespace ClimbingSim.Core
         }
 
         /// <summary>Moves the hips until every planted limb reaches its hold.</summary>
-        public Vector3 ClampToReach(Vector3 hips)
+        public Vector3 ClampToReach(Vector3 hips) => ClampToReach(hips, PlantedMask);
+
+        /// <param name="holding">One bit for every limb that keeps the body.</param>
+        public Vector3 ClampToReach(Vector3 hips, int holding)
         {
             // The shoulder that turns towards the wall must not enter it.
             float nearest = Mathf.Max(BodyModel.MinWallDistance, 0.07f + Mathf.Abs(Root(Limbs[0]).z));
@@ -157,7 +203,7 @@ namespace ClimbingSim.Core
                 hips.z = Mathf.Clamp(hips.z, nearest, BodyModel.MaxWallDistance);
                 foreach (LimbData limb in Limbs)
                 {
-                    if (limb.State != LimbState.Planted) continue;
+                    if ((holding & 1 << (int)limb.Id) == 0) continue;
                     Vector3 offset = hips + Root(limb) - limb.Tip;
                     float distance = offset.magnitude, reach = limb.Reach - ReachMargin;
                     if (distance <= reach) continue;

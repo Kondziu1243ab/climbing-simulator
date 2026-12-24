@@ -9,6 +9,13 @@ namespace ClimbingSim.Core
     public enum MoveOrder { AsPlanned, FeetFirst, HandsFirst, Mixed }
 
     /// <summary>
+    /// When a virtual player jumps over rows that can also be climbed. Wisely: rested, between good holds, only when the jump is sure,
+    /// and not below a hard place, because the strength comes back slowly.
+    /// Always: whenever the hands may get there. A jump that the wall asks for is made by everybody.
+    /// </summary>
+    public enum JumpHabit { Never, Wisely, Always }
+
+    /// <summary>
     /// How a virtual player climbs: the hand on the stick, the pace, the order of moves and the mistakes.
     /// The default one is steady and makes no mistakes. Tests measure boards with it.
     /// </summary>
@@ -37,6 +44,9 @@ namespace ClimbingSim.Core
         /// </summary>
         public int Attempts = 1;
 
+        public JumpHabit Jumps;
+        /// <summary>A wise player jumps only with this much energy in both hands.</summary>
+        public float JumpEnergy = 0.85f;
         public MoveOrder Order;
         /// <summary>Decides about the mixed order and about mistakes. The same number always gives the same climb.</summary>
         public int Seed;

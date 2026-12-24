@@ -14,6 +14,7 @@ using UnityEngine.InputSystem.LowLevel;
 /// Lab: the boards of one group of holds, all of them on the film. Trial: the wall for fatigue, without a rest and with it.
 /// Puzzles: short scenes without any explanation, to find out whether a person understands the signals.
 /// Falls: ten falls. The reason that the game gives comes a moment later, so that a person can first think of an own one.
+/// Jumps: single jumps, then the start of the wall for fatigue without shortcuts and with them. Shortcuts: the open wall with jumps, as a run.
 /// </summary>
 public static class RecordRun
 {
@@ -36,6 +37,8 @@ public static class RecordRun
     // The hand of the first person. The dead zone comes from the input system.
     static readonly PlayerStyle Steady = PlayerStyle.People[0].With(style => style.DeadZone = false);
     static readonly PlayerStyle Clumsy = PlayerStyle.PeopleWithMistakes[0].With(style => style.DeadZone = false);
+
+    static readonly PlayerStyle Jumper = Steady.With(style => style.Jumps = JumpHabit.Wisely);
 
     static Gamepad pad;
     static SpeedRun run;
@@ -65,6 +68,8 @@ public static class RecordRun
     public static Task<string> Run() => Wall(Steady, Highlights);
 
     public static Task<string> Mistakes() => Wall(Clumsy, Beginning);
+
+    public static Task<string> Shortcuts() => Wall(Jumper, Beginning);
 
     static async Task<string> Wall(PlayerStyle player, (float From, float To)[] film)
     {
@@ -344,6 +349,102 @@ public static class RecordRun
         });
     }
 
+    /// <summary>One jump, or a climb with a clock when there is no text about it.</summary>
+    struct Leap
+    {
+        public string Title, Afterwards;
+        public BoardLayout Where;
+        public PlayerStyle Player;
+        /// <summary>Energy of all limbs at the start. 0: rested.</summary>
+        public float Energy;
+        public float Seconds;
+    }
+
+    static BoardLayout Gap(HoldKind hand, float rise) => new BoardLayout("Gap", "", 0f, new[]
+    {
+        new HoldPlacement(HoldKind.Jug, -0.25f, 1.5f), new HoldPlacement(HoldKind.Jug, 0.25f, 1.5f),
+        new HoldPlacement(HoldKind.Foothold, -0.2f, 0.1f), new HoldPlacement(HoldKind.Foothold, 0.2f, 0.1f),
+        new HoldPlacement(hand, -0.25f, 1.5f + rise), new HoldPlacement(hand, 0.25f, 1.5f + rise),
+        new HoldPlacement(HoldKind.Foothold, -0.2f, 0.3f + rise), new HoldPlacement(HoldKind.Foothold, 0.2f, 0.3f + rise)
+    }, new[] { ClimbMove.Jump(4, 5), new ClimbMove(Limb.LeftFoot, 6), new ClimbMove(Limb.RightFoot, 7) }, width: 3f);
+
+    /// <summary>Nobody watches the clock here, so the climb ends with the last hold.</summary>
+    static BoardLayout WithoutButton(BoardLayout wall) => new BoardLayout(wall.Name, "", 0f, wall.Holds,
+        System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(wall.Moves, move => !move.Touched.HasValue)), width: wall.Width);
+
+    static readonly PlayerStyle Impatient = Steady.With(style => style.Limit = 1.5f);
+
+    static readonly Leap[] Leaps =
+    {
+        new Leap { Title = "Skok 1", Where = BoardLayouts.Get("P12"), Player = Steady, Seconds = 7f, Afterwards = "0,9 m z klam na klamy, wypoczęty. Zielony: pewny" },
+        new Leap { Title = "Skok 2", Where = Gap(HoldKind.Jug, 1.05f), Player = Steady, Seconds = 6f, Afterwards = "1,05 m. Żółty: na styk" },
+        new Leap { Title = "Skok 3", Where = BoardLayouts.Get("P12d"), Player = Impatient, Seconds = 5f, Afterwards = "1,3 m. Czerwony: za daleko" },
+        new Leap { Title = "Skok 4", Where = BoardLayouts.Get("P13"), Player = Steady, Seconds = 7f, Afterwards = "0,6 m w bok i 0,5 m w górę" },
+        new Leap { Title = "Skok 5", Where = Gap(HoldKind.Edge, 0.8f), Player = Steady, Seconds = 6f, Afterwards = "0,8 m na krawądki, wypoczęty" },
+        new Leap { Title = "Skok 6", Where = Gap(HoldKind.Edge, 0.8f), Player = Steady, Energy = 0.6f, Seconds = 6f, Afterwards = "Ten sam skok, ale zmęczony (siły 60%)" },
+        new Leap { Title = "Bez skoków", Where = WithoutButton(TrialWall.Layout), Player = Steady, Seconds = 40f },
+        new Leap { Title = "Ze skrótami", Where = WithoutButton(TrialWall.Layout), Player = Jumper, Seconds = 40f }
+    };
+
+    public static async Task<string> Jumps()
+    {
+        run = null;
+        climber = Object.FindAnyObjectByType<Climber>();
+        if (climber == null || climber.Boards.Count != HoldLab.Boards.Count) return "STOP: otwórz scenę HoldLab i wejdź w Play Mode";
+        var boards = new Board[Leaps.Length];
+        for (int i = 0; i < boards.Length; i++) boards[i] = Wall(Leaps[i].Where, -20f - 6f * i);
+        UseBoards(boards);
+        TextMesh label = Label();
+        shots = new int[0];
+        return await Record("jumps", Leaps.Length, async () =>
+        {
+            string all = "";
+            for (int i = 0; i < Leaps.Length; i++)
+            {
+                Leap scene = Leaps[i];
+                bool race = scene.Afterwards == null;
+                label.text = scene.Title;
+                label.color = Color.white;
+                climber.SelectBoard(i);
+                last = null;
+                hidden = true;
+                await Wait(1f);
+                for (int limb = 0; limb < 4 && scene.Energy > 0f; limb++) Sim.SetEnergy((Limb)limb, scene.Energy);
+                hidden = false;
+                boardBegin = Time.time;
+                taken = i * SheetColumns;
+                float next = 0f, release = -1f;
+                var player = new VirtualPlayer(scene.Where.Data(), scene.Where.Moves, scene.Player);
+                JumpPhase before = JumpPhase.None;
+                string chance = "";
+                while (Clock < scene.Seconds && !(race && player.Done))
+                {
+                    ClimberInput input = Lost ? default : player.Input(Sim);
+                    Send(input.Selected, input.Move, input.Jump);
+                    if (Sim.JumpPhase == JumpPhase.Crouch) chance = $"{Sim.JumpChance} {Sim.JumpSpare * 100f:F0} cm";
+                    if (Sim.JumpPhase == JumpPhase.Push && before == JumpPhase.Crouch)
+                    {
+                        // From here on many pictures: the push, the flight and the catch last less than a second.
+                        release = Clock;
+                        taken = i * SheetColumns + (race ? 0 : 1);
+                    }
+                    before = Sim.JumpPhase;
+                    if (race) label.text = $"{scene.Title}   {Clock:F1} s";
+                    if (release < 0f) wanted = !race && Sim.JumpPhase == JumpPhase.Crouch && Clock > 0.5f && taken == i * SheetColumns || race && Clock >= next;
+                    else wanted = Clock >= next && taken < (i + 1) * SheetColumns;
+                    if (wanted) next = Clock + (race ? 3.4f : Clock - release < 0.7f ? 0.12f : 0.8f);
+                    await Frame();
+                    if (!Lost) player.Look(Sim, Time.deltaTime);
+                    if (!race && (Clock > scene.Seconds - 2.8f || Lost)) label.text = Lost ? $"{scene.Afterwards}.\n{FallText.Describe(Sim.Fall.Value).Replace(", a do", ",\na do")}" : scene.Afterwards;
+                }
+                Send(null, Vector2.zero);
+                if (race) for (int k = 0; k < 2 * FramesPerSecond; k++) await Frame();
+                all += $"\n  {scene.Title}{(race ? $" {label.text}" : "")}: {chance}, skoki {Sim.JumpCount}, biodra {Sim.Hips.y:F1} m, energia rąk {Sim.Energy(Limb.LeftHand):F2}/{Sim.Energy(Limb.RightHand):F2}{(Lost ? $", UPADEK {Sim.Fall}" : "")}";
+            }
+            return all;
+        });
+    }
+
     static void UseBoards(Board[] boards) =>
         typeof(Climber).GetField("boards", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(climber, boards);
 
@@ -362,8 +463,9 @@ public static class RecordRun
         board.transform.SetPositionAndRotation(new Vector3(x, 1f, 0f), Quaternion.Euler(-layout.Overhang, 0f, 0f));
         GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
         wall.transform.SetParent(board.transform, false);
-        wall.transform.localPosition = new Vector3(0f, 1f, 0.05f);
-        wall.transform.localScale = new Vector3(layout.Width, 4f, 0.1f);
+        float top = Mathf.Max(3f, System.Linq.Enumerable.Max(layout.Holds, hold => hold.Position.y) + 1f);
+        wall.transform.localPosition = new Vector3(0f, top / 2f - 0.5f, 0.05f);
+        wall.transform.localScale = new Vector3(layout.Width, top + 1f, 0.1f);
         wall.GetComponent<Renderer>().sharedMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Wall.mat");
         var data = new UnityEditor.SerializedObject(board);
         for (int i = 0; i < layout.Holds.Count; i++)
@@ -457,7 +559,7 @@ public static class RecordRun
         while (!player.Done && Running && !(stopWhenLost && Lost) && Time.realtimeSinceStartup - begin < 95f)
         {
             ClimberInput input = player.Input(Sim);
-            Send(input.Selected, input.Move);
+            Send(input.Selected, input.Move, input.Jump);
             await Frame();
             int before = player.Index;
             player.Look(Sim, Time.deltaTime);
@@ -533,9 +635,10 @@ public static class RecordRun
         await Frame();
     }
 
-    static void Send(Limb? limb, Vector2 stick)
+    static void Send(Limb? limb, Vector2 stick, bool jump = false)
     {
         var state = new GamepadState { leftStick = stick, leftTrigger = limb == Limb.LeftHand ? 1f : 0f, rightTrigger = limb == Limb.RightHand ? 1f : 0f };
+        if (jump) state = state.WithButton(GamepadButton.South);
         if (limb == Limb.LeftFoot) state = state.WithButton(GamepadButton.LeftShoulder);
         if (limb == Limb.RightFoot) state = state.WithButton(GamepadButton.RightShoulder);
         InputSystem.QueueStateEvent(pad, state);

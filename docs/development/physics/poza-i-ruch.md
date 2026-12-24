@@ -20,7 +20,7 @@ Koszt miejsca składa się z części:
 | ręka w poprzek klatki: dłoń ponad 45 cm po drugiej stronie swojego barku | 2, stała `CrossedArmWeight` | ciało nie odjeżdża w bok |
 | złożona ręka po złej stronie: dłoń ponad 3 cm do środka od swojego barku i mniej niż 30 cm nad nim lub pod nim | 20, stała `InnerSideWeight` | łokieć nie zawija się nad głowę. Nie działa, gdy druga ręka zwisa |
 | gotowość: ile równowagi zabraknie bez każdej z kończyn | `readyWeight` 8 | da się ruszyć dowolną |
-| wysokość bioder na trudnych chwytach | `heightWeight` 1,2 | jedna ręka by ich potem nie podniosła |
+| wysokość bioder na trudnych chwytach | `heightWeight` 1,2 | jedna ręka by ich potem nie podniosła. W zwisie na samych rękach nie działa |
 
 - **Wygoda znika na trudnych chwytach.** Od 30% granicy maleje, przy 100% liczy się samo utrzymanie.
 - **Ręka w drodze:** nogi pracują tak samo, więc wypychają ciało wyżej. Druga ręka zostaje wtedy tuż przy barku, dlatego miejsce na jej łokieć
@@ -49,6 +49,8 @@ czyli siła, która porusza ciałem, a nie pochodzi z chwytów. Na P1 średnio (
 
 **Obrót całego ciała** (drzwi od stodoły) rusza, gdy moment siły w spoczynku przekroczy 0,08. Najwyżej 60°. **Daleki sięg** zbliża do ściany bark
 i biodro sięgającej strony, do 10°.
+
+[Skok](skok.md) ma własny ruch ciała: `BodyMotion.Crouch` (przysiad, do 7 m/s²) i `BodyMotion.Carry` (wybicie i lot, o przyspieszeniu decyduje `Leap`). Ciało jest wtedy zwrócone przodem do ściany.
 
 ## Łokcie, kolana i nadgarstki
 

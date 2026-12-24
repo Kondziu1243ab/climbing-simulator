@@ -38,7 +38,7 @@ namespace ClimbingSim.Core
         public float GraceUsed { get; private set; }
         public Vector3 ForceDeficit => moving.ForceDeficit;
         public Vector3 MomentError => moving.MomentError;
-        /// <summary>Limbs of the last solution.</summary>
+        /// <summary>Contacts of the last solution, see ClimberBody.ContactMask.</summary>
         public int SolvedMask { get; private set; }
 
         public Balance(ClimberBody body) => this.body = body;
@@ -54,6 +54,19 @@ namespace ClimbingSim.Core
             }
             float over = Residual / tuning.residualTolerance;
             GraceUsed = over > 1f ? GraceUsed + dt * Mathf.Min(over, tuning.graceSpeed) : Mathf.Max(0f, GraceUsed - tuning.graceReturn * dt);
+        }
+
+        /// <summary>Nothing holds the body and nothing is missing: it falls as every body does.</summary>
+        public void InTheAir()
+        {
+            foreach (LimbData limb in body.Limbs)
+            {
+                limb.Force = Vector3.zero;
+                limb.Use = limb.Slip = 0f;
+            }
+            SolvedMask = 0;
+            Residual = StillResidual = StillStrain = Wobble = 0f;
+            System.Array.Clear(wobbleSamples, 0, wobbleSamples.Length);
         }
 
         public void LeaveGrace(float seconds) => GraceUsed = Mathf.Max(0f, body.Tuning.grace - seconds);
@@ -90,15 +103,28 @@ namespace ClimbingSim.Core
                     Capacity = hold.Capacity(limb.Id) * GripQuality.Evaluate(direction, hold.Friction, hand ? axis : -axis) * strength * grip
                 };
             }
+            count = AddLeaningFeet(without, count, moved);
             Vector3 push = trouble == FallReason.TooFast ? Vector3.zero : lastPush;
             return probe.Solve(without, count, com, body.Up + push, 10, 50, false);
+        }
+
+        /// <summary>The wall behind the feet of a body that hangs on its hands. After the limbs that hold on.</summary>
+        int AddLeaningFeet(Contact[] to, int count, Vector3 moved)
+        {
+            for (int i = 2; i < 4; i++)
+                if (body.Leans(body.Limbs[i], body.Limbs[i].Tip, out Contact wall))
+                {
+                    wall.Position += new Vector3(moved.x, moved.y, 0f);
+                    to[count++] = wall;
+                }
+            return count;
         }
 
         /// <param name="push">What the holds have to give on top of the weight.</param>
         /// <param name="warmStart">Go on from the last solution, if it was for the same limbs.</param>
         public void Solve(Vector3 push, bool warmStart)
         {
-            int count = 0, mask = body.PlantedMask;
+            int count = 0, mask = body.ContactMask;
             lastPush = push;
             foreach (LimbData limb in body.Limbs)
             {
@@ -113,13 +139,15 @@ namespace ClimbingSim.Core
                 fresh[count].Capacity *= limb.Grip;
                 holding[count++] = limb;
             }
+            int all = AddLeaningFeet(contacts, count, Vector3.zero);
+            for (int c = count; c < all; c++) fresh[c] = contacts[c];
 
             // A solution for other limbs is a bad starting point.
             bool warm = warmStart && mask == SolvedMask;
             SolvedMask = mask;
             int outer = warm ? 3 : 10, inner = warm ? 20 : 50;
             Vector3 com = body.Pose.CenterOfMass;
-            Residual = moving.Solve(fresh, count, com, body.Up + push, outer, inner, warm);
+            Residual = moving.Solve(fresh, all, com, body.Up + push, outer, inner, warm);
             for (int c = 0; c < count; c++)
             {
                 holding[c].Force = moving.Forces[c];
@@ -129,14 +157,14 @@ namespace ClimbingSim.Core
                 holding[c].Slip = Vector3.Angle(way, contacts[c].Direction) * Mathf.Deg2Rad / Mathf.Atan(contacts[c].Friction);
             }
 
-            StillResidual = Still.Solve(contacts, count, com, body.Up, outer, inner, warm);
+            StillResidual = Still.Solve(contacts, all, com, body.Up, outer, inner, warm);
             StillStrain = 0f;
             for (int c = 0; c < count; c++)
                 StillStrain = Mathf.Max(StillStrain, Still.Forces[c].magnitude / contacts[c].Capacity);
 
             // One push per step: all four directions are fresh after four steps.
             probe.CopyStateFrom(Still);
-            wobbleSamples[wobbleIndex] = probe.Solve(contacts, count, com, body.Up - Pushes[wobbleIndex], 5, 25, true);
+            wobbleSamples[wobbleIndex] = probe.Solve(contacts, all, com, body.Up - Pushes[wobbleIndex], 5, 25, true);
             wobbleIndex = (wobbleIndex + 1) % 4;
             Wobble = Mathf.Max(Mathf.Max(wobbleSamples[0], wobbleSamples[1]), Mathf.Max(wobbleSamples[2], wobbleSamples[3]));
         }

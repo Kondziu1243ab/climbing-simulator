@@ -84,6 +84,17 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Kończyna podniesiona zaraz po złapaniu traci własny chwyt o ułamek milimetra (3.5) | wysunięty bark cofał się, gdy gracz już prowadził dłoń | w `Moving` nic się nie cofa | `PressingAButtonNeverPutsTheOwnHoldOutOfReach` |
 | Długa ostatnia szansa zrzuca drugą kończynę (3.5) | sędzia brał ją za odzyskany zapas łaski | powrót do trzymania liczy się od poziomu tuż po puszczeniu (`Steady`) | `HandThatDidNotHoldLetsGoFirst` |
 
+## Skok
+
+| Objaw | Przyczyna | Poprawka | Test |
+|---|---|---|---|
+| Postać na dwóch klamach bez stóp zawsze spada ([3.12](../../plans/etap-3/3.12-skok.md)) | ciężar jest przed dłońmi, a nic nie odpychało ciała od ściany | wolne stopy [opierają się o ścianę](sily-i-rownowaga.md#wolne-stopy-oparte-o-ścianę), bez tarcia | `RestedHandsHoldAndTiredOnesDoNot` |
+| Postać wisząca na rękach podciąga się | plan bioder nagradzał wysokość | w zwisie tej nagrody nie ma | `BodyHangsStillAfterTheCatch` |
+| Zielony cel, a skok nie dolatuje | przewidywanie liczyło prościej niż ruch: bez hamowania przysiadu, bez napiętych kończyn i z uśrednioną siłą w miejscu, gdzie puszcza stopa | `Leap.Try` robi te same kroki co ciało | `ColourOfTheTargetIsTrue` |
+| Postać ze zbyt słabym skokiem podryguje i dalej stoi | wybicie bez szans i tak się zaczynało | postać po prostu wstaje (`IsHopeless`) | `TooWeakToLeaveTheHoldsStandsUpAgain` |
+| Skaczący gracz po upadku sam zaczyna od nowa | A to skok i „od nowa" | restart dopiero 0,5 s po upadku albo mecie (`PauseAfterRun`) | tylko Play Mode |
+| Kolano puszczonej nogi rzuca o 5 cm | prosta kończyna od razu wracała do lekko zgiętej | zgina się powoli (`BendSpeed`) | `ArmsAndLegsDoNotTwitch` |
+
 ## Pomiary i narzędzia
 
 | Objaw | Przyczyna | Poprawka |

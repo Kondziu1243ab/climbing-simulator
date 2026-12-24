@@ -215,6 +215,9 @@ zbyt szybki ruch zrywa z trasy, a zbyt wolny wyczerpuje ręce.
 W pionie pośpiech kosztuje tylko na trudnych odcinkach, na przykład ręka za ręką nad gładką ścianą
 ([pomiary](../plans/etap-3/3.4-tempo-i-zapas-laski.md#wynik-2026-12-24)).
 
+4. **Skok kosztuje siły rąk:** 40% energii za 1 m. Bez tej ceny kto skacze zawsze, byłby o jedną trzecią szybszy od reszty. Z nią spada albo nic nie zyskuje
+   ([dokument 05](05-skok.md), [pomiary](../development/physics/skok.md#cena)).
+
 Gdyby na krótkiej ściance brakowało napięcia, Cairn w DLC dodał wspólny limit energii na całą wspinaczkę. Trzymamy to w odwodzie.
 
 ## 6. Sterowanie na padzie
@@ -226,6 +229,7 @@ Gdyby na krótkiej ściance brakowało napięcia, Cairn w DLC dodał wspólny li
 | Lewa gałka z przyciskiem | Ruch wybranej kończyny |
 | Lewa gałka bez przycisku | Przesunięcie bioder (propozycja, patrz niżej) |
 | Puszczenie przycisku | Chwyt (gdy nic nie ma w zasięgu, kończyna wraca, a wolna dalej zwisa) |
+| A / ✕ przytrzymane, z gałką | Przysiad i celowanie skokiem. Puszczenie = skok ([dokument 05](05-skok.md)) |
 | Y / △ | Strzepnięcie |
 | Prawa gałka | Spojrzenie w górę trasy |
 

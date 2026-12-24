@@ -42,6 +42,15 @@ Szybkość kosztuje na trzy sposoby. Liczby są w `ClimberTuning`, te same co w 
 
 Na dobrych chwytach pośpiech jest darmowy, i tak ma być. Kosztuje, gdy druga ręka puszcza zaraz po pierwszej, a stopy słabo trzymają.
 
+## Wolne stopy oparte o ścianę
+
+Kto wisi na samych rękach, opiera stopy o ścianę (`ClimberBody.Leans`, `HangsOnHands`). Ciężar jest przed dłońmi, więc bez tego nawet na dwóch klamach brakowało 0,15–0,28 równowagi
+i każdy doskok kończyłby się upadkiem.
+
+- **Ściana tylko odpycha,** najwyżej 0,5 BW na stopę. Tarcia nie ma, więc stopa nie niesie ciężaru: stoi się dalej tylko na oznaczonych stopniach.
+- **Działa tylko, gdy żadna stopa nie stoi na chwycie.** Druga stopa wtedy zwisa luźno, a „drzwi od stodoły" otwierają się jak dawniej.
+- **`ContactMask`** ma oprócz czterech kończyn dwa bity na takie stopy. Zmiana maski, tak jak zmiana chwytu, każe liczyć siły od zera.
+
 ## Pułapki
 
 - **`Use` nie widzi świeżego chwytu.** Liczy się względem pełnej siły, inaczej ręka drżałaby przez chwilę po każdym złapaniu.

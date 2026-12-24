@@ -9,6 +9,7 @@ namespace ClimbingSim.Game
 
         public static string Describe(FallReport fall)
         {
+            if (fall.Reason == FallReason.ShortJump) return "Skok był za krótki: ręce nie dosięgły chwytu.";
             string who = fall.Limb.HasValue ? "Puściła " + LimbNames[(int)fall.Limb.Value] : "Ciało odpadło od ściany";
             return $"{who}: {Why(fall.Reason)}{(fall.Also.HasValue ? ", a do tego " + Why(fall.Also.Value) : "")}.";
         }

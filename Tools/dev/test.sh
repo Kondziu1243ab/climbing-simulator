@@ -2,7 +2,7 @@
 # Tests in three phases (docs/development/physics/jak-testowac.md). The Unity editor must be open, outside of Play Mode.
 #   test.sh                 phase 1: Solver and Body, after every change
 #   test.sh Holds [Wall…]   phase 2: the group of the topic
-#   test.sh all             phase 3: everything and the three Python models, before a commit
+#   test.sh all             phase 3: everything and the four Python models, before a commit
 cd "$(dirname "$0")/../.." || exit 1
 here=Tools/dev; out=Temp/dev-tests; mkdir -p "$out"
 unity="${UNITY_CLI:-$LOCALAPPDATA/Unity/bin/unity.exe}"
@@ -17,7 +17,7 @@ if [ "$1" = all ]; then
     # The models run next to the tests with a low priority: no test measures time, and most of them use one core.
     failed=0
     pids=()
-    for model in effort_solver fatigue_model test_boards; do
+    for model in effort_solver fatigue_model test_boards jump_model; do
         nice -n 10 python "docs/analiza/modele/$model.py" > "$out/$model.txt" 2>&1 </dev/null & pids+=("$!:$model")
     done
     run all assembly ClimbingSim.Core.Tests || failed=1

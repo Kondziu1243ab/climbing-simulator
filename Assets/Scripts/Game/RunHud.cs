@@ -10,7 +10,7 @@ namespace ClimbingSim.Game
     {
         const float StartSignSeconds = 0.8f;
         const int GrabsWithHint = 4;    // the hint goes away once the player climbs
-        const string Controls = "Przytrzymaj, celuj, puść:\nLT / RT   ręce (U / I)\nLB / RB   nogi (J / K)\nLewa gałka   cel (WSAD)\nStart   od nowa (R)";
+        const string Controls = "Przytrzymaj, celuj, puść:\nLT / RT   ręce (U / I)\nLB / RB   nogi (J / K)\nA   skok (spacja)\nLewa gałka   cel (WSAD)\nStart   od nowa (R)";
 
         [SerializeField] SpeedRun game;
         [SerializeField] TMP_Text clock, best, title, detail, hint, distance;

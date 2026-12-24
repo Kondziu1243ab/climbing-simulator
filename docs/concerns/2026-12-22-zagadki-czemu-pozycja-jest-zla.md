@@ -190,6 +190,7 @@ Sceny drugiej i trzeciej próby, żeby dało się je odtworzyć (x, y w metrach 
 - **Decyzja właściciela (2026-12-24):** na razie gracz nie może ruszyć drugą kończyną, zanim poprzednia złapie.
 - **Jak działa:** wciśnięty przycisk czeka i rusza sam, gdy tylko poprzednia kończyna złapie. Gracza, który naciska od razu, spowalnia to o 0,03 s na ruch
   (ściana 25 m: 83,0 s zamiast 81,7 s). Przy waleniu w przyciski dwie kończyny w ruchu zdarzały się przez 43–94% czasu, teraz nigdy.
+- **Wyjątek (2026-12-24):** [skok](../development/physics/skok.md), decyzja właściciela. Wtedy przez chwilę nie trzyma żadna kończyna, a po złapaniu tylko ręce.
 - **Stan:** wprowadzone 2026-12-24, do sprawdzenia na padzie. Zachowanie Cairn dalej nieznane.
 - **Dotyczy:** dokument 02, sekcja 4 („jedna kończyna w ruchu, trzy trzymają"), sekcja 5 (tempo) i sekcja 6 (sterowanie) · dokument 01, sekcje 2 i 10 ·
   plany [2.5](../plans/etap-2/2.5-p10-drzwi-od-stodoly.md), [3.4](../plans/etap-3/3.4-tempo-i-zapas-laski.md),

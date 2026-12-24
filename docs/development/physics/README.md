@@ -11,6 +11,7 @@ Kolejność ustala `ClimberSimulation.Step`:
 
 | | Co się dzieje | Kto | Opis |
 |---|---|---|---|
+| 0 | Skok: przysiad i cel. Podczas wybicia, lotu i łapania zastępuje kroki 1–5 | `JumpControl`, `Leap` | [skok](skok.md) |
 | 1 | Wybór kończyny, celowanie, chwytanie, zwis | `LimbControl` | [kończyny](konczyny-i-chwytanie.md) |
 | 2 | Zmienił się zestaw trzymających kończyn? Siły liczymy od nowa | `Balance` | [siły](sily-i-rownowaga.md) |
 | 3 | Gdzie mają być biodra: dwie rundy szukania | `HipPlanner` | [poza](poza-i-ruch.md) |
@@ -20,7 +21,7 @@ Kolejność ustala `ClimberSimulation.Step`:
 | 7 | Ile ten krok kosztował: energia kończyn, świeże chwyty i zapas łaski | `Balance.Spend`, `Fatigue` | [zmęczenie](zmeczenie.md), [pośpiech](sily-i-rownowaga.md#pośpiech) |
 | 8 | Zapas łaski się skończył? Puszcza kończyna, potem spada ciało | `FallJudge` | [upadek](upadek.md) |
 
-Podczas upadku liczy się już tylko lot ciała (`BodyMotion.Fall`) i zwisające kończyny. Kroki 1–8 wracają na nowej próbie.
+Podczas upadku liczy się już tylko lot ciała (`BodyMotion.Fall`) i zwisające kończyny. Kroki 0–8 wracają na nowej próbie.
 
 Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Obraz, dźwięk i wibracje tylko je czytają i nigdy nie wpływają na symulację.
 
@@ -35,6 +36,7 @@ Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Ob
 | `GripQuality` | jak dobrze ustawienie ciała pasuje do chwytu |
 | `Fatigue` | [zmęczenie](zmeczenie.md): sam wzór, port `fatigue_model.py` |
 | `FallJudge` | [upadek](upadek.md): kto puszcza, kiedy spada ciało i dlaczego |
+| `JumpControl`, `Leap` | [skok](skok.md): kolejność i wybór chwytów, fizyka wybicia i przewidywanie, port `jump_model.py` |
 | `HoldCatalog`, `BoardLayouts` | chwyty i plansze testowe |
 | `Walls`, `Route`, `SpeedWall`, `TrialWall` | [ściany głównego trybu](../sciany.md): lista, układanie rzędów, ściana 25 m i ściana prób |
 | `VirtualPlayer`, `PlayerStyle` | [jeden wirtualny gracz](jak-testowac.md#wirtualny-gracz) do testów, pomiarów i nagrań. Używa tego samego wejścia co człowiek |

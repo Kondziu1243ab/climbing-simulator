@@ -36,6 +36,7 @@ Winny jest ten, bez którego ciało wróciłoby co najmniej w połowie drogi do 
 | `OffBalance` | ciało 15 cm z boku albo 15–30 cm niżej. Liczy się tylko, gdy żaden z czterech wyżej nie tłumaczy upadku | biodra były w złym miejscu |
 | `WeakHolds` | nic nie pomaga | chwyt był za słaby na ten ciężar |
 | `NoHold` | żadna ręka nie trzyma | żadna ręka nie trzymała ściany |
+| `ShortJump` | [skok](skok.md#pudło), po którym żadna dłoń nie dosięgła. Bez zapasu łaski, bo nic już nie trzyma | skok był za krótki |
 
 Przy podobnym wyniku wygrywa powód stojący wyżej w tabeli.
 

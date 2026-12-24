@@ -8,11 +8,12 @@ description: Jak ma działać fizyka wspinaczki w tej grze (wzór - Cairn). Uży
 Zasady wiążące dla kodu wspinaczki. Uzasadnienia i źródła:
 
 - `docs/analiza/02-fizyka-w-naszej-grze.md`: decyzje, wzory, presety, sterowanie. **Przeczytaj przed pisaniem kodu wspinaczki.**
-- `docs/analiza/04-plansze-testowe-i-szkielet.md`: wymiary szkieletu i plansze P1–P11. Przeczytaj przy budowie postaci, ścianki lub testów.
+- `docs/analiza/04-plansze-testowe-i-szkielet.md`: wymiary szkieletu i plansze P1–P13. Przeczytaj przy budowie postaci, ścianki lub testów.
 - `docs/analiza/01-cairn-fizyka-wspinaczki.md`: co wiadomo o Cairn i New Heights, a czego nie. Przeczytaj przy pytaniu „jak to robi Cairn".
 - `docs/analiza/03-biomechanika.md`: pomiary prawdziwych wspinaczy. Przeczytaj, zanim zmienisz `cap`, zmęczenie lub rozkład sił.
+- `docs/analiza/05-skok.md` i `docs/development/physics/skok.md`: skok. Przeczytaj, zanim zmienisz jego siłę, zasięg, cenę albo kolory celu.
 - `docs/analiza/modele/*.py`: działające modele z testami (`python3`, numpy), wzorzec do portu na C#. **Zmiana wzoru zaczyna się
-  tutaj**, a dopiero potem trafia do Unity. Po zmianie uruchom wszystkie trzy.
+  tutaj**, a dopiero potem trafia do Unity. Po zmianie uruchom wszystkie cztery.
 
 Jak działa dzisiejszy kod (`docs/development/`). Przeczytaj plik o tym, co zmieniasz, i popraw go w tym samym commicie:
 
@@ -50,9 +51,10 @@ chwyt jest blisko granicy. Bez nich postać kuca przy ścianie. Ciało idzie do 
    Najpierw widocznie puszcza kończyna, która była na granicy, a chwilę później spada ciało. Powód liczy solver, nie zgadujemy go (`docs/development/physics/upadek.md`).
 7. **Zmęczona kończyna jest słabsza, ale nie bezsilna** (zostaje jej 35% siły). Z każdej słabej pozycji da się wrócić.
 8. **Szybkość musi kosztować.** Bezwładność, świeży chwyt łapiący siłę przez 0,3 s i wolno wracający zapas łaski. Bez nich wygrywa spam ruchów.
+   Skok kosztuje dodatkowo siły rąk. Bez tej ceny kto skacze zawsze, jest o jedną trzecią szybszy od reszty (pilnuje tego `JumpBalanceTests`).
 9. **Nie dopisuj reguł, które solver już daje** (premia za nogi, kara za przewieszenie, bonus za przekątną, osobny kod komina).
 10. **Wybrana dłoń reaguje natychmiast.** Wygładzamy tylko resztę ciała.
-11. **Kończynę wybiera się po części ciała** (stały przycisk), nigdy po położeniu na ekranie. Automat jest tylko trybem dodatkowym.
+11. **W ruchu jest jedna kończyna naraz,** jedyny wyjątek to skok. **Kończynę wybiera się po części ciała** (stały przycisk), nigdy po położeniu na ekranie. Automat jest tylko trybem dodatkowym.
 12. **Celowanie z magnesem.** Bierz najlepszy chwyt w promieniu, nie wymagaj trafienia co do piksela.
 13. **Ostrzeżenie przed karą i bez opóźnienia.** Drżenie, oddech i wibracje przychodzą przed puszczeniem. Dobry chwyt od razu daje sygnał.
 14. **Równe szanse.** Dwie identyczne ścianki, każda na swoim ekranie, te same parametry ciała i krok fizyki. Gracze nie wpływają na siebie. Zero losowości.

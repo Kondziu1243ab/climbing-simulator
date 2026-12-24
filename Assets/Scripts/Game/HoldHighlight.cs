@@ -6,12 +6,13 @@ namespace ClimbingSim.Game
 {
     /// <summary>Colours the holds: which are taken, which one comes next, and how well they suit the body. Also shows the aim.
     /// Outlines are visible through the body: of the next hold, and a red one of the hold that is the reason of a trouble.
-    /// The limb that suffers has only its trembling: a second outline looked like a gauge of stamina.</summary>
+    /// The limb that suffers has only its trembling: a second outline looked like a gauge of stamina.
+    /// Before a jump the holds that the hands will take tell whether they get there: green surely, yellow barely, red not.</summary>
     [DefaultExecutionOrder(20)]
     public sealed class HoldHighlight : MonoBehaviour
     {
         static readonly Color Good = new Color(0.2f, 0.85f, 0.35f), Bad = new Color(0.9f, 0.15f, 0.1f);
-        static readonly Color TooFar = new Color(0.08f, 0.08f, 0.09f);
+        static readonly Color TooFar = new Color(0.08f, 0.08f, 0.09f), Barely = new Color(1f, 0.8f, 0.1f);
 
         [SerializeField] Climber climber;
         [SerializeField] Material aimMaterial, outlineMaterial;
@@ -22,7 +23,7 @@ namespace ClimbingSim.Game
         readonly List<Hold> lit = new List<Hold>();
         Transform aim;
         LineRenderer nextHold, lostHold;
-        readonly LineRenderer[] trouble = new LineRenderer[4];
+        readonly LineRenderer[] trouble = new LineRenderer[4], jumpHolds = new LineRenderer[2];
 
         void Start()
         {
@@ -37,6 +38,7 @@ namespace ClimbingSim.Game
             nextHold = CreateOutline("NextHold");
             lostHold = CreateOutline("LostHold");
             for (int i = 0; i < 4; i++) trouble[i] = CreateOutline("Trouble" + (Limb)i);
+            for (int i = 0; i < 2; i++) jumpHolds[i] = CreateOutline("Jump" + (Limb)i);
         }
 
         LineRenderer CreateOutline(string name)
@@ -55,8 +57,9 @@ namespace ClimbingSim.Game
         {
             ClimberSimulation sim = climber.Simulation;
             Board board = climber.Board;
-            aim.gameObject.SetActive(sim.ActiveLimb.HasValue);
-            aim.position = board.ToWorld(sim.Aim + Vector3.forward * 0.03f);
+            bool crouches = sim.JumpPhase == JumpPhase.Crouch;
+            aim.gameObject.SetActive(crouches || sim.ActiveLimb.HasValue);
+            aim.position = board.ToWorld((crouches ? sim.JumpAim : sim.Aim) + Vector3.forward * 0.03f);
 
             // Only a few holds change, and a wall has hundreds of them.
             foreach (Hold hold in lit) hold.SetColor(hold.Type.color);
@@ -78,6 +81,19 @@ namespace ClimbingSim.Game
             if (nextHold.enabled) Outline(nextHold, board, board.Holds[sim.Candidate], QualityColor(sim.CandidateQuality), OutlineRadius);
             if (sim.OutOfReach >= 0) Light(board.Holds[sim.OutOfReach], TooFar);
             ShowLostHold(sim, board);
+            for (int i = 0; i < 2; i++) ShowJump((Limb)i, sim, board);
+        }
+
+        /// <summary>These outlines do not depend on the settings: without them nobody can aim a jump.</summary>
+        void ShowJump(Limb hand, ClimberSimulation sim, Board board)
+        {
+            int target = sim.JumpTarget(hand);
+            LineRenderer line = jumpHolds[(int)hand];
+            line.enabled = target >= 0 && sim.HoldOf(hand) != target | sim.State(hand) != LimbState.Planted;
+            if (!line.enabled) return;
+            Color color = sim.JumpChance == JumpChance.Sure ? Good : sim.JumpChance == JumpChance.Barely ? Barely : Bad;
+            Light(board.Holds[target], color);
+            Outline(line, board, board.Holds[target], color, OutlineRadius);
         }
 
         /// <summary>Where the limb was that did not hold. It gets bigger as it fades, like something that has just gone off.</summary>

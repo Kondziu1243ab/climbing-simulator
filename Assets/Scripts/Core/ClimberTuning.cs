@@ -43,7 +43,8 @@ namespace ClimbingSim.Core
         /// Without it the climber brings one bent leg next to the other and walks like a spider.
         /// </summary>
         public float legEffort = 2f;
-        /// <summary>What a bent arm costs as its hold gets to the limit. Without it a hand with the whole body on it stays bent as if it held nothing.</summary>
+        /// <summary>What a bent arm costs as its hold gets to the limit. Without it a hand with the whole body on it stays bent as if it held nothing.
+        /// Without a foot on the wall it always counts: nobody hangs on bent arms.</summary>
         public float armEffort = 1f;
         /// <summary>A hand closer to its shoulder than this leaves no room for the elbow (m).</summary>
         public float armRoom = 0.36f;
@@ -64,6 +65,18 @@ namespace ClimbingSim.Core
         /// <summary>How much faster the reserve comes back than it goes away, the same distance from the critical load.
         /// With this number a hand rests on jugs as long as it got tired on slopers.</summary>
         public float recovery = 1.4f;
+
+        // Jump. The formulas and the numbers come from jump_model.py.
+        /// <summary>Speed (m/s) at which the muscles do not push any more. With 13 people jump as far as measured, with 10 a sure jump is one metre long.</summary>
+        public float jumpSpeed = 10f;
+        /// <summary>How much higher than necessary a jump goes when it can (m). The hands then take the hold just before the highest point.</summary>
+        public float jumpSpare = 0.1f;
+        /// <summary>Energy of both hands that a jump of one metre costs.</summary>
+        public float jumpCost = 0.4f;
+        public float jumpAimSpeed = 2.2f;
+        /// <summary>Holds this close to the aim of a jump count (m).</summary>
+        public float jumpMagnet = 0.35f;
+        public float crouchAcceleration = 7f;
 
         // Haste. The same as in test_boards.py.
         /// <summary>Part of its strength that a hold gives in the moment it is taken. 1 switches fresh grips off.</summary>

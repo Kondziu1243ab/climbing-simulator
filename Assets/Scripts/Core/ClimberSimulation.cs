@@ -37,6 +37,8 @@ namespace ClimbingSim.Core
         public Vector2 Move;
         /// <summary>Limb whose button is held, or null.</summary>
         public Limb? Selected;
+        /// <summary>The button of the jump is held: the body crouches. It jumps when the button goes up.</summary>
+        public bool Jump;
     }
 
     /// <summary>Free: holds nothing and hangs from the body.</summary>
@@ -44,7 +46,7 @@ namespace ClimbingSim.Core
 
     /// <summary>
     /// The climber on the wall, without MonoBehaviour. This class only sets the order of a step and shows the result:
-    /// LimbControl (input, hold choice), HipPlanner and BodyMotion (pose), Balance (forces). They share a ClimberBody.
+    /// LimbControl (input, hold choice), HipPlanner and BodyMotion (pose), Balance (forces), JumpControl (a jump). They share a ClimberBody.
     /// Limbs get tired (Fatigue). An unbalanced body sags and swings, and when its grace is gone it falls (FallJudge).
     /// </summary>
     public sealed class ClimberSimulation
@@ -55,6 +57,7 @@ namespace ClimbingSim.Core
         readonly HipPlanner planner;
         readonly BodyMotion motion;
         readonly FallJudge falls;
+        readonly JumpControl jump;
 
         public ClimberTuning Tuning => body.Tuning;
         /// <summary>Direction opposite to gravity in wall space. Tilts for overhangs.</summary>
@@ -97,6 +100,8 @@ namespace ClimbingSim.Core
         public float Use(Limb limb) => body.Limbs[(int)limb].Use;
         /// <summary>From 1 (rested) to 0 (empty). A tired limb is weaker, so its Use grows under the same load.</summary>
         public float Energy(Limb limb) => body.Limbs[(int)limb].Energy;
+        /// <summary>For tests and films that begin with a tired climber.</summary>
+        public void SetEnergy(Limb limb, float energy) => body.Limbs[(int)limb].Energy = Mathf.Clamp01(energy);
         /// <summary>Part of its strength that the grip already has: a hold taken a moment ago is not firm yet. 1 is a settled grip.</summary>
         public float Grip(Limb limb) => body.Limbs[(int)limb].Grip;
         /// <summary>Seconds without balance that are gone, up to the grace of the tuning. They come back slowly.</summary>
@@ -107,6 +112,16 @@ namespace ClimbingSim.Core
         public int SlipCount => falls.SlipCount;
         /// <summary>Why the climber fell, or null.</summary>
         public FallReport? Fall => falls.Fall;
+        public JumpPhase JumpPhase => jump.Phase;
+        /// <summary>Where the stick points during the crouch.</summary>
+        public Vector3 JumpAim => jump.Aim;
+        /// <summary>Hold that this hand will jump to, or -1.</summary>
+        public int JumpTarget(Limb hand) => jump.Target(hand);
+        /// <summary>Whether a jump right now would get there. JumpSpare: how much higher than necessary, in metres.</summary>
+        public JumpChance JumpChance => jump.Chance;
+        public float JumpSpare => jump.Spare;
+        /// <summary>Increases with every jump.</summary>
+        public int JumpCount => jump.Count;
         /// <summary>How close the force is to the edge of friction. At 1 the limb is about to slip.</summary>
         public float Slip(Limb limb) => body.Limbs[(int)limb].Slip;
 
@@ -120,6 +135,7 @@ namespace ClimbingSim.Core
             planner = new HipPlanner(body, balance);
             motion = new BodyMotion(body, planner, balance);
             falls = new FallJudge(body, limbs, balance);
+            jump = new JumpControl(body, limbs, motion, planner, balance, falls);
 
             // A body that has just let go with one side is out of balance and has to find it in front of the player.
             if (body.PlantedMask == 0b1111)
@@ -157,12 +173,23 @@ namespace ClimbingSim.Core
                 motion.BuildPose(dt);
                 return;
             }
+            jump.Listen(input, dt);
+            if (jump.Moves)
+            {
+                jump.Move(dt);
+                return;
+            }
+            bool crouching = jump.Phase == JumpPhase.Crouch;
             limbs.Select(input.Selected);
             limbs.Move(input.Move, dt);
-            if (body.PlantedMask != balance.SolvedMask) balance.Solve(motion.Push, false);  // the search needs forces of the current limbs
-            planner.Search();
-            planner.Search();
-            motion.Move(input, dt);
+            if (body.ContactMask != balance.SolvedMask) balance.Solve(motion.Push, false);  // the search needs forces of the current limbs
+            if (crouching) motion.Crouch(jump.Place, dt);
+            else
+            {
+                planner.Search();
+                planner.Search();
+                motion.Move(input, dt);
+            }
             motion.BuildPose(dt);
             balance.Solve(motion.Push, true);
             balance.Spend(dt);

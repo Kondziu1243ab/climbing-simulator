@@ -34681,6 +34681,7 @@ MonoBehaviour:
   offset: {x: 1, y: 0.7, z: 3.4}
   lookHeight: 0.45
   smoothTime: 0.25
+  towardsJump: 0.35
   lookRange: {x: 0.8, y: 1.8}
   overhangTilt: 0.4
   minHeight: 0.3

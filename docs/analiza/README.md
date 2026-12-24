@@ -8,6 +8,7 @@ Aktualny etap prac jest w [roadmapie](../ROADMAP.md).
 | [02-fizyka-w-naszej-grze.md](02-fizyka-w-naszej-grze.md) | Nasz projekt: decyzje, architektura, wzory, sterowanie, split-screen, kolejność prac, otwarte pytania. |
 | [03-biomechanika.md](03-biomechanika.md) | Pomiary prawdziwych wspinaczy i porównanie z naszym modelem: rozkład sił, siła chwytu, zmęczenie. |
 | [04-plansze-testowe-i-szkielet.md](04-plansze-testowe-i-szkielet.md) | Wymiary szkieletu i 11 plansz testowych na pierwszy etap w Unity, z wynikami symulacji. |
+| [05-skok.md](05-skok.md) | Skok: pomiary u wspinaczy, inne gry, nasz model i decyzje właściciela. |
 
 **Modele** (`python3 plik.py`, potrzebne tylko numpy). Każdy sam sprawdza swoje założenia i jest wzorcem do portu na C#:
 
@@ -16,6 +17,7 @@ Aktualny etap prac jest w [roadmapie](../ROADMAP.md).
 | [modele/effort_solver.py](modele/effort_solver.py) | Siły na kończynach, równowaga, jakość chwytu |
 | [modele/fatigue_model.py](modele/fatigue_model.py) | Zmęczenie i odpoczynek jednej kończyny |
 | [modele/test_boards.py](modele/test_boards.py) | Wszystko razem: szkielet wspina się po planszach testowych |
+| [modele/jump_model.py](modele/jump_model.py) | Skok: wybicie, lot, złapanie i cena |
 
 Jak działa dzisiejszy kod i co w nim naprawiliśmy: [docs/development](../development/README.md).
 

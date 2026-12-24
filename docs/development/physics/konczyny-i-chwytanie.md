@@ -94,4 +94,5 @@ Zmieni je praca nad chwytami ([plan 4.4](../../plans/etap-4/4.4-dlon-i-stopa-na-
 - **Zaokrąglenie na granicy zasięgu.** Kończyna w pełni wyprostowana wisi dokładnie na granicy i ostatnia cyfra decydowała, czy jej własny chwyt jest
   w zasięgu. Stąd zapas 0,1 mm (`ReachRounding`).
 - **Dłoń przenoszona tuż przy barku** odsuwa się od ściany o dodatkowe 5 cm (`HandLift`). Gdy sunęła po ścianie, złożona ręka wbijała w nią łokieć. Dlatego nie zakładaj, że dłoń nad ścianą ma zawsze to samo `z`: meta przez to nie zauważała dotknięcia.
-- **Wolna kończyna to wahadło o stałej długości.** Gdy długość się zmieniała, łokieć ciągle się zginał i prostował.
+- **Wolna kończyna to wahadło o stałej długości.** Gdy długość się zmieniała, łokieć ciągle się zginał i prostował. Prosta kończyna zgina się do niej powoli (`BendSpeed` 0,3 m/s),
+  bo blisko pełnego wyprostu 1 cm krócej przesuwa kolano o 5 cm.

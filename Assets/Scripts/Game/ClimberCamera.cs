@@ -1,8 +1,12 @@
+using ClimbingSim.Core;
 using UnityEngine;
 
 namespace ClimbingSim.Game
 {
-    /// <summary>Follows the climber slightly from the side, so the body hides fewer holds. Right stick looks along the route.</summary>
+    /// <summary>
+    /// Follows the climber slightly from the side, so the body hides fewer holds. Right stick looks along the route.
+    /// Before a jump it moves towards the aim, and then the flight does not leave the picture.
+    /// </summary>
     [DefaultExecutionOrder(10)]
     public sealed class ClimberCamera : MonoBehaviour
     {
@@ -10,6 +14,7 @@ namespace ClimbingSim.Game
         [SerializeField] Vector3 offset = new Vector3(1.0f, 0.7f, 3.4f);
         [SerializeField] float lookHeight = 0.45f;
         [SerializeField] float smoothTime = 0.25f;
+        [SerializeField, Range(0f, 1f)] float towardsJump = 0.35f;
         [SerializeField] Vector2 lookRange = new Vector2(0.8f, 1.8f);
 
         [Tooltip("How much the camera tilts with an overhang: 0 stays level, 1 looks straight at the wall.")]
@@ -23,6 +28,8 @@ namespace ClimbingSim.Game
         void LateUpdate()
         {
             Vector3 target = climber.SmoothPose.Hips;
+            ClimberSimulation sim = climber.Simulation;
+            if (sim.JumpPhase != JumpPhase.None) target = Vector3.Lerp(target, sim.JumpAim, towardsJump);
             target.z = 0f;
             bool jump = attempt != climber.Attempt;
             attempt = climber.Attempt;

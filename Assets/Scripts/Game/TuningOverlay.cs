@@ -194,6 +194,13 @@ namespace ClimbingSim.Game
             Slider("Zapas łaski [s]", ref t.grace, 0.2f, 3f);
             Slider("Powrót łaski", ref t.graceReturn, 0f, 1f);
             Slider("Najszybsza utrata łaski", ref t.graceSpeed, 1f, 5f);
+            Header("Skok");
+            Slider("Szybkość mięśni [m/s]", ref t.jumpSpeed, 4f, 16f);
+            Slider("Zapas wysokości [m]", ref t.jumpSpare, 0f, 0.3f);
+            Slider("Cena w siłach rąk", ref t.jumpCost, 0f, 1f);
+            Slider("Prędkość celownika [m/s]", ref t.jumpAimSpeed, 0.5f, 5f);
+            Slider("Magnes skoku [m]", ref t.jumpMagnet, 0f, 0.6f);
+            Slider("Szybkość przysiadu [m/s²]", ref t.crouchAcceleration, 2f, 20f);
             Header("Odpadanie");
             t.canFall = GUILayout.Toggle(t.canFall, " Bez równowagi postać odpada");
             t.limbSlips = GUILayout.Toggle(t.limbSlips, " Najpierw puszcza kończyna, która nie wytrzymała");

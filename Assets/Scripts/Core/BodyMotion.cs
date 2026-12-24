@@ -9,7 +9,7 @@ namespace ClimbingSim.Core
         // Height of the hips of a body that lies on the ground.
         const float Lying = 0.3f;
         const float JoltTime = 0.05f, PushTime = 0.03f;
-        const float TurnFrequency = 6f;
+        const float TurnFrequency = 6f, CrouchResponse = 12f;
         public const float MaxTurn = 60f;
 
         readonly ClimberBody body;
@@ -62,13 +62,43 @@ namespace ClimbingSim.Core
                 if (limb.State == LimbState.Placing) target = StayWithTheHold(limb, target);
             HipsTarget = body.ClampToReach(target);
 
-            float response = Mathf.Lerp(tuning.bodyResponse, tuning.strainedResponse, strain);
-            float damping = Mathf.Lerp(tuning.damping, tuning.unstableDamping, instability);
+            Drive(Mathf.Lerp(tuning.bodyResponse, tuning.strainedResponse, strain), Mathf.Lerp(tuning.damping, tuning.unstableDamping, instability),
+                tuning.maxAcceleration, instability, dt);
+        }
+
+        /// <summary>Down for a jump. Faster than usual, because the weight helps.</summary>
+        public void Crouch(Vector3 place, float dt)
+        {
+            float instability = Mathf.Clamp01(Mathf.Max(balance.StillResidual, balance.Wobble) / 0.1f);
+            TurnBody(instability, dt, true);
+            HipsTarget = body.ClampToReach(place);
+            Drive(CrouchResponse, 1f, body.Tuning.crouchAcceleration, instability, dt);
+        }
+
+        /// <summary>The push and the flight of a jump: Leap decides how the body moves.</summary>
+        /// <param name="acceleration">With gravity, m/s².</param>
+        public void Carry(Vector3 acceleration, float dt)
+        {
+            TurnBody(0f, dt, true);
+            body.MissingForce = Vector3.zero;
+            body.Velocity += acceleration * dt;
+            Vector3 free = body.Hips + body.Velocity * dt;
+            HipsTarget = body.Hips = body.ClampToReach(free);
+            Vector3 stop = (body.Hips - free) / dt;
+            body.Velocity += stop;
+            Push = acceleration / Gravity + JoltNow(stop, dt);
+            SwingTorso(Vector3.zero, 0f, dt);
+        }
+
+        /// <summary>The spring that brings the hips to their target, and everything that disturbs it.</summary>
+        void Drive(float response, float damping, float strongest, float instability, float dt)
+        {
+            ClimberTuning tuning = body.Tuning;
             // The body moves only as hard as its holds can take, or it would throw itself off.
             float pushed = Mathf.Max(0f, balance.Residual - balance.StillResidual);
             pushStrength = Mathf.Lerp(pushStrength, Mathf.Clamp(1f - pushed / tuning.pushLimit, 0.1f, 1f), 1f - Mathf.Exp(-dt / PushTime));
             Vector3 muscles = Vector3.ClampMagnitude(
-                response * response * (HipsTarget - body.Hips) - 2f * damping * response * body.Velocity, tuning.maxAcceleration * pushStrength);
+                response * response * (HipsTarget - body.Hips) - 2f * damping * response * body.Velocity, strongest * pushStrength);
             if (body.PlantedMask == 0) muscles = Vector3.zero;      // nothing to push against
             // Whatever the holds do not provide pulls the body away, once it is more than the tolerance.
             Vector3 deficit = balance.ForceDeficit;
@@ -82,14 +112,19 @@ namespace ClimbingSim.Core
             body.Hips = next;
 
             // The holds have to give every push that moves the body, or it would float (document 02, section 4).
-            // The jerk of a straightened limb is spread over a moment, because real limbs give a little.
-            jolt += stop / Gravity;
-            Vector3 joltNow = jolt * (1f - Mathf.Exp(-dt / JoltTime));
-            jolt -= joltNow;
-            Push = muscles / Gravity + joltNow - body.MissingForce;
+            Push = muscles / Gravity + JoltNow(stop, dt) - body.MissingForce;
             body.MissingForce *= Mathf.Exp(-dt / Mathf.Max(tuning.reactionTime, 1e-3f));
 
             SwingTorso(acceleration, instability, dt);
+        }
+
+        /// <summary>The jerk of a straightened limb is spread over a moment, because real limbs give a little.</summary>
+        Vector3 JoltNow(Vector3 stop, float dt)
+        {
+            jolt += stop / Gravity;
+            Vector3 now = jolt * (1f - Mathf.Exp(-dt / JoltTime));
+            jolt -= now;
+            return now;
         }
 
         /// <summary>Nothing holds the body. Only a simple fall down to the ground: the ragdoll comes in plan 3.6.</summary>
@@ -137,11 +172,12 @@ namespace ClimbingSim.Core
         /// <summary>
         /// The barn door: a moment around the long axis that no hold can stop turns the whole body.
         /// </summary>
-        void TurnBody(float instability, float dt)
+        /// <param name="jumps">Then the body faces the wall, so that both hands get equally far.</param>
+        void TurnBody(float instability, float dt, bool jumps = false)
         {
             // At rest: a jerk of a quick move must not turn the body.
             float moment = balance.Still.MomentError.y, excess = Mathf.Max(0f, Mathf.Abs(moment) - body.Tuning.residualTolerance);
-            float target = Mathf.Sign(moment) * Mathf.Min(excess * body.Tuning.turnGain, MaxTurn);
+            float target = jumps ? 0f : Mathf.Sign(moment) * Mathf.Min(excess * body.Tuning.turnGain, MaxTurn);
             float damping = Mathf.Lerp(0.9f, 0.4f, instability), before = Turn;
             turnVelocity += (TurnFrequency * TurnFrequency * (target - Turn) - 2f * damping * TurnFrequency * turnVelocity) * dt;
             SetTurn(Turn + turnVelocity * dt);

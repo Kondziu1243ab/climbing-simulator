@@ -21,7 +21,7 @@ jak działa dzisiejszy kod.
 2. **Odśwież plan.** Porównaj „Co już wiemy" z kodem i zmierz ponownie to, co mogło się zmienić. Plan w stanie *szkic*
    doprowadź do stanu *gotowy*, zanim powstanie kod. Pytania do właściciela zadaj teraz, nie w połowie pracy.
 3. **Załaduj skille:** `climbing-physics` i to, co plan wymienia z `unity:using-unity`.
-4. **Zmienia się wzór?** Najpierw Python (`docs/analiza/modele/`, wszystkie trzy skrypty), potem C#.
+4. **Zmienia się wzór?** Najpierw Python (`docs/analiza/modele/`, wszystkie cztery skrypty), potem C#.
 5. **Najpierw test z liczbą** z sekcji „Testy", potem kod. Test musi umieć się nie udać: popsuj kod na próbę i sprawdź.
 6. **Sprawdź w edytorze** (niżej). Nie piszemy, że coś działa, jeśli tego nie zmierzono.
 7. **Zamknij jednym commitem:** kod, testy, odhaczony plan z sekcją „Wynik", roadmapa i poprawione dokumenty. Naprawiony błąd fizyki trafia

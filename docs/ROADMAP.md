@@ -13,7 +13,7 @@ dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa
 **Kolejność** (decyzje właściciela z 2026-12-23 i 2026-12-24):
 
 1. ✅ **Chwyty** grupa po grupie (4.2–4.5) i mały refaktor pod nowe ściany i gracza, który się myli (4.6).
-2. **Zmęczenie, potknięcie, upadek i lina** na prowizorycznej ścianie prób (3.10, potem 3.1–3.8).
+2. **Zmęczenie, potknięcie, upadek, skok i lina** na prowizorycznej ścianie prób (3.10, potem 3.1–3.8). Skok (3.12) dołożony przed ragdollem, na prośbę właściciela.
 3. **Dwie ściany testowe** według wizji agenta, bez researchu (4.7). Sprawdzamy na nich fizykę, mechaniki i grywalność, a po drodze dostrajamy fizykę.
 4. **Pełne przejście i finalny test fizyki** na obu ścianach testowych, z błędami gracza (3.9, 3.11), i symulacje rywalizacji (9.1).
 5. **Dwie docelowe ściany:** dopiero teraz research prawdziwych ścianek (4.8). Potem druga połowa **grywalności**: testy właściciela na padzie (9.2).
@@ -26,6 +26,7 @@ gracz umie się mylić. **Kończyny się męczą** (3.1), a prowizoryczna ścian
 **Pośpiech kosztuje** na trudnych odcinkach (3.4), a na raz rusza się tylko jedna kończyna. **Po ciele widać**
 zmęczenie, granicę siły i to, że zaraz się odpadnie (3.2, poprawione po ocenie właściciela: łokcie, odpoczynek tak szybki jak męczenie, widać podniesioną rękę).
 **Postać odpada** (3.5): najpierw puszcza ta kończyna, która nie wytrzymała, chwilę później spada ciało, a gra podaje powód. Nagły błąd da się naprawić.
+**Postać skacze** (3.12): trzymasz A, celujesz, puszczasz. Pewny skok to ok. 1 m, kolor chwytów mówi przed nim, czy się uda, a cena w siłach rąk pilnuje, żeby samo skakanie nie wygrywało.
 **Następne:** ragdoll przy upadku ([3.6](plans/etap-3/3.6-ragdoll.md)), potem lina i powrót na ścianę (3.7).
 
 **Równolegle:** druga sesja zbiera w dokumentach typy ścianek wspinaczkowych, jako materiał do 4.7 i 4.8.
@@ -34,7 +35,7 @@ zmęczenie, granicę siły i to, że zaraz się odpadnie (3.2, poprawione po oce
 Zostawiamy to do nowych ścian (4.7).
 
 **Do grania i prób:** `TrialWall` (krótka ściana prób) i `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
-Obok jest 13 plansz testowych i 14 typów chwytów, a wirtualny gracz przechodzi je i główną ścianę w testach.
+Obok jest 16 plansz testowych i 14 typów chwytów, a wirtualny gracz przechodzi je i główną ścianę w testach.
 Jak działa fizyka i co w niej naprawiliśmy: [docs/development](development/README.md).
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
@@ -63,7 +64,7 @@ to w większości szkice, które uzupełniamy tuż przed rozpoczęciem.
 
 **Do końca etapu 6 robimy grę dla jednego gracza.** Wszystko, co dotyczy drugiego, jest w etapie 7.
 
-Plansze P1–P11 opisuje [dokument 04](analiza/04-plansze-testowe-i-szkielet.md).
+Plansze P1–P13 opisuje [dokument 04](analiza/04-plansze-testowe-i-szkielet.md).
 
 ### 0. Research i model fizyki
 
@@ -134,6 +135,7 @@ Czy różnicę między chwytami czuć w ręku, sprawdzi pad.
 - [x] [3.2](plans/etap-3/3.2-drzenie.md) Drżenie i sygnały zmęczenia (przyjęte, znaczenie pulsowania ocenimy jeszcze raz w 3.8)
 - [x] [3.4](plans/etap-3/3.4-tempo-i-zapas-laski.md) Tempo: świeży chwyt i zapas łaski
 - [x] [3.5](plans/etap-3/3.5-odpadniecie.md) Odpadnięcie: trzyma, drży, puszcza, spada (czeka na ocenę powodów)
+- [x] [3.12](plans/etap-3/3.12-skok.md) Skok: wybicie z chwytów, lot i złapanie (czeka na ocenę filmu)
 - [ ] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku
 - [ ] [3.7](plans/etap-3/3.7-lina-i-powrot.md) Lina: zatrzymanie i powrót na ścianę
 - [ ] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze w pionie i strojenie całości
@@ -266,6 +268,7 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 | 2026-12-24 | Sygnały zmęczenia (3.2) przyjęte, choć znaczenie pulsującej ręki nie jest dla właściciela jasne ([C15](concerns/2026-12-24-zagadki-zmeczenia.md#c15-scena-1-nic-nie-widać)). |
 | 2026-12-24 | Research typów ścianek idzie już teraz, równolegle w drugiej sesji i tylko w dokumentach: każdy typ dostaje własny opis. Ściany testowe i docelowe buduje ta sesja. |
 | 2026-12-24 | Najpierw dwie ściany testowe według wizji agenta (4.7): fizyka, mechaniki i grywalność. Research prawdziwych ścianek i docelowe ściany dopiero potem (4.8). |
+| 2026-12-24 | Dochodzi skok (3.12), jeszcze przed ragdollem. Trzymasz A i celujesz, puszczasz i skaczesz, a postać łapie sama, jeśli dosięga. Zasięg ok. 1 m. Skok jest skrótem na całej ścianie, a w 1–2 miejscach jedyną drogą, ale nie może być sposobem na wygranie każdej gry. |
 
 ## Jak aktualizować
 

@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 1 | po każdej zmianie | `bash Tools/dev/test.sh` (grupy `Solver` i `Body`) | 24 s |
 | 2 | po skończonym kawałku | `bash Tools/dev/test.sh Holds` (grupa tematu, może być kilka) | 25–70 s |
-| 3 | przed commitem | `bash Tools/dev/test.sh all` (wszystko i trzy modele w Pythonie) | 150 s (2026-12-24) |
+| 3 | przed commitem | `bash Tools/dev/test.sh all` (wszystko i cztery modele w Pythonie) | 5 min (2026-12-24) |
 
 Czas liczy też kompilację. Skrypty działają w Git Bash, z otwartym edytorem poza Play Mode.
 
@@ -22,10 +22,10 @@ Każda klasa testów ma dokładnie jedną grupę, pilnuje tego `GroupTests`. Gru
 | Grupa | Co sprawdza |
 |---|---|
 | `Solver` | rozkład sił w jednej, nieruchomej pozie i zgodność z Pythonem |
-| `Body` | kończyny, pozę, ciężar, zmęczenie, pośpiech, sygnały i upadek |
+| `Body` | kończyny, pozę, ciężar, zmęczenie, pośpiech, sygnały, upadek i skok |
 | `Holds` | tabelę chwytów, karty i [laboratorium](../chwyty/README.md#laboratorium): te same próby dla każdego typu |
-| `Boards` | przejścia plansz P1–P11 i samego wirtualnego gracza |
-| `Wall` | układ każdej ściany, przejście głównej i bieg na czas |
+| `Boards` | przejścia plansz P1–P13 i samego wirtualnego gracza |
+| `Wall` | układ każdej ściany, przejście głównej, bieg na czas i to, czy skakanie nie wygrywa każdej gry |
 | `Scene` | zgodność scen z kodem |
 
 - **Pomocniki są w `Support/TestClimb`** (ustawienie postaci, ruch, sprawdzenie pozy). Nie kopiuj ich do klasy testów.
@@ -54,6 +54,8 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `play.sh RecordRun Trial 170` | ściana prób z energią na ekranie: najpierw bez odpoczynku, potem z nim |
 | `play.sh RecordRun Puzzles` | krótkie sceny bez wyjaśnień: czy człowiek rozumie sygnały. Odpowiedzi są w planie [3.2](../../plans/etap-3/3.2-drzenie.md) |
 | `play.sh RecordRun Falls` | dziesięć upadków. Powód z gry pojawia się 1,5 s po upadku, żeby najpierw dało się pomyśleć samemu. Odpowiedzi w planie [3.5](../../plans/etap-3/3.5-odpadniecie.md) |
+| `play.sh RecordRun Jumps 210` | sześć skoków z opisem i cała ściana prób bez skrótów i ze skrótami |
+| `play.sh RecordRun Shortcuts` | bieg na otwartej ścianie z graczem, który skacze z głową |
 | `play.sh RecordRun Lab` | plansze jednej grupy chwytów w Play Mode: film, arkusz klatek i zdjęcie do każdej karty. Grupę ustawia `Group` w skrypcie |
 | `python Tools/dev/hold_cards.py 2026-12-23` | wpisuje do kart wyniki prób z ostatniego `test.sh Holds`, z podaną datą |
 | `python Tools/dev/hold_difficulty.py` | trudność każdego chwytu w modelu, także tych z propozycji |
@@ -84,6 +86,10 @@ z listy ruchów ściany. Kim jest, mówi `PlayerStyle`, i tylko tam ustawia się
 | `People` | ośmiu ludzi z padem, bez błędów |
 | `PeopleWithMistakes` | ci sami z błędami, każdy z własną kolejnością ruchów |
 
+Do każdego można dodać skoki na skróty (`Jumps`): `Never` (domyślnie), `Wisely` albo `Always`. Przed każdym rzędem gracz szuka wyższego, do którego da się skoczyć, i omija rzędy
+pomiędzy. Przed skokiem patrzy tylko na kolor chwytów, jak człowiek: bez zielonego wspina się dalej. Skok, którego wymaga sama ściana (`ClimbMove.Jump`), robi każdy.
+Co znaczy „z głową”: [skok](skok.md#cena).
+
 | Błąd | Co się dzieje | Szansa na ruch |
 |---|---|---|
 | zły chwyt | kończyna idzie na najbliższy wolny chwyt obok właściwego | 3% |
@@ -109,4 +115,5 @@ z listy ruchów ściany. Kim jest, mówi `PlayerStyle`, i tylko tam ustawia się
 - **Jedno przejście to za mało na wniosek.** P4 raz spada, a raz nie, po zmianie o 1 cm. Porównuj warianty na kilkunastu przejściach naraz
   (`run.sh Robustness`), a celowe usterki powtórz na końcowej wersji kodu.
 - **Test nie bierze limitu z kodu, który sprawdza.** Limit nadgarstka czytany z `BodyModel` przyjąłby każdą liczbę.
+- **Pętla w teście musi mieć limit kroków.** Test bez końca zawiesza cały edytor, a pomaga tylko zamknięcie go (zdarzyło się przy celowej usterce w skoku).
 - Pythona uruchamiaj z pliku. `python -` zawiesza się w tym środowisku.

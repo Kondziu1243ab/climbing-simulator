@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace ClimbingSim.Game
 {
-    /// <summary>Hold a trigger or bumper, move the limb, let go to grab. Keyboard is a fallback for testing.</summary>
+    /// <summary>Hold a trigger or bumper, move the limb, let go to grab. Hold A, aim, let go to jump. Keyboard is a fallback for testing.</summary>
     public sealed class ClimberControls : IDisposable
     {
         const float PressPoint = 0.35f, ReleasePoint = 0.2f;
@@ -13,7 +13,7 @@ namespace ClimbingSim.Game
         readonly InputActionMap map = new InputActionMap("Climber");
         readonly InputAction[] limbs = new InputAction[4];
         readonly bool[] held = new bool[4];
-        readonly InputAction move, look, confirm, restart, nextBoard, previousBoard, panel;
+        readonly InputAction move, look, jump, confirm, restart, nextBoard, previousBoard, panel;
         Limb? selected;
         Gamepad rumbling;
         float rumbleEnd;
@@ -26,6 +26,7 @@ namespace ClimbingSim.Game
             limbs[3] = Button("RightFoot", "<Gamepad>/rightShoulder", "<Keyboard>/k");
             move = Stick("Move", "<Gamepad>/leftStick", "w", "s", "a", "d");
             look = Stick("Look", "<Gamepad>/rightStick", "upArrow", "downArrow", "leftArrow", "rightArrow");
+            jump = Button("Jump", "<Gamepad>/buttonSouth", "<Keyboard>/space");
             confirm = Button("Confirm", "<Gamepad>/buttonSouth", "<Keyboard>/enter", "<Keyboard>/numpadEnter", "<Keyboard>/space");
             restart = Button("Restart", "<Gamepad>/start", "<Keyboard>/r");
             nextBoard = Button("NextBoard", "<Gamepad>/dpad/right", "<Keyboard>/n");
@@ -56,7 +57,7 @@ namespace ClimbingSim.Game
 
         public ClimberInput Read() => new ClimberInput
         {
-            Move = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f), Selected = selected
+            Move = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f), Selected = selected, Jump = jump.ReadValue<float>() > PressPoint
         };
 
         public void Rumble(float seconds)

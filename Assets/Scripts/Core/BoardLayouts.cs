@@ -4,24 +4,31 @@ using UnityEngine;
 
 namespace ClimbingSim.Core
 {
-    /// <summary>One step of a model ascent: a limb takes a hold, a hand touches a point, or the climber rests.</summary>
+    /// <summary>One step of a model ascent: a limb takes a hold, both hands jump, a hand touches a point, or the climber rests.</summary>
     public readonly struct ClimbMove
     {
         public readonly Limb Limb;
-        /// <summary>Index of the hold, or -1 when nothing is taken.</summary>
+        /// <summary>Index of the hold, or -1 when nothing is taken. In a jump the one of the left hand.</summary>
         public readonly int Hold;
+        /// <summary>In a jump the hold of the right hand, otherwise -1.</summary>
+        public readonly int Right;
         /// <summary>Point to touch, or null.</summary>
         public readonly Vector2? Touched;
         public readonly float RestSeconds;
 
+        public bool IsJump => Right >= 0;
+
         public ClimbMove(Limb limb, int hold) : this(limb, hold, null, 0f) { }
+        /// <summary>From both hands and the feet to two higher holds, or to one for both hands.</summary>
+        public static ClimbMove Jump(int left, int right) => new ClimbMove(Limb.LeftHand, left, null, 0f, right);
         public static ClimbMove Rest(float seconds) => new ClimbMove(default, -1, null, seconds);
         public static ClimbMove Touch(Limb hand, Vector2 point) => new ClimbMove(hand, -1, point, 0f);
 
-        ClimbMove(Limb limb, int hold, Vector2? touched, float restSeconds)
+        ClimbMove(Limb limb, int hold, Vector2? touched, float restSeconds, int right = -1)
         {
             Limb = limb;
             Hold = hold;
+            Right = right;
             Touched = touched;
             RestSeconds = restSeconds;
         }
@@ -90,7 +97,10 @@ namespace ClimbingSim.Core
             Ladder("P7", "małe krawądki, przewieszenie 25,5°", 25.5f, HoldKind.SmallEdge, rows: 7),
             Ladder("P7o", "jak P7, z odpoczynkiem na klamach", 25.5f, HoldKind.SmallEdge, rows: 7, restRow: 3),
             FarHold(),
-            BarnDoor()
+            BarnDoor(),
+            Gap("P12", "przerwa 0,9 m, tylko skokiem", 0.9f),
+            Gap("P12d", "przerwa 1,3 m (nie do przejścia)", 1.3f, impossible: true),
+            Gap("P13", "skok w bok i w górę", 0.5f, 0.6f)
         };
 
         public static BoardLayout Get(string name) => All.First(board => board.Name == name);
@@ -166,6 +176,29 @@ namespace ClimbingSim.Core
             };
             return new BoardLayout("P10", "P10: drzwi od stodoły (trzyma tylko lewa strona)", 30f, holds,
                 new[] { new ClimbMove(Limb.RightHand, 2) }, start: new[] { 0, -1, 1, -1 });
+        }
+
+        /// <summary>
+        /// P12 and P13: a gap to jump over, and above it one more row to climb on. On P12 there is no way without a jump,
+        /// because the feet of the upper row are higher than usual: 20 cm lower somebody could step on them and reach the jugs.
+        /// </summary>
+        static BoardLayout Gap(string name, string title, float rise, float shift = 0f, bool impossible = false)
+        {
+            var holds = new List<HoldPlacement>();
+            const float highFeet = 0.2f;
+            void Row(float x, float hands, float feet)
+            {
+                holds.Add(new HoldPlacement(HoldKind.Jug, x - 0.25f, hands));
+                holds.Add(new HoldPlacement(HoldKind.Jug, x + 0.25f, hands));
+                holds.Add(new HoldPlacement(HoldKind.Foothold, x - 0.2f, feet));
+                holds.Add(new HoldPlacement(HoldKind.Foothold, x + 0.2f, feet));
+            }
+            Row(0f, FirstHand, FirstFoot);
+            Row(shift, FirstHand + rise, FirstFoot + rise + highFeet);
+            Row(shift, FirstHand + rise + Spacing, FirstFoot + rise + highFeet + Spacing);
+            var moves = new List<ClimbMove> { ClimbMove.Jump(4, 5), new ClimbMove(Limb.LeftFoot, 6), new ClimbMove(Limb.RightFoot, 7) };
+            foreach (Limb limb in LadderOrder) moves.Add(new ClimbMove(limb, 8 + (int)limb));
+            return new BoardLayout(name, $"{name}: {title}", 0f, holds, moves, impossible, width: 3f);
         }
 
         /// <summary>P9: the far jug (index 6) is reachable only after both feet move up (indices 4 and 5).</summary>

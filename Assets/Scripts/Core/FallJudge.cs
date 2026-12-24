@@ -6,10 +6,11 @@ namespace ClimbingSim.Core
     public enum ClimberPhase { Holding, Slipping, Falling }
 
     /// <summary>
-    /// What was wrong. All but the last two can be taken away one by one to see whether the body would have held.
+    /// What was wrong. All but the last three can be taken away one by one to see whether the body would have held.
     /// OffBalance: the same holds would do with the body in another place. WeakHolds: nothing would help. NoHold: no hand was on the wall.
+    /// ShortJump: the hands did not get to the holds.
     /// </summary>
-    public enum FallReason { BadAngle, Tired, BadFeet, TooFast, OffBalance, WeakHolds, NoHold }
+    public enum FallReason { BadAngle, Tired, BadFeet, TooFast, OffBalance, WeakHolds, NoHold, ShortJump }
 
     /// <summary>Which limb did not hold, and why.</summary>
     public readonly struct FallReport
@@ -76,6 +77,7 @@ namespace ClimbingSim.Core
         public void Step()
         {
             ClimberTuning tuning = body.Tuning;
+            if (Phase == ClimberPhase.Falling) return;
             LookForTheReason();
             if (Phase == ClimberPhase.Slipping && balance.GraceUsed <= tuning.grace - tuning.lastChance - Steady) Phase = ClimberPhase.Holding;
             if (balance.GraceUsed <= tuning.grace || !tuning.canFall) return;
@@ -94,6 +96,14 @@ namespace ClimbingSim.Core
                 balance.LeaveGrace(tuning.lastChance);
                 return;
             }
+            Drop(report);
+        }
+
+        /// <summary>A jump that did not reach its hold. Nothing holds the body any more, so it falls also when the grace is not counted.</summary>
+        public void Miss(int hold) => Drop(new FallReport(null, hold, FallReason.ShortJump));
+
+        void Drop(in FallReport report)
+        {
             Phase = ClimberPhase.Falling;
             Fall = report;
             foreach (LimbData limb in body.Limbs)

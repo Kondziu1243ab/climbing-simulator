@@ -44,6 +44,13 @@ namespace ClimbingSim.Core
             Plan = body.Hips;
         }
 
+        /// <summary>After a jump the old plan is far below.</summary>
+        public void StartFrom(Vector3 hips)
+        {
+            Plan = hips;
+            step = 1;
+        }
+
         /// <summary>One round of search around the current plan, warm started from the real forces.</summary>
         public void Search()
         {
@@ -73,7 +80,8 @@ namespace ClimbingSim.Core
             // Comfort counts less and less as the holds get to their limits: there the body goes where it can hold on at all.
             float strain = Mathf.InverseLerp(0.3f, 1f, balance.StillStrain), comfort = 1f - strain;
             float armRoom = comfort * tuning.armRoomWeight * (body.HandsPlanted ? 1f : ReachingRoom);
-            float cost = 0f, effort = -tuning.heightWeight * strain * hips.y;
+            // Without feet a straight arm is the best place, and it is the lowest one.
+            float cost = 0f, effort = body.HangsOnHands ? 0f : -tuning.heightWeight * strain * hips.y;
             float wallRoom = tuning.wallRoom + (HandsShare() ? SharedRoom : 0f), tight = Mathf.Max(0f, wallRoom - hips.z);
             effort += comfort * tuning.wallRoomWeight * tight * tight;
             float legEffort = comfort * tuning.legEffort;
@@ -112,8 +120,15 @@ namespace ClimbingSim.Core
                 contacts[count++] = next[soon - 1];
             }
             if (count == 0) return cost;
+            int all = count;
+            for (int i = 2; i < 4; i++)
+                if (body.Leans(body.Limbs[i], body.Limbs[i].Tip, out Contact wall))
+                {
+                    wall.Position += new Vector3(hips.x - body.Hips.x, hips.y - body.Hips.y, 0f);
+                    contacts[all++] = wall;
+                }
             probe.CopyStateFrom(balance.Still);
-            float residual = probe.Solve(contacts, count, hips + body.ComOffset, body.Up, ProbeOuter, ProbeInner, true);
+            float residual = probe.Solve(contacts, all, hips + body.ComOffset, body.Up, ProbeOuter, ProbeInner, true);
             for (int c = 0; c < count; c++)
             {
                 float load = probe.Forces[c].magnitude, use = load / contacts[c].Capacity;
