@@ -29,7 +29,7 @@ zmęczenie, granicę siły i to, że zaraz się odpadnie (3.2, poprawione po oce
 **Postać skacze** (3.12): trzymasz A, celujesz, puszczasz. Pewny skok to ok. 1 m, kolor chwytów mówi przed nim, czy się uda, a cena w siłach rąk pilnuje, żeby samo skakanie nie wygrywało.
 **Następne:** ragdoll przy upadku ([3.6](plans/etap-3/3.6-ragdoll.md)), potem lina i powrót na ścianę (3.7).
 
-**Równolegle:** druga sesja zbiera w dokumentach typy ścianek wspinaczkowych, jako materiał do 4.7 i 4.8.
+**Ścianki:** [opisy typów i szkice trzech ścian](climbing-wall-types/propozycja-scian.md) są gotowe jako materiał do 4.7 i 4.8. Pierwsza ściana to Sprint (szybka wspinaczka).
 
 **Ściana 25 m jest teraz za trudna** na gładkim odcinku, ok. 10 m nad ziemią. Z ośmiu wirtualnych graczy bez błędów spada tam trzech, a z ośmiu z błędami do mety dochodzi jeden (2026-12-24).
 Zostawiamy to do nowych ścian (4.7).
@@ -268,6 +268,7 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 | 2026-12-24 | Sygnały zmęczenia (3.2) przyjęte, choć znaczenie pulsującej ręki nie jest dla właściciela jasne ([C15](concerns/2026-12-24-zagadki-zmeczenia.md#c15-scena-1-nic-nie-widać)). |
 | 2026-12-24 | Research typów ścianek idzie już teraz, równolegle w drugiej sesji i tylko w dokumentach: każdy typ dostaje własny opis. Ściany testowe i docelowe buduje ta sesja. |
 | 2026-12-24 | Najpierw dwie ściany testowe według wizji agenta (4.7): fizyka, mechaniki i grywalność. Research prawdziwych ścianek i docelowe ściany dopiero potem (4.8). |
+| 2026-12-24 | Jedna ze ścian to szybka wspinaczka i od niej zaczynamy: [Sprint](climbing-wall-types/propozycja-scian.md#1-sprint). Kolejność dwóch pozostałych (Trzy fale, Zapora) to dalej propozycja. |
 | 2026-12-24 | Dochodzi skok (3.12), jeszcze przed ragdollem. Trzymasz A i celujesz, puszczasz i skaczesz, a postać łapie sama, jeśli dosięga. Zasięg ok. 1 m. Skok jest skrótem na całej ścianie, a w 1–2 miejscach jedyną drogą, ale nie może być sposobem na wygranie każdej gry. |
 
 ## Jak aktualizować

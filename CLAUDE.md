@@ -30,6 +30,7 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
 - `docs/development/`: jak działa dzisiejszy kod. `physics/` to fizyka i **dziennik poprawek** (przeczytaj go, zanim zmienisz zachowanie, żeby nie cofnąć
   naprawionego błędu), a `chwyty/` to karta każdego chwytu. Popraw opis w tym samym commicie co kod.
 - `docs/concerns/`: wątpliwości właściciela, wyjaśnienia i ich stan. Zajrzyj tu przed zmianą tego, czego dotyczą, i popraw stan po zmianie.
+- `docs/climbing-wall-types/`: typy prawdziwych ścianek i szkice ścian do gry. Przeczytaj przed układaniem ściany (4.7, 4.8).
 - `docs/analiza/`: research i decyzje projektowe, spis w `docs/analiza/README.md`. Nowe analizy trafiają tutaj.
 - `docs/analiza/modele/`: modele fizyki w Pythonie z testami, wzorce do portu na C#. Po każdej zmianie uruchom wszystkie cztery.
 - Projekt Unity 6000.7.1f1 (URP) leży w katalogu głównym repo:
