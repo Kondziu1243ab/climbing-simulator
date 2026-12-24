@@ -32,6 +32,63 @@ namespace ClimbingSim.Core.Tests
             Assert.That(sim.Pose.Tip[1].x - before.x, Is.GreaterThan(0.04f));
         }
 
+        /// <summary>One limb at a time (concern C4), also when somebody presses everything at once.</summary>
+        [TestCase(5), TestCase(15), TestCase(30)]
+        public void ThreeLimbsAlwaysHold(int everySteps)
+        {
+            var problems = new string[4];
+            Parallel.For(0, problems.Length, seed =>
+            {
+                var random = new System.Random(seed);
+                ClimberSimulation sim = Create("P1").Wait(1f);
+                var input = new ClimberInput();
+                int grabs = sim.GrabCount;
+                for (int i = 0; i < 1000; i++)
+                {
+                    if (i % everySteps == 0)
+                    {
+                        input.Selected = (Limb)random.Next(4);
+                        input.Move = Quaternion.Euler(0f, 0f, random.Next(-90, 90)) * Vector2.up;
+                    }
+                    sim.Step(input, Dt);
+                    int holding = 0;
+                    for (int limb = 0; limb < 4; limb++) if (sim.State((Limb)limb) == LimbState.Planted) holding++;
+                    if (holding < 3) problems[seed] ??= $"seed {seed}, step {i}: {holding} hold";
+                }
+                if (sim.GrabCount - grabs < 10) problems[seed] ??= $"seed {seed}: only {sim.GrabCount - grabs} grabs, so the limbs hardly moved";
+            });
+            Assert.That(problems, Is.All.Null);
+        }
+
+        [Test]
+        public void ButtonPressedTooEarlyWaitsForItsTurn()
+        {
+            ClimberSimulation Moving() => Create("P1").Wait(1f).Hold(new ClimberInput { Selected = Limb.LeftHand, Move = Vector2.left }, 20);
+            ClimberSimulation sim = Moving(), still = Moving();
+            Assert.That(sim.State(Limb.LeftHand), Is.EqualTo(LimbState.Moving));
+            int waited = 0;
+            for (; sim.State(Limb.RightHand) == LimbState.Planted && waited < 100; waited++)
+            {
+                sim.Step(new ClimberInput { Selected = Limb.RightHand, Move = Vector2.up }, Dt);
+                still.Step(new ClimberInput { Selected = Limb.RightHand }, Dt);
+                // The stick already belongs to the right hand, so it must not push the hips.
+                if (sim.State(Limb.RightHand) == LimbState.Planted) Assert.That(sim.Hips, Is.EqualTo(still.Hips));
+            }
+            Assert.That(waited, Is.InRange(2, 25), "steps until the right hand starts");
+            Assert.That(sim.State(Limb.LeftHand), Is.EqualTo(LimbState.Planted));
+            Assert.That(sim.ActiveLimb, Is.EqualTo(Limb.RightHand));
+        }
+
+        /// <summary>Whoever lost a hold may still use the other limbs. Otherwise a hold out of reach would end the climb.</summary>
+        [Test]
+        public void HangingLimbDoesNotStopTheOthers()
+        {
+            ClimberSimulation sim = Create(BoardLayouts.Get("P1").Data(), 0f, new[] { 0, -1, 2, 3 }).Wait(1f);
+            Assert.That(sim.State(Limb.RightHand), Is.EqualTo(LimbState.Free));
+            sim.Step(new ClimberInput { Selected = Limb.LeftFoot, Move = Vector2.up }, Dt);
+            Assert.That(sim.State(Limb.LeftFoot), Is.EqualTo(LimbState.Moving));
+        }
+
         /// <summary>As in Cairn: the limb goes first, the body follows only when the arm is not long enough.</summary>
         [Test]
         public void HandMovesFirstAndHipsFollowWhenItIsTooFar()

@@ -9,7 +9,7 @@
 | [C1](#c1-łokieć-ucieka-w-dół) | Łokieć ucieka w dół | naprawione | 5.3, na realistycznej ręce |
 | [C2](#c2-postać-wygląda-stabilnie-a-ręka-drży) | Postać wygląda stabilnie, a ręka drży | naprawione, przyjęte przez właściciela | – |
 | [C3](#c3-drżenie-jest-za-mocne) | Drżenie jest za mocne | naprawione, przyjęte przez właściciela | 3.2 |
-| [C4](#c4-wiszenie-na-dwóch-kończynach) | Czy pozwalać na wiszenie na dwóch kończynach? | do decyzji | 3.5 |
+| [C4](#c4-wiszenie-na-dwóch-kończynach) | Czy pozwalać na wiszenie na dwóch kończynach? | na razie nie, wprowadzone 2026-12-24 | 3.5 |
 | [C5](#c5-żółty-okrąg-wygląda-jak-utrata-staminy) | Żółty okrąg wygląda jak utrata staminy | naprawione, okręgu już nie ma | 3.2 |
 | [C6](#c6-druga-noga-nie-jest-prosta) | Druga noga nie jest prosta | naprawione | – |
 | [C7](#c7-bujanie-i-brak-symetrii) | Bujanie i brak symetrii | naprawione | 3.5 |
@@ -22,7 +22,7 @@
 Poza jest poprawiona (2026-12-23, na prośbę właściciela). Liczby mówią, że teraz pokazuje ciężar. Właściciel po trzeciej próbie: „Tak wyglądają
 okej", z jedną uwagą o nogach (C11).
 
-**Czeka na właściciela:** decyzja w C4.
+**Decyzja w C4 zapadła 2026-12-24:** na razie jedna kończyna w ruchu.
 
 ## Co testowaliśmy
 
@@ -111,7 +111,7 @@ Czerwony: powód kłopotu. Zielony: chwyt, który kończyna zaraz złapie. Drże
 Poprawki są w kodzie. Wystarczy przeczytać ten plik i plan 2.7.
 
 1. **Praca nóg:** C11 poprawione w planie [2.13](../plans/etap-2/2.13-nogi-wypychaja-cialo.md), czeka na ocenę właściciela.
-2. **Decyzja właściciela:** C4, potrzebna przed 3.5.
+2. **C4 rozstrzygnięte:** jedna kończyna w ruchu. Wracamy do tego, jeśli na padzie okaże się za wolne.
 3. Gdyby drżenie znów przeszkadzało, to jedna liczba (`FeedbackMotion.ElbowTremble`).
 
 Sceny drugiej i trzeciej próby, żeby dało się je odtworzyć (x, y w metrach na ścianie, stopnie na y = 0,1):
@@ -187,7 +187,10 @@ Sceny drugiej i trzeciej próby, żeby dało się je odtworzyć (x, y w metrach 
   - **New Heights:** osobne wyślizgiwanie się kończyn myliło graczy i twórcy z niego zrezygnowali.
 - **Wniosek:** propozycja: gracz nie może sam puścić dwóch kończyn naraz. Trzeba zdecydować, czy następna ma czekać, aż poprzednia złapie. To
   spowolni bardzo szybką grę. Czy kończyna może się wyślizgnąć, rozstrzyga 3.5.
-- **Stan:** do decyzji (2026-12-22). Zachowanie Cairn dalej do sprawdzenia.
+- **Decyzja właściciela (2026-12-24):** na razie gracz nie może ruszyć drugą kończyną, zanim poprzednia złapie.
+- **Jak działa:** wciśnięty przycisk czeka i rusza sam, gdy tylko poprzednia kończyna złapie. Gracza, który naciska od razu, spowalnia to o 0,03 s na ruch
+  (ściana 25 m: 83,0 s zamiast 81,7 s). Przy waleniu w przyciski dwie kończyny w ruchu zdarzały się przez 43–94% czasu, teraz nigdy.
+- **Stan:** wprowadzone 2026-12-24, do sprawdzenia na padzie. Zachowanie Cairn dalej nieznane.
 - **Dotyczy:** dokument 02, sekcja 4 („jedna kończyna w ruchu, trzy trzymają"), sekcja 5 (tempo) i sekcja 6 (sterowanie) · dokument 01, sekcje 2 i 10 ·
   plany [2.5](../plans/etap-2/2.5-p10-drzwi-od-stodoly.md), [3.4](../plans/etap-3/3.4-tempo-i-zapas-laski.md),
   [3.5](../plans/etap-3/3.5-odpadniecie.md) i [8.1](../plans/etap-8/8.1-strzepywanie.md) · kod: `LimbControl.Select`

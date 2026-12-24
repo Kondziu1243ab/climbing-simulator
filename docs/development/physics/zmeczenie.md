@@ -66,4 +66,4 @@ Na planszach testowych i w laboratorium energię pokazuje podgląd do strojenia 
 - **Próby chwytów, póz i plansz idą bez zmęczenia** (`TestClimb.Rested`, `Ascents.Get`). Mierzą jedną rzecz naraz, a wynik nie może zależeć od tego, jak długo test czeka.
 - **Zmęczenie ma własne testy:** `FatigueTests` (wzór i oddawanie ciężaru), `TiredBoardTests` (plansze w pionie obok Pythona) i `TrialWallTests`.
   Przejście ze zmęczeniem daje `Ascents.Tired`.
-- **Główna ściana (`SpeedWall`) też idzie bez zmęczenia.** Na gładkim odcinku jest z nim za trudna i czeka na następców z planu [4.7](../../plans/etap-4/4.7-dwie-docelowe-sciany.md).
+- **Główna ściana (`SpeedWall`) też idzie bez zmęczenia.** Na gładkim odcinku jest z nim za trudna i czeka na następców z planu [4.7](../../plans/etap-4/4.7-dwie-sciany-testowe.md).

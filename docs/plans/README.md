@@ -8,7 +8,7 @@ jak działa dzisiejszy kod.
 |---|---|
 | [etap-2](etap-2/) | Siły i stabilność |
 | [etap-3](etap-3/) | Zmęczenie, tempo i upadek |
-| [etap-4](etap-4/) | Chwyty i dwie ściany (4.7 robimy po 3.8) |
+| [etap-4](etap-4/) | Chwyty i ściany (4.7 robimy po 3.8, a 4.8 po 9.1) |
 | [etap-5](etap-5/) | Grafika |
 | [etap-6](etap-6/) | Odczucia, ściany i menu |
 | [etap-7](etap-7/) | Drugi gracz i wyścig |

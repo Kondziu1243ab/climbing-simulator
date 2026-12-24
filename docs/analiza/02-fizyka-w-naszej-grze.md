@@ -158,7 +158,8 @@ Co z tego wynika:
   „Drzwi od stodoły" rosną z przewieszeniem, a przesunięcie bioder je zamyka.
 - Dwa punkty podparcia rzadko mają pełną równowagę, bo model pomija skręt dłoni i stopy na chwycie.
   Potrzebna jest tolerancja (na start `residual` ≤ 0,08), inaczej gra ukarze każdy szybki ruch.
-- Trzy dobre punkty wystarczają. Naturalny rytm to jedna kończyna w ruchu, trzy trzymają.
+- Trzy dobre punkty wystarczają. Naturalny rytm to jedna kończyna w ruchu, trzy trzymają. Od 2026-12-24 to zasada: następna czeka, aż poprzednia złapie
+  (decyzja właściciela, [C4](../concerns/2026-12-22-zagadki-czemu-pozycja-jest-zla.md)).
 
 **W kodzie** solver startuje z rozwiązania z poprzedniej klatki, więc cały krok trwa średnio 0,59 ms w edytorze. Pułapki tego startu opisują
 [siły i równowaga](../development/physics/sily-i-rownowaga.md#pułapki).

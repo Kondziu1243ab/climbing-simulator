@@ -12,6 +12,8 @@ Kod: `LimbControl`, wspólne dane w `ClimberBody` i `LimbData`. Sterowanie na pa
 ## Od przycisku do chwytu
 
 1. **Przycisk** odrywa kończynę. Ostatniego chwytu puścić się nie da, dopóki nie ma upadku (plan 3.5).
+   **Jedna kończyna naraz** (`OnTheWay`): gdy poprzednia jest jeszcze w drodze do chwytu, wciśnięty przycisk czeka i rusza sam, zwykle po 0,03 s.
+   Gałka w tym czasie nie rusza biodrami. Kończyna, która zwisa, nie blokuje pozostałych.
 2. **Gałka** przesuwa celownik (`Aim`) z prędkością 1,3 m/s. Celownik może wyprzedzić kończynę o 25 cm, gdy ciało musi za nią pójść.
 3. **Magnes** wybiera kandydata do 12 cm od celownika **albo od samej kończyny**. Wygrywa bliższy, a przy podobnej odległości lepiej ustawiony.
    Chwyt poza zasięgiem to `OutOfReach`.

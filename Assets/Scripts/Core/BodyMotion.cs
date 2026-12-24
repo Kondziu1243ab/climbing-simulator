@@ -53,7 +53,7 @@ namespace ClimbingSim.Core
             TurnBody(instability, dt);
 
             Vector3 target = planner.Plan - body.Up * Mathf.Min(tuning.sag * strain * strain, SpareReach());
-            if (body.ActiveLimb < 0 && tuning.hipStick)
+            if (body.ActiveLimb < 0 && !input.Selected.HasValue && tuning.hipStick)
                 target += new Vector3(input.Move.x, input.Move.y, 0f) * tuning.hipRange;
             foreach (LimbData limb in body.Limbs)
                 if (limb.State == LimbState.Placing) target = StayWithTheHold(limb, target);

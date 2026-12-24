@@ -26,11 +26,16 @@ namespace ClimbingSim.Core
 
         public LimbControl(ClimberBody body) => this.body = body;
 
+        /// <summary>
+        /// One limb at a time (concern C4): the next one waits until the one before holds. The player may press its button early,
+        /// it starts on its own in the right moment. A limb that hangs free does not stop the others, or there would be no way back.
+        /// </summary>
         public void Select(Limb? selected)
         {
             int next = selected.HasValue ? (int)selected.Value : -1;
             if (next == body.ActiveLimb) return;
             if (body.ActiveLimb >= 0) Release();
+            if (OnTheWay(next)) return;
             // The last grip stays: falling comes in plan 3.5.
             if (next < 0 || (body.PlantedMask & ~(1 << next)) == 0) return;
             LimbData limb = body.Limbs[next];
@@ -42,6 +47,13 @@ namespace ClimbingSim.Core
             // The others need a moment to take over this load, so the body drops and swings.
             if (limb.State == LimbState.Planted) body.MissingForce += limb.Force;
             limb.State = LimbState.Moving;
+        }
+
+        bool OnTheWay(int except)
+        {
+            foreach (LimbData limb in body.Limbs)
+                if ((int)limb.Id != except && limb.State == LimbState.Placing) return true;
+            return false;
         }
 
         void Release()

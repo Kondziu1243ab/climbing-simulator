@@ -5,8 +5,8 @@ i dlaczego**, żeby nie wracać do tych samych pytań.
 
 | Data | Temat | Dotyczy planu |
 |---|---|---|
-| 2026-12-22 | [Zagadki: czy widać, czemu pozycja jest zła](2026-12-22-zagadki-czemu-pozycja-jest-zla.md) (oceniona 2026-12-23: drżenie dobre, praca nóg poprawiona, C11 czeka na ocenę) | [2.7](../plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md), [2.13](../plans/etap-2/2.13-nogi-wypychaja-cialo.md) |
-| 2026-12-23 | [Schemat ruchów i zbyt idealny gracz](2026-12-23-schemat-i-bledy-gracza.md) (C13 naprawione 2026-12-24, potknięcia w 3.11) | [4.6](../plans/etap-4/4.6-lista-scian-i-wirtualny-gracz.md), [4.7](../plans/etap-4/4.7-dwie-docelowe-sciany.md), [3.11](../plans/etap-3/3.11-finalny-test-fizyki.md) |
+| 2026-12-22 | [Zagadki: czy widać, czemu pozycja jest zła](2026-12-22-zagadki-czemu-pozycja-jest-zla.md) (oceniona 2026-12-23: drżenie dobre, praca nóg poprawiona, C4 rozstrzygnięte 2026-12-24, C11 czeka na ocenę) | [2.7](../plans/etap-2/2.7-widac-czemu-pozycja-jest-zla.md), [2.13](../plans/etap-2/2.13-nogi-wypychaja-cialo.md) |
+| 2026-12-23 | [Schemat ruchów i zbyt idealny gracz](2026-12-23-schemat-i-bledy-gracza.md) (C13 naprawione 2026-12-24, potknięcia w 3.11) | [4.6](../plans/etap-4/4.6-lista-scian-i-wirtualny-gracz.md), [4.7](../plans/etap-4/4.7-dwie-sciany-testowe.md), [3.11](../plans/etap-3/3.11-finalny-test-fizyki.md) |
 
 ## Jak zapisywać
 

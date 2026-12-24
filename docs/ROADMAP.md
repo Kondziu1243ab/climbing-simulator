@@ -5,7 +5,7 @@ są w [docs/analiza](analiza/README.md).
 
 ## Teraz
 
-**Etap 3: zmęczenie, tempo i upadek.** Chwyty (4.1–4.6) są skończone, a dwie docelowe ściany (4.7) robimy po 3.8. Z etapu 2 zostały 2.8 i 2.9 (test na padzie).
+**Etap 3: zmęczenie, tempo i upadek.** Chwyty (4.1–4.6) są skończone, a duże ściany (4.7 i 4.8) robimy po 3.8. Z etapu 2 zostały 2.8 i 2.9 (test na padzie).
 
 **Główny tryb** (decyzja właściciela z 2026-12-22): pionowa ściana na czas, jak na zawodach. Zawodnik pnie się prosto w górę, a zegar zatrzymuje
 dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa 2–5 minut. Trasy techniczne, nie na szybkość, to faza 2 (etap 8).
@@ -14,9 +14,9 @@ dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa
 
 1. ✅ **Chwyty** grupa po grupie (4.2–4.5) i mały refaktor pod nowe ściany i gracza, który się myli (4.6).
 2. **Zmęczenie, potknięcie, upadek i lina** na prowizorycznej ścianie prób (3.10, potem 3.1–3.8).
-3. **Dwie docelowe ściany:** research, układ i ocena wyglądu (4.7). Od razu z odpoczynkami i trudnością pod zmęczenie.
-4. **Pełne przejście i finalny test fizyki** na obu ścianach, z błędami gracza (3.9, 3.11).
-5. **Grywalność** (etap 9): połowa to symulacje, połowa testy właściciela na padzie.
+3. **Dwie ściany testowe** według wizji agenta, bez researchu (4.7). Sprawdzamy na nich fizykę, mechaniki i grywalność, a po drodze dostrajamy fizykę.
+4. **Pełne przejście i finalny test fizyki** na obu ścianach testowych, z błędami gracza (3.9, 3.11), i symulacje rywalizacji (9.1).
+5. **Dwie docelowe ściany:** dopiero teraz research prawdziwych ścianek (4.8). Potem druga połowa **grywalności**: testy właściciela na padzie (9.2).
 6. Grafika → dźwięk i menu → drugi gracz → faza 2.
 
 Chwyty są przed zmęczeniem (decyzja z 2026-12-23): zmęczenie liczy się względem siły chwytu, a prawdziwe chwyty sprawdzą sylwetkę, zanim dojdzie reszta.
@@ -42,7 +42,7 @@ sprawia frajdę. Do czasu zakupu pada można grać na klawiaturze (U I J K + WSA
 | 0 | Research i model fizyki | ✅ |
 | 1 | Unity, szkielet i ruch kończyn | ✅ |
 | 2 | Siły i stabilność | 🔵 |
-| 4 | Chwyty i dwie ściany (4.7 po 3.8) | 🔵 |
+| 4 | Chwyty i ściany (4.7 po 3.8, 4.8 po 9.1) | 🔵 |
 | 3 | Zmęczenie, tempo i upadek | 🔵 |
 | 9 | Grywalność (przed etapem 5) | ⚪ |
 | 5 | Grafika | ⚪ |
@@ -106,7 +106,7 @@ Podpunkt 2.9 czeka na pada (najlepiej zaraz po 3.7), a 2.8 może poczekać. Oba 
 
 **Gotowe, gdy:** testy C# dają wyniki modelu, główny tryb da się przejść od startu do mety, a gracz bez tłumaczenia widzi, czemu pozycja jest zła.
 
-### 4. Chwyty i dwie ściany
+### 4. Chwyty i ściany
 
 - [x] [4.1](plans/etap-4/4.1-research-chwytow.md) Research: wszystkie chwyty siłowniane i zatwierdzona lista
 - [x] [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) Specyfikacja fizyczna i model w Pythonie
@@ -114,7 +114,8 @@ Podpunkt 2.9 czeka na pada (najlepiej zaraz po 3.7), a 2.8 może poczekać. Oba 
 - [x] [4.4](plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md) Dłoń i stopa na chwycie
 - [x] [4.5](plans/etap-4/4.5-poligon-chwytow.md) Poligon: laboratorium i próby każdego chwytu
 - [x] [4.6](plans/etap-4/4.6-lista-scian-i-wirtualny-gracz.md) Refaktor: lista ścian i jeden wirtualny gracz
-- [ ] 4.7 Dwie docelowe ściany: robimy po 3.8, więc stoją na liście etapu 3
+- [ ] 4.7 Dwie ściany testowe: robimy po 3.8, więc stoją na liście etapu 3
+- [ ] 4.8 Dwie docelowe ściany: robimy po 9.1, więc stoją na liście etapu 9
 
 Po zatwierdzeniu listy 4.2–4.4 robimy **grupa po grupie**, z nagraniem do oceny po każdej. Grupy 1–4 zrobione 2026-12-23, grupy 5 i 6 2026-12-24, [wyniki](plans/etap-4/4.5-poligon-chwytow.md#wyniki-grup).
 
@@ -131,7 +132,7 @@ Czy różnicę między chwytami czuć w ręku, sprawdzi pad.
 - [ ] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku
 - [ ] [3.7](plans/etap-3/3.7-lina-i-powrot.md) Lina: zatrzymanie i powrót na ścianę
 - [ ] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze w pionie i strojenie całości
-- [ ] [4.7](plans/etap-4/4.7-dwie-docelowe-sciany.md) Dwie docelowe ściany (z etapu 4)
+- [ ] [4.7](plans/etap-4/4.7-dwie-sciany-testowe.md) Dwie ściany testowe (z etapu 4)
 - [ ] [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) Pełne przejście dla jednego gracza
 - [ ] [3.11](plans/etap-3/3.11-finalny-test-fizyki.md) Finalny test fizyki na dwóch ścianach
 
@@ -143,6 +144,7 @@ obie ściany od startu do mety w 2–5 minut.
 Połowa to symulacje, połowa testy właściciela.
 
 - [ ] [9.1](plans/etap-9/9.1-symulacje-rywalizacji.md) Symulacje: czy wyścig jest ciekawy
+- [ ] [4.8](plans/etap-4/4.8-dwie-docelowe-sciany.md) Dwie docelowe ściany: research, układ i ocena wyglądu (z etapu 4)
 - [ ] [9.2](plans/etap-9/9.2-testy-wlasciciela.md) Testy właściciela na padzie
 
 **Gotowe, gdy:** lepszy gracz zwykle wygrywa, błąd kosztuje, a właściciel sam z siebie próbuje poprawić swój czas.
@@ -203,7 +205,6 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 
 | Pytanie | Nasza propozycja | Potrzebne przed |
 |---|---|---|
-| Czy gracz może mieć w ruchu dwie kończyny naraz? | Nie, następna czeka, aż poprzednia złapie | [3.5](plans/etap-3/3.5-odpadniecie.md) |
 | Czy zostają biodra pod gałką? | Rozstrzyga test na padzie. W symulacji nie pomagają, bo automat robi to sam | [2.9](plans/etap-2/2.9-test-na-padzie.md) |
 | Dokąd cofa upadek? | Na ostatni dobry komplet chwytów, 1–2 m niżej | [3.7](plans/etap-3/3.7-lina-i-powrot.md) |
 | Nazwa gry i firmy | – | [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) |
@@ -256,6 +257,8 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 | 2026-12-23 | Potknięcia i upadki przy szybkim tempie są częścią rywalizacji, więc wirtualny gracz ma umieć się mylić. |
 | 2026-12-24 | Grupy 4 (oblaki), 5 (dziurki) i 6 (ściskacze) chwytów ocenione dobrze. |
 | 2026-12-24 | Zmęczenie, potknięcia i upadki przed dwiema docelowymi ścianami, na prowizorycznej ścianie skrojonej pod te mechaniki. Zmienia to kolejność z 2026-12-23. |
+| 2026-12-24 | Na razie jedna kończyna w ruchu: następna czeka, aż poprzednia złapie chwyt ([C4](concerns/2026-12-22-zagadki-czemu-pozycja-jest-zla.md)). |
+| 2026-12-24 | Najpierw dwie ściany testowe według wizji agenta (4.7): fizyka, mechaniki i grywalność. Research prawdziwych ścianek i docelowe ściany dopiero potem (4.8). |
 
 ## Jak aktualizować
 

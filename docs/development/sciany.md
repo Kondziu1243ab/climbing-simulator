@@ -37,4 +37,4 @@ najwolniejsza rzecz w testach. Nowe ściany dostaną je w planie [3.11](../plans
 - **`Rest`:** ile sekund wirtualny gracz stoi przed następnym ruchem. Człowiek sam decyduje, gdzie odpocząć.
 
 Stopnie same omijają chwyty z niższych rzędów. Rzędy to dziś jedyny sposób układania. Pojedyncze chwyty i odcinki z wyborem drogi dojdą
-w planie [4.7](../plans/etap-4/4.7-dwie-docelowe-sciany.md).
+w planie [4.7](../plans/etap-4/4.7-dwie-sciany-testowe.md).
