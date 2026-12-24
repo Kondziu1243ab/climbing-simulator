@@ -97,7 +97,7 @@ To porównanie z grubsza: tamte drogi są trudniejsze i przewieszone, a nasza pi
 | 2 | [Pojedynek](prowadzenie.md) | rytm łatwo – trudno – oddech i ostatni trudny ruch tuż pod metą | prawdziwy wyścig dwojga w podobnym czasie. Wynik jest otwarty do końca |
 | 3 | [Rozrywkowe](rozrywkowe.md) | jeden odcinek = jeden pomysł, który widać z daleka | różnorodność i zabawa także dla kogoś, kto się nie wspina |
 | 4 | [Bardzo wysokie](wysokie-sciany.md) | półki na oddech, międzyczasy, powrót na początek odcinka po upadku | gracz wie, gdzie jest i ile stracił. Pasuje do [3.7](../plans/etap-3/3.7-lina-i-powrot.md) |
-| 5 | [Na czas](na-czas.md) | sygnał startu, falstart, przycisk na szczycie, niezmienny układ i rekordy | emocje bez tłumaczenia. Sam układ wymaga skoków, których nie mamy |
+| 5 | [Na czas](na-czas.md) | sygnał startu, przycisk na szczycie, niezmienny układ i rekordy | emocje bez tłumaczenia. Sam układ wymaga skoków, których nie mamy |
 | 6 | [Spray wall](spray-wall.md) i [systemowe](sciany-systemowe.md) | jeden odcinek z wyborem drogi, trudniejsza droga podświetlona | ryzyko z wyboru, a nie z przypadku |
 
 **Co z tego wynika:** trzy ściany, od której zacząć i próba w modelu są w [propozycji ścian](propozycja-scian.md).

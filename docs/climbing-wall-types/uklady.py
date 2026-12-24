@@ -43,15 +43,34 @@ SWING = [("RH", "MiniJug", .35, .45, 0), ("LH", "Side", -.4, .35, 150), ("RH", "
          ("RH", "MiniJug", .15, .45, 0), ("LH", "MiniJug", -.25, .4, 0)]
 
 
-def zigzag(bold):
-    way = ("Skrot", "Foothold", hands(["SmallEdge", "Edge"] * 3 + ["SmallEdge", "MiniJug"], [.25, -.25] * 4, 4.8), 0) if bold else \
-          ("Trawers", "Foothold", hands(["Edge", "Edge", "MiniJug"], [.4, .05, .6, .25, .7, .3, .5, -.05, .25, -.25, .2, -.25], 4.8), 0)
-    return [("Rozbieg", "Foothold", hands(["Jug"], [.3, -.3, .35, -.15, .6, .1, .6, 0], 4.0), 0),
-            ("Bujanka", "Foothold", SWING, 0),
-            shelf("Polka", 6),
-            ("Dalekie siegi", "Foothold", hands(["Jug"], [.3, -.3] * 4, 4.8), 0),
-            way,
-            ("Sprint", "Foothold", hands(["Jug", "Jug", "MiniJug", "MiniJug"], [.25, -.25] * 5, 4.9), 0)]
+# Linia prawdziwej drogi na czas (na-czas.md): wysokosc duzych chwytow i odchylenie od srodka toru, w metrach. Odczytane z mapy co 0,5 m.
+SPEED_ROUTE = [(1.5, .75), (2.5, 0), (3.5, -.75), (4, -.25), (4.5, .25), (5.5, -.25), (6, .25), (7, .5), (7.5, -.5), (8, -.25), (8.5, -.75),
+               (9.5, -.25), (10, -.75), (10.5, -.38), (11.5, -1.25), (12, 0), (12.5, .5), (13, -.25), (14.8, 0)]
+
+
+def line(y):
+    """Srodek ciala na wysokosci y: linia prawdziwej drogi rozciagnieta na nasza sciane, wygladzona."""
+    top, bottom = SPEED_ROUTE[-1][0], SPEED_ROUTE[0][0]
+    real = bottom + (y - FIRST_HANDS) / (BUTTON - FIRST_HANDS) * (top - bottom)
+    near = [(math.exp(-((real - h) / .5) ** 2), x) for h, x in SPEED_ROUTE]
+    fade = min(1, (y - FIRST_HANDS) / 6)    # start jest na srodku
+    return .8 * fade * sum(w * x for w, x in near) / sum(w for w, _ in near)
+
+
+def speed(bold):
+    """Same duze chwyty, bez polek. Reka co 0,5 m, a skrot omija najwiekszy luk prosto w gore co 0,58 m."""
+    out, y, i = [], FIRST_HANDS, 0
+    for name, count, rise in (("Start", 10, .5), ("Srodek", 16, .5), ("Skrot" if bold else "Luk", 8 if bold else 10, .58 if bold else .464),
+                              ("Finisz", 10, .536)):
+        holds, base = [], y
+        for k in range(count):
+            y = round(base + rise * (k + 1), 2)
+            x = (.2 if name == "Skrot" else line(y)) + (.2 if i % 2 == 0 else -.2)
+            holds.append((("RH", "LH")[i % 2], "MiniJug" if name == "Skrot" or k % 4 > 1 else "Jug", round(x, 2),
+                          round(y - (round(base + rise * k, 2) if k else base), 2), 0))
+            i += 1
+        out.append((name, "Foothold", holds, 0))
+    return out
 
 
 def waves(_):
@@ -85,7 +104,7 @@ def dam(bold):
             ("Ostatnia decyzja: " + ("prosto" if bold else "lukiem"), "Foothold", last, 0)]
 
 
-WALLS = {"1A Zygzak, trawers": zigzag(False), "1B Zygzak, skrot": zigzag(True), "2 Trzy fale": waves(False),
+WALLS = {"1A Sprint, caly luk": speed(False), "1B Sprint, skrot": speed(True), "2 Trzy fale": waves(False),
          "3A Zapora, droga bezpieczna": dam(False), "3B Zapora, droga smiala": dam(True)}
 
 
