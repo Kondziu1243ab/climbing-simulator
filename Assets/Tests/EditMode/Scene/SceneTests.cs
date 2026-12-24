@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 namespace ClimbingSim.Core.Tests
 {
-    /// <summary>The scenes are built copies of BoardLayouts and SpeedWall. An old copy would play differently from the tested boards.</summary>
+    /// <summary>The scenes are built copies of the layouts in Core. An old copy would play differently from the tested boards.</summary>
     [Category(Group.Scene)]
     public class SceneTests
     {
@@ -19,8 +19,18 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void HoldLabSceneMatchesTheCatalogue() => AssertBoards("HoldLab", HoldLab.Boards);
 
+        static IEnumerable<string> WallNames => Walls.All.Select(wall => wall.Name);
+
+        [TestCaseSource(nameof(WallNames))]
+        public void SceneOfAWallMatchesItsLayout(string name) => AssertBoards(name, new[] { Walls.Get(name) });
+
+        /// <summary>The game starts with the first scene. A wall that is not on this list would be missing in a finished game.</summary>
         [Test]
-        public void SpeedWallSceneMatchesTheLayout() => AssertBoards("SpeedWall", new[] { SpeedWall.Layout });
+        public void GameHasEveryWallAndStartsWithTheFirst()
+        {
+            string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
+            Assert.That(scenes.Take(Walls.All.Count), Is.EqualTo(WallNames.Select(name => $"Assets/Scenes/{name}.unity")), "run Climbing > Rebuild Walls");
+        }
 
         static void AssertBoards(string name, IReadOnlyList<BoardLayout> layouts)
         {

@@ -1,10 +1,11 @@
 # Dokumentacja techniczna
 
-Opisuje **jak działa dzisiejszy kod i co już naprawiliśmy**. Zajrzyj tu, zanim zmienisz fizykę albo chwyty.
+Opisuje **jak działa dzisiejszy kod i co już naprawiliśmy**. Zajrzyj tu, zanim zmienisz fizykę, chwyty albo ściany.
 
 | Katalog | Co zawiera |
 |---|---|
 | [physics/](physics/README.md) | Jak symulacja liczy pozę, siły i sygnały, jak to testować i dziennik poprawek |
+| [sciany.md](sciany.md) | Ściany głównego trybu: jak dodać nową i co powstaje samo |
 | [chwyty/](chwyty/README.md) | Katalog chwytów: karta każdego typu, jego liczby i wyniki prób |
 
 ## Co gdzie pisać

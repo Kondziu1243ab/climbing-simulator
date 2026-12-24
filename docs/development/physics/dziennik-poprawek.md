@@ -74,6 +74,7 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Plansze wyglądały na łatwiejsze, niż są ([2.4](../../plans/etap-2/2.4-p3-stopy-na-tarcie.md)) | automat puszczał przycisk od razu | `airTime`: ręka 0,6–1 s w powietrzu, jak u człowieka |
 | Suwaki i kod mówiły co innego (2.1) | scena miała własną kopię parametrów | parametry tylko w `ClimberTuning` |
 | Refaktor zmienił 5 z 52 przebiegów ([2.11](../../plans/etap-2/2.11-porzadki-w-kodzie.md)) | wynik zależał od ostatniej cyfry | wzorzec co do bitu przed każdym refaktorem |
+| Wirtualny gracz w Play Mode zaliczał same pudła ([4.6](../../plans/etap-4/4.6-lista-scian-i-wirtualny-gracz.md)) | oceniał ruch, zanim puszczenie przycisku doszło przez pad do gry | czeka, aż gra puści kończynę (`InputThatComesLateIsNotAMiss`) |
 | Pomiar „kucak jest rzadki" był fałszywy (2.7, C6) | sprawdzony na sztucznej scenie | mierzymy na głównej ścianie |
 
 ## Sprawdzone i odrzucone

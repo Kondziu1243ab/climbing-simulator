@@ -114,6 +114,7 @@ namespace ClimbingSim.Game
                     ? $"{LimbNames[i]}: siła {sim.Force(limb).magnitude:F2} BW, wykorzystanie {sim.Use(limb):P0}, jakość {sim.Quality(limb):F2}"
                     : LimbNames[i] + (sim.State(limb) == LimbState.Free ? ": wolna" : ": w ruchu"));
             }
+            GUILayout.Label("Pod celem: " + Aimed(sim));
             GUILayout.Label($"Brak równowagi {sim.Residual:F3}   Brak zapasu {sim.Wobble:F3}"
                 + $"   Obrót {sim.Turn:F0}°"
                 + (sim.Residual > t.residualTolerance ? "   NIESTABILNIE" : ""));
@@ -161,6 +162,16 @@ namespace ClimbingSim.Game
             if (GUILayout.Button("Skopiuj wartości do schowka")) GUIUtility.systemCopyBuffer = JsonUtility.ToJson(t, true);
             GUILayout.EndScrollView();
             GUILayout.EndArea();
+        }
+
+        string Aimed(ClimberSimulation sim)
+        {
+            int hold = sim.Candidate >= 0 ? sim.Candidate : sim.OutOfReach;
+            if (hold < 0) return "nic";
+            HoldType type = climber.Board.Holds[hold].Type;
+            string name = HoldCatalog.Get((HoldKind)System.Enum.Parse(typeof(HoldKind), type.name)).Name;
+            return $"{name}, dłoń {type.handCapacity:F2} BW, stopa {type.footCapacity:F2} BW, tarcie {type.friction:F2}"
+                + (sim.Candidate >= 0 ? $", jakość {sim.CandidateQuality:F2}" : ", poza zasięgiem");
         }
 
         static void Header(string text) => GUILayout.Label("<b>" + text + "</b>", new GUIStyle(GUI.skin.label) { richText = true });

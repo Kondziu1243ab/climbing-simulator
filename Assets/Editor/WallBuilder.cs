@@ -9,22 +9,28 @@ using static ClimbingSim.Editor.SceneKit;
 
 namespace ClimbingSim.Editor
 {
-    /// <summary>Builds the scene of the main mode from SpeedWall: one wall, one climber, the clock.</summary>
-    public static class SpeedWallBuilder
+    /// <summary>Builds a scene for every wall of the main mode: one wall, one climber, the clock.</summary>
+    public static class WallBuilder
     {
         static readonly Vector2 BottomLeft = Vector2.zero, BottomRight = Vector2.right, Left = new Vector2(0f, 0.5f), TopLeft = Vector2.up;
         static readonly Color White = new Color(0.96f, 0.96f, 0.93f), Accent = new Color(0.98f, 0.80f, 0.25f);
 
-        [MenuItem("Climbing/Rebuild Speed Wall")]
+        [MenuItem("Climbing/Rebuild Walls")]
         static void BuildFromMenu()
         {
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) Build();
         }
 
+        /// <summary>All walls. The first one stays open, because the game starts with it.</summary>
         public static void Build()
         {
-            var scene = new ClimbingScene(ClimbingScene.SpeedWallPath);
-            Board board = BoardBuilder.Build(SpeedWall.Layout, 0f, scene);
+            for (int i = Walls.All.Count - 1; i >= 0; i--) Build(Walls.All[i]);
+        }
+
+        static void Build(BoardLayout wall)
+        {
+            var scene = new ClimbingScene(ClimbingScene.PathOf(wall.Name));
+            Board board = BoardBuilder.Build(wall, 0f, scene);
             Box("Ground", null, new Vector3(0f, -0.05f, 0f), new Vector3(24f, 0.1f, 14f), scene.Ground).isStatic = true;
 
             Climber climber = scene.AddClimber(new Object[] { board });

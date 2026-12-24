@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace ClimbingSim.Core.Tests
 {
-    /// <summary>Every board from BoardLayouts, climbed by AutoClimber without fatigue. All tests read the same recorded climbs.</summary>
+    /// <summary>Every board from BoardLayouts, climbed by the steady VirtualPlayer without fatigue. All tests read the same recorded climbs.</summary>
     [Category(Group.Boards)]
     public class BoardTests
     {
@@ -27,7 +27,7 @@ namespace ClimbingSim.Core.Tests
         {
             foreach (Tempo tempo in new[] { Tempo.Calm, Tempo.LaterStart })
             {
-                AutoClimberReport report = Ascents.Get(name, tempo).Report;
+                VirtualPlayerReport report = Ascents.Get(name, tempo).Report;
                 Assert.That(report.ReachedTop, Is.EqualTo(!BoardLayouts.Get(name).Impossible), $"{tempo.Name}: {report}");
             }
         }
@@ -35,7 +35,7 @@ namespace ClimbingSim.Core.Tests
         [TestCaseSource(nameof(Names))]
         public void BoardCanBeClimbedWithASecondInTheAir(string name)
         {
-            AutoClimberReport report = Ascents.Get(name, Tempo.SlowHand).Report;
+            VirtualPlayerReport report = Ascents.Get(name, Tempo.SlowHand).Report;
             Assert.That(report.ReachedTop, Is.EqualTo(!BoardLayouts.Get(name).Impossible), report.ToString());
         }
 
@@ -95,11 +95,11 @@ namespace ClimbingSim.Core.Tests
             Assert.That(new Ascent(BoardLayouts.Get(name), Tempo.Calm).Fingerprint, Is.EqualTo(Ascents.Get(name, Tempo.Calm).Fingerprint));
 
         [Test]
-        public void AutoClimberReportsAHoldOutOfReach()
+        public void HoldOutOfReachIsReported()
         {
             BoardLayout board = BoardLayouts.Get("P9");
             var handFirst = new BoardLayout("test", "", 0f, board.Holds, new[] { board.Moves[2] });
-            AutoClimberReport report = AutoClimber.Climb(handFirst);
+            VirtualPlayerReport report = VirtualPlayer.Climb(handFirst);
             Assert.That(report.ReachedTop, Is.False);
             Assert.That(report.FirstMiss, Is.EqualTo(0));
         }

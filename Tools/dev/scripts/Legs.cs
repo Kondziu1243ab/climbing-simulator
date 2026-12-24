@@ -68,7 +68,7 @@ public static class Legs
         var before = new LimbState[4];
         var knees = new List<float>();
         int steps = 0, deep = 0, bentStep = 0, footMoves = 0;
-        AutoClimberReport report = AutoClimber.Climb(wall, tuning, pace: 0f, airTime: air, watch: sim =>
+        VirtualPlayerReport report = VirtualPlayer.Climb(wall, new PlayerStyle { Pace = 0f, AirTime = air }, tuning, watch: sim =>
         {
             steps++;
             float left = Knee(sim, Limb.LeftFoot), right = Knee(sim, Limb.RightFoot);

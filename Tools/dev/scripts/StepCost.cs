@@ -10,7 +10,7 @@ public static class StepCost
         BoardLayout wall = SpeedWall.Layout;
         var holds = wall.Data();
         var sim = new ClimberSimulation(holds, wall.Start, wall.Up, new ClimberTuning());
-        var climber = new AutoClimber(holds, wall.Moves, 0f, airTime: 0.6f);
+        var climber = new VirtualPlayer(holds, wall.Moves, new PlayerStyle { Pace = 0f, AirTime = 0.6f });
         var times = new System.Collections.Generic.List<double>();
         var watch = new Stopwatch();
         while (!climber.Done && times.Count < 40000)

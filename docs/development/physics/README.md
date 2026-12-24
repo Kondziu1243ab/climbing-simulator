@@ -29,14 +29,15 @@ Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Ob
 | `BodyModel`, `SkeletonPose` | wymiary i kości, IK, limity stawów |
 | `EffortSolver` | sam rachunek sił, port `effort_solver.py` |
 | `GripQuality` | jak dobrze ustawienie ciała pasuje do chwytu |
-| `HoldCatalog`, `BoardLayouts`, `SpeedWall` | chwyty, plansze testowe, główna ściana |
-| `AutoClimber` | automatyczny gracz do pomiarów. Używa tego samego wejścia co człowiek |
+| `HoldCatalog`, `BoardLayouts` | chwyty i plansze testowe |
+| `Walls`, `Route`, `SpeedWall` | [ściany głównego trybu](../sciany.md): lista, układanie rzędów, dzisiejsza ściana |
+| `VirtualPlayer`, `PlayerStyle` | [jeden wirtualny gracz](jak-testowac.md#wirtualny-gracz) do testów, pomiarów i nagrań. Używa tego samego wejścia co człowiek |
 
 ## Zasady, których pilnuje kod
 
 - **Dłoń gracza reaguje od razu.** Wygładzamy tylko resztę ciała.
 - **Każdy ruch ciała płacą chwyty.** Bez tego postać lewituje.
-- **Jedna przyczyna odpadnięcia:** brak równowagi ponad tolerancją dłużej niż zapas łaski. Dziś mierzy to automat, a samo spadanie dojdzie w planie 3.5.
+- **Jedna przyczyna odpadnięcia:** brak równowagi ponad tolerancją dłużej niż zapas łaski. Dziś mierzy to wirtualny gracz, a samo spadanie dojdzie w planie 3.5.
 - **Trzech miar nie mieszamy:** `use` to drżenie, `residual` brak równowagi teraz, `wobble` brak zapasu.
 
 Uzasadnienia są w [dokumencie 02](../../analiza/02-fizyka-w-naszej-grze.md). Testy i narzędzia: [jak testować](jak-testowac.md).

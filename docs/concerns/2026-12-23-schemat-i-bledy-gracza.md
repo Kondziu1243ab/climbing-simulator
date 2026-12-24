@@ -5,7 +5,7 @@ Dwie uwagi właściciela po nagraniu grupy 2 chwytów.
 | Nr | Wątpliwość | Stan | Plan |
 |---|---|---|---|
 | [C12](#c12-postać-idzie-zawsze-tym-samym-schematem) | Postać idzie zawsze tym samym schematem | wyjaśnione 2026-12-23 | 4.7 |
-| [C13](#c13-czy-wirtualny-gracz-jest-zbyt-idealny) | Czy wirtualny gracz jest zbyt idealny? | otwarte 2026-12-23 | 4.6, 3.11 |
+| [C13](#c13-czy-wirtualny-gracz-jest-zbyt-idealny) | Czy wirtualny gracz jest zbyt idealny? | naprawione 2026-12-24: umie się mylić. Potknięcia sprawdzi 3.11 | 4.6, 3.11 |
 
 ## C12. Postać idzie zawsze tym samym schematem
 
@@ -31,7 +31,7 @@ Tylko daleki sięg wymaga obu stóp najpierw, i tak miało być.
 
 ## C13. Czy wirtualny gracz jest zbyt idealny?
 
-**Tak, błędów dotąd nie było.** Ośmiu graczy z `VirtualPlayer` ma różną pewność ręki i tempo, a testy sprawdzają też losowe wejście. Nikt jednak nie bierze
+**Tak, błędów dotąd nie było.** Ośmiu graczy z pomiarów ma różną pewność ręki i tempo, a testy sprawdzają też losowe wejście. Nikt jednak nie bierze
 złego chwytu, nie puszcza za wcześnie i nie waha się w złej pozycji. Upadków w grze jeszcze nie ma.
 
 Próba z doklejonym zmęczeniem (wzór z `fatigue_model.py`, bez świeżego chwytu z 3.4) na głównej ścianie:
@@ -43,3 +43,7 @@ Próba z doklejonym zmęczeniem (wzór z `fatigue_model.py`, bez świeżego chwy
 | ze stopniami na tym odcinku | losowa kolejność, dwóch graczy | jeden odpada, zaraz za dalekim sięganiem |
 
 **Wniosek.** Pośpiech się dziś opłaca, a potknięcia same się nie pojawią. Gracz z błędami powstanie w 4.6, a sprawdzian na obu ścianach jest w 3.11.
+
+**Stan 2026-12-24.** Gracz z błędami jest gotowy ([4.6](../plans/etap-4/4.6-lista-scian-i-wirtualny-gracz.md#wynik-2026-12-24)): bierze zły chwyt, puszcza za wcześnie,
+waha się i zmienia kolejność. Na głównej ścianie ośmiu graczy zrobiło po 32–50 błędów i każdy doszedł do mety, 14–61% wolniej. Bez zmęczenia i upadków
+błąd kosztuje więc tylko czas. Potknięcia i spadanie dojdą w etapie 3.

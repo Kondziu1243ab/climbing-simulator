@@ -33,16 +33,16 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
 - `docs/analiza/`: research i decyzje projektowe, spis w `docs/analiza/README.md`. Nowe analizy trafiają tutaj.
 - `docs/analiza/modele/`: modele fizyki w Pythonie z testami, wzorce do portu na C#. Po każdej zmianie uruchom wszystkie trzy.
 - Projekt Unity 6000.7.1f1 (URP) leży w katalogu głównym repo:
-  - `Assets/Scripts/Core/`: solver sił, szkielet, symulacja wspinacza, plansze i `AutoClimber`, bez `MonoBehaviour`.
+  - `Assets/Scripts/Core/`: solver sił, szkielet, symulacja wspinacza, plansze i `VirtualPlayer`, bez `MonoBehaviour`.
     `ClimberSimulation` ustala tylko kolejność kroku. Praca jest w częściach: `LimbControl` (kończyny i chwytanie), `HipPlanner` (plan bioder),
     `BodyMotion` (ciężar i poza), `Balance` (siły). Wspólny stan trzyma `ClimberBody`. Nową rzecz dodaj do właściwej części.
     `ClimberFeedback` liczy sygnały dla gracza (drżenie, ślizganie, kołysanie). Obraz, dźwięk i wibracje tylko je czytają.
-    Główny tryb: `SpeedWall` (układ ściany) i `Run` (odliczanie, zegar, meta), jedyny właściciel stanu biegu.
+    Główny tryb: `Walls` (lista ścian, [jak dodać nową](docs/development/sciany.md)) i `Run` (odliczanie, zegar, meta), jedyny właściciel stanu biegu.
     `HoldCatalog` to jedyna tabela chwytów w kodzie, a `HoldLab` buduje z niej planszę prób dla każdego chwytu.
   - `Assets/Scripts/Game/`: pad, chwyty, widok z kapsuł, kamera, główny tryb (`SpeedRun`, `RunHud`), podgląd do strojenia.
   - `Assets/Scenes/`: `SpeedWall` to gra (główny tryb), a `TestBoards` i `HoldLab` (jedna plansza na chwyt) służą do strojenia.
-  - `Assets/Editor/`: budowanie scen z kodu. `SpeedWallBuilder` i `TestBoardsBuilder` (menu *Climbing → Rebuild …*) korzystają ze wspólnych
-    `ClimbingScene`, `BoardBuilder`, `HoldPrefabs` i `SceneKit`. Przebudowa usuwa ręczne zmiany w scenie, więc układ zmieniaj w `SpeedWall`
+  - `Assets/Editor/`: budowanie scen z kodu. `WallBuilder` i `TestBoardsBuilder` (menu *Climbing → Rebuild …*) korzystają ze wspólnych
+    `ClimbingScene`, `BoardBuilder`, `HoldPrefabs` i `SceneKit`. Przebudowa usuwa ręczne zmiany w scenie, więc układ zmieniaj w pliku ściany
     albo `BoardLayouts` i przebuduj scenę (pilnuje tego test).
   - `Assets/Tests/EditMode/`: testy w grupach `Solver`, `Body`, `Holds`, `Boards`, `Wall`, `Scene`.
 - `Tools/dev/`: testy w trzech fazach, pomiary, wirtualny gracz i nagrania. Opis: `docs/development/physics/jak-testowac.md`.

@@ -87,7 +87,7 @@ namespace ClimbingSim.Core.Tests
             foreach (ClimbMove move in wall.Moves.Take(first)) start[(int)move.Limb] = move.Hold;
             List<HoldData> holds = wall.Data();
             ClimberSimulation sim = Create(holds, start: start).Wait(1f);
-            var hasty = new AutoClimber(holds, wall.Moves.Skip(first).Take(8).ToList(), pace: 0f, settle: 0f, airTime: 0.8f);
+            var hasty = new VirtualPlayer(holds, wall.Moves.Skip(first).Take(8).ToList(), new PlayerStyle { Pace = 0f, Settle = 0f, AirTime = 0.8f });
             while (!hasty.Done) hasty.Step(sim, Dt);
             Assert.That(hasty.Report.Done, Is.EqualTo(8));
             Assert.That(hasty.Report.GraceUsed, Is.LessThan(0.3f));

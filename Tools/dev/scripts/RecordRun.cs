@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using ClimbingSim.Core;
@@ -11,13 +10,14 @@ using UnityEngine.InputSystem.LowLevel;
 /// <summary>
 /// Climbs in Play Mode with a virtual pad, through the same input code as a real one. Records it to Recordings and measures how far elbows
 /// and knees jump between two pictures. Start it with play.sh, it cleans up afterwards.
-/// Run: the main wall, with parts of it on the film. Lab: the boards of one group of holds, all of them on the film.
+/// Run: the wall of the open scene, with parts of it on the film. Mistakes: the same wall with a player who goes wrong.
+/// Lab: the boards of one group of holds, all of them on the film.
 /// </summary>
 public static class RecordRun
 {
     const int Width = 1280, Height = 720, FramesPerSecond = 30;
     // Seconds of the run that go to the film. All of it would take minutes to watch.
-    static readonly (float From, float To)[] Film = { (0f, 12f), (44f, 60f), (110f, 999f) };
+    static readonly (float From, float To)[] Highlights = { (0f, 12f), (44f, 60f), (110f, 999f) }, Beginning = { (0f, 40f) };
 
     // Seconds at which a row of the sheet with pictures starts, and how far apart the pictures are.
     static readonly float[] SheetRows = { 3f, 17f, 105f };
@@ -29,6 +29,10 @@ public static class RecordRun
     const int OneHandPhoto = 7, TwoHandsPhoto = 23;
     const int SheetColumns = 8, SheetWidth = 480;
 
+    // The hand of the first person. The dead zone comes from the input system.
+    static readonly PlayerStyle Steady = PlayerStyle.People[0].With(style => style.DeadZone = false);
+    static readonly PlayerStyle Clumsy = PlayerStyle.PeopleWithMistakes[0].With(style => style.DeadZone = false);
+
     static Gamepad pad;
     static SpeedRun run;
     static Climber climber;
@@ -38,6 +42,7 @@ public static class RecordRun
     static SkeletonPose last;
     static int frames, filmed, jumps, taken, sheetRows;
     static float begin;
+    static (float From, float To)[] parts;
     static float worst, trembling, boardBegin;
     static float[] pictures;
     static int[] shots;
@@ -50,11 +55,16 @@ public static class RecordRun
     static bool Running => run == null || run.Run.State == RunState.Running;
     static float Clock => run == null ? Time.time - boardBegin : run.Run.Seconds;
 
-    public static async Task<string> Run()
+    public static Task<string> Run() => Wall(Steady, Highlights);
+
+    public static Task<string> Mistakes() => Wall(Clumsy, Beginning);
+
+    static async Task<string> Wall(PlayerStyle player, (float From, float To)[] film)
     {
+        parts = film;
         run = Object.FindAnyObjectByType<SpeedRun>();
         shots = null;
-        if (run == null) return "STOP: otwórz scenę SpeedWall i wejdź w Play Mode";
+        if (run == null) return "STOP: otwórz scenę ściany i wejdź w Play Mode";
         var hud = GameObject.Find("Hud").GetComponent<Canvas>();
         pictures = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.SelectMany(SheetRows,
             begin => System.Linq.Enumerable.Range(0, SheetColumns), (begin, column) => begin + column * SheetStep));
@@ -66,7 +76,7 @@ public static class RecordRun
                 hud.worldCamera = Camera.main;
                 hud.planeDistance = 0.1f;
                 await StartRun();
-                return await Climb(SpeedWall.Layout);
+                return await Climb(Walls.Get(climber.Board.name), player);
             });
             return $"{run.Run.State} {ClimbingSim.Core.Run.Format(run.Run.Seconds)}, {result}";
         }
@@ -96,7 +106,7 @@ public static class RecordRun
                 photoMove = shared ? TwoHandsPhoto : OneHandPhoto;
                 photo = $"Recordings/{uses[i].Name}.jpg";
                 for (int k = 0; k < FramesPerSecond; k++) await Frame();
-                all += $"{uses[i].Title}: {await Climb(HoldLab.Boards[climber.BoardIndex])}, {Clock:F0} s; ";
+                all += $"{uses[i].Title}: {await Climb(HoldLab.Boards[climber.BoardIndex], Steady)}, {Clock:F0} s; ";
             }
             return all;
         });
@@ -140,31 +150,28 @@ public static class RecordRun
         side.transform.SetPositionAndRotation(from, Quaternion.LookRotation(climber.Board.ToWorld(middle) - from, Vector3.up));
     }
 
-    /// <summary>Climbs all moves. A missed one is tried again, like a person would.</summary>
-    static async Task<string> Climb(BoardLayout board)
+    /// <summary>The virtual player of the tests, but its input goes through the pad and the game runs on its own.</summary>
+    static async Task<string> Climb(BoardLayout board, PlayerStyle style)
     {
-        int moves = 0;
-        var misses = new List<int>();
-        foreach (ClimbMove move in board.Moves)
+        var player = new VirtualPlayer(board.Data(), board.Moves, style);
+        while (!player.Done && Running && Time.realtimeSinceStartup - begin < 95f)
         {
-            bool done = false;
-            for (int attempt = 0; attempt < 4 && !done && Running; attempt++)
-            {
-                done = await Make(board, move);
-                if (!done) misses.Add(moves + 1);
-            }
-            if (shots != null && System.Array.IndexOf(shots, moves) >= 0)
-            {
-                wanted = true;
-                alone = moves == photoMove;
-                await Frame();
-            }
-            moves++;
-            if (!done || Time.realtimeSinceStartup - begin > 95f) break;
+            ClimberInput input = player.Input(Sim);
+            Send(input.Selected, input.Move);
+            await Frame();
+            int before = player.Index;
+            player.Look(Sim, Time.deltaTime);
+            if (player.Index == before || shots == null || System.Array.IndexOf(shots, before) < 0) continue;
+            wanted = true;
+            alone = before == photoMove;
+            await Frame();
         }
         Send(null, Vector2.zero);
         for (int i = 0; i < FramesPerSecond; i++) await Frame();
-        return $"ruchów {moves}/{board.Moves.Count}, powtórki {misses.Count} [{string.Join(", ", misses)}]";
+        VirtualPlayerReport report = player.Report;
+        bool finished = run != null && run.Run.State == RunState.Finished;
+        return $"ruchów {report.Done + (finished ? 1 : 0)}/{report.Moves}, błędy {report.Mistakes}, powtórki {report.Missed.Count} " +
+            $"[{string.Join(", ", System.Linq.Enumerable.Select(report.Missed, move => move + 1))}]";
     }
 
     static async Task<string> Record(string name, int rows, System.Func<Task<string>> climb)
@@ -215,26 +222,6 @@ public static class RecordRun
         while (run.Run.State == RunState.Countdown) await Frame();
     }
 
-    /// <summary>Selects the limb, steers it to the hold with the stick and lets go of the button, like a person.</summary>
-    static async Task<bool> Make(BoardLayout board, ClimbMove move)
-    {
-        Vector2 target = move.Touched ?? (Vector2)board.Holds[move.Hold].Position;
-        Send(move.Limb, Vector2.zero);
-        await Frame();
-        await Frame();
-        for (float start = Clock; Clock < start + 3f && Running;)
-        {
-            Send(move.Limb, Vector2.ClampMagnitude((target - (Vector2)Sim.Aim) * 5f, 1f));
-            await Frame();
-            if (move.Hold >= 0 && Sim.Candidate == move.Hold && Clock - start > 0.3f) break;
-        }
-        if (!Running) return true;
-        Send(null, Vector2.zero);
-        bool Holds() => Sim.HoldOf(move.Limb) == move.Hold && Sim.State(move.Limb) == LimbState.Planted;
-        for (float start = Clock; Clock < start + 0.6f && Running && !Holds();) await Frame();
-        return !Running || Holds();  // the clock stops at the finish
-    }
-
     static async Task Press(GamepadButton button)
     {
         InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(button));
@@ -271,7 +258,7 @@ public static class RecordRun
         if (Mathf.Max(climber.Feedback.Tremble(Limb.LeftHand), climber.Feedback.Tremble(Limb.RightHand)) > 0.05f) trembling++;
 
         if (run != null && run.Run.State != RunState.Running && run.Run.State != RunState.Finished) return;
-        bool onFilm = run == null || System.Array.Exists(Film, part => Clock >= part.From && Clock < part.To);
+        bool onFilm = run == null || System.Array.Exists(parts, part => Clock >= part.From && Clock < part.To);
         bool onSheet = run == null ? wanted : taken < pictures.Length && Clock >= pictures[taken];
         wanted = false;
         if (!onFilm && !onSheet) return;

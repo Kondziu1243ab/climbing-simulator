@@ -20,7 +20,7 @@ namespace ClimbingSim.Core.Tests
         [TestCase(0.7f), TestCase(1f), TestCase(1.3f)]
         public void TiredHandsLetGoOnSmearsButNotOnFootholds(float airTime)
         {
-            AutoClimberReport steps = null, smears = null;
+            VirtualPlayerReport steps = null, smears = null;
             Parallel.Invoke(() => steps = ClimbTiring("P1", airTime), () => smears = ClimbTiring("P3", airTime));
             TestContext.WriteLine($"P1 {steps}\nP3 {smears}");
             Assert.That(steps.ReachedTop, Is.True);
@@ -28,12 +28,12 @@ namespace ClimbingSim.Core.Tests
             Assert.That(smears.FallMove + 1, Is.InRange(4, smears.Moves - 4));
         }
 
-        static AutoClimberReport ClimbTiring(string name, float airTime)
+        static VirtualPlayerReport ClimbTiring(string name, float airTime)
         {
             BoardLayout board = BoardLayouts.Get(name);
             List<HoldData> fresh = board.Data(), holds = board.Data();
             ClimberSimulation sim = Create(holds, board.Overhang, board.Start).Wait(1.5f);
-            var climber = new AutoClimber(holds, board.Moves, settle: 0.4f, airTime: airTime);
+            var climber = new VirtualPlayer(holds, board.Moves, new PlayerStyle { Settle = 0.4f, AirTime = airTime });
             float[] energy = { 1f, 1f, 1f, 1f };
             while (!climber.Done && climber.Report.FallMove < 0)
             {

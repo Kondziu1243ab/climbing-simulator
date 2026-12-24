@@ -1,6 +1,6 @@
 # Ściskacz szeroki (wide pinch)
 
-**Kod:** `PinchWide` · **Grupa:** 6 · **Dla:** ręki i stopy · **Stan:** w grze
+**Kod:** `PinchWide` · **Grupa:** 6 · **Dla:** ręki i stopy · **Stan:** w grze, oceniony przez właściciela 2026-12-24
 
 ![Obie dłonie na szerokich ściskaczach. Z prawej ten sam moment z boku](zdjecia/sciskacz-szeroki.jpg)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs a script from Tools/dev/scripts in the open editor: run.sh VirtualPlayer [Method=Run] [seconds=100]
+# Runs a script from Tools/dev/scripts in the open editor: run.sh Players [Method=Run] [seconds=100]
 # After a change in Assets call recompile.sh first.
 cd "$(dirname "$0")/../.." || exit 1
 unity="${UNITY_CLI:-$LOCALAPPDATA/Unity/bin/unity.exe}"

@@ -24,8 +24,8 @@ Każda klasa testów ma dokładnie jedną grupę, pilnuje tego `GroupTests`. Gru
 | `Solver` | rozkład sił w jednej, nieruchomej pozie i zgodność z Pythonem |
 | `Body` | kończyny, pozę, ciężar, drżenie i kołysanie |
 | `Holds` | tabelę chwytów, karty i [laboratorium](../chwyty/README.md#laboratorium): te same próby dla każdego typu |
-| `Boards` | przejścia plansz P1–P11 |
-| `Wall` | główną ścianę i bieg na czas |
+| `Boards` | przejścia plansz P1–P11 i samego wirtualnego gracza |
+| `Wall` | układ każdej ściany, przejście głównej i bieg na czas |
 | `Scene` | zgodność scen z kodem |
 
 - **Pomocniki są w `Support/TestClimb`** (ustawienie postaci, ruch, sprawdzenie pozy). Nie kopiuj ich do klasy testów.
@@ -40,12 +40,13 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 |---|---|
 | `recompile.sh` | kompiluje i pokazuje błędy |
 | `run.sh Golden Save`, potem `Compare` | skrót każdego kroku na wszystkich planszach. Przed refaktorem i po nim ma być identyczny co do bitu |
-| `run.sh VirtualPlayer` | ośmiu różnych ludzi z padem na głównej ścianie, bez grafiki |
+| `run.sh Players`, `Players Mistakes` | ośmiu różnych ludzi z padem na ścianach głównego trybu, bez błędów i z błędami, bez grafiki |
 | `run.sh Legs`, `Legs Costs` | praca nóg na głównej ścianie: kąt kolan, kucak, każdy koszt bioder osobno |
 | `run.sh Robustness` | najtrudniejsze plansze z lekko zmienionymi parametrami |
 | `run.sh StepCost` | czas jednego kroku. Nie uruchamiaj niczego obok |
 | `run.sh Scenes Rebuild` | buduje sceny z kodu |
 | `play.sh RecordRun` | cały bieg w Play Mode z wirtualnym padem, nagranie w `Recordings/`, sprzątanie po sobie |
+| `play.sh RecordRun Mistakes` | to samo z graczem, który się myli |
 | `play.sh RecordRun Lab` | plansze jednej grupy chwytów w Play Mode: film, arkusz klatek i zdjęcie do każdej karty. Grupę ustawia `Group` w skrypcie |
 | `python Tools/dev/hold_cards.py 2026-12-23` | wpisuje do kart wyniki prób z ostatniego `test.sh Holds`, z podaną datą |
 | `python Tools/dev/hold_difficulty.py` | trudność każdego chwytu w modelu, także tych z propozycji |
@@ -55,15 +56,39 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 
 | Pytanie | Miara |
 |---|---|
-| Czy da się przejść? | `AutoClimber` w trzech tempach: 0,3, 0,6 i 1 s ręki w powietrzu |
+| Czy da się przejść? | równy gracz w trzech tempach: 0,3, 0,6 i 1 s ręki w powietrzu |
 | Jak blisko upadku? | zużyty zapas łaski, limit 0,8 s |
 | Czy ciało ma ciężar? | miara lewitacji, [poza i ruch](poza-i-ruch.md#jak-ciało-tam-idzie) |
 | Czy sylwetka jest zdrowa? | największy skok stawu w kroku (dziś do 4,3 cm), przerzuty łokcia, kąt kolana stojącej nogi |
-| Czy poradzi sobie człowiek? | gracz z martwą strefą gałki, różną czułością i przerwami: 8 wariantów |
+| Czy poradzi sobie człowiek? | ośmiu graczy z martwą strefą gałki, różną czułością i przerwami, potem ci sami z błędami |
 | Ile to kosztuje? | średni czas kroku, limit 1 ms w edytorze (2026-12-23: 0,66 ms) |
 
 **Mierz na głównej ścianie,** nie tylko na sztucznej scenie. Raz uznaliśmy głęboki kucak za rzadki, a zajmował połowę czasu.
-**Automat gra równiej niż człowiek.** Sama „góra" nic nie mówi o tym, czy ruch wygląda naturalnie: trzeba obejrzeć nagranie.
+**Równy gracz gra lepiej niż człowiek.** Sama „góra" nic nie mówi o tym, czy ruch wygląda naturalnie: trzeba obejrzeć nagranie.
+
+## Wirtualny gracz
+
+Jest jeden: `VirtualPlayer`. Trzyma przycisk, prowadzi gałkę do chwytu, puszcza i czeka, tym samym wejściem co człowiek. Trasę zna na pamięć
+z listy ruchów ściany. Kim jest, mówi `PlayerStyle`, i tylko tam ustawia się rękę, tempo, kolejność i błędy:
+
+| Styl | Do czego |
+|---|---|
+| domyślny | równa ręka bez błędów. Mierzy plansze i chwyty |
+| `People` | ośmiu ludzi z padem, bez błędów |
+| `PeopleWithMistakes` | ci sami z błędami, każdy z własną kolejnością ruchów |
+
+| Błąd | Co się dzieje | Szansa na ruch |
+|---|---|---|
+| zły chwyt | kończyna idzie na najbliższy wolny chwyt obok właściwego | 3% |
+| za wczesne puszczenie | przycisk puszczony, gdy zostało 35–80% drogi. Kończyna zwykle wraca na stary chwyt | 5% |
+| zawahanie | kończyna wisi w powietrzu 0,5–1,5 s dłużej | 10% |
+
+**Te szanse to szacunek.** Nikt jeszcze nie zmierzył prawdziwych graczy.
+
+- **Ten sam numer daje to samo przejście.** Błędy są losowane z numeru gracza (`Seed`) przed startem, więc tempo nie zmienia tego, gdzie się pomyli.
+- **Kolejność** (`Order`) zmienia się wewnątrz rzędu: według planu, najpierw stopy, najpierw ręce albo mieszana.
+- **Kto nie dosięga, robi najpierw resztę rzędu** i wraca. Po czterech próbach się poddaje.
+- **Dwa chwyty 5 cm od siebie** (P1, czwarty rząd) mylą gracza z martwą strefą: gałka staje między nimi. Na ścianach minimum to 12 cm.
 
 ## Pułapki narzędzi
 

@@ -7,18 +7,17 @@ using UnityEngine;
 
 namespace ClimbingSim.Core.Tests
 {
-    /// <summary>How fast the automatic player climbs.</summary>
+    /// <summary>How fast the steady player climbs.</summary>
     sealed class Tempo
     {
         public readonly string Name;
-        public readonly float Pace, AirTime;
+        public readonly PlayerStyle Style;
         public readonly int ExtraSteps;
 
         Tempo(string name, float pace, float airTime, int extraSteps = 0)
         {
             Name = name;
-            Pace = pace;
-            AirTime = airTime;
+            Style = new PlayerStyle { Pace = pace, AirTime = airTime };
             ExtraSteps = extraSteps;
         }
 
@@ -45,7 +44,7 @@ namespace ClimbingSim.Core.Tests
         public static Ascent Get(string board, Tempo tempo) => Records.GetOrAdd((board, tempo),
             key => new Lazy<Ascent>(() => new Ascent(Boards.First(layout => layout.Name == board), tempo))).Value;
 
-        static IEnumerable<BoardLayout> Boards => BoardLayouts.All.Concat(HoldLab.Boards).Append(SpeedWall.Layout);
+        static IEnumerable<BoardLayout> Boards => BoardLayouts.All.Concat(HoldLab.Boards).Concat(Walls.All);
 
         /// <summary>Climbs in parallel what a group of tests is going to need.</summary>
         public static void Prepare(IEnumerable<string> boards, params Tempo[] tempos) =>
@@ -59,7 +58,7 @@ namespace ClimbingSim.Core.Tests
         /// <summary>A slow throw of an elbow to the other side takes about this many steps.</summary>
         const int Window = 25;
 
-        public readonly AutoClimberReport Report;
+        public readonly VirtualPlayerReport Report;
         /// <summary>The first moment when the body was not whole, or null.</summary>
         public string Damage { get; private set; }
         /// <summary>The first moment when an elbow or a knee was out of its limits, or null.</summary>
@@ -102,7 +101,7 @@ namespace ClimbingSim.Core.Tests
         {
             holds = board.Data();
             ClimberSimulation climber = null;
-            Report = AutoClimber.Climb(board, pace: tempo.Pace, extraSteps: tempo.ExtraSteps, airTime: tempo.AirTime, watch: sim =>
+            Report = VirtualPlayer.Climb(board, tempo.Style, extraSteps: tempo.ExtraSteps, watch: sim =>
             {
                 if (climber == null) Begin(climber = sim);
                 else Watch(sim);

@@ -55,7 +55,7 @@ public static class Golden
     {
         var holds = board.Data();
         var sim = new ClimberSimulation(holds, board.Start, board.Up, new ClimberTuning());
-        var climber = new AutoClimber(holds, board.Moves, pace, airTime: air);
+        var climber = new VirtualPlayer(holds, board.Moves, new PlayerStyle { Pace = pace, AirTime = air });
         var print = new Fingerprint();
         int steps = 0;
         for (; !climber.Done && steps < limit; steps++)

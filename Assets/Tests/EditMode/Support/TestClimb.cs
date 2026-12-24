@@ -55,7 +55,7 @@ namespace ClimbingSim.Core.Tests
 
         public static bool MoveTo(this ClimberSimulation sim, List<HoldData> holds, Limb limb, int target, Action check = null)
         {
-            var climber = new AutoClimber(holds, new[] { new ClimbMove(limb, target) }, 0f, 0.5f, 3f);
+            var climber = new VirtualPlayer(holds, new[] { new ClimbMove(limb, target) }, new PlayerStyle { Pace = 0f, Settle = 0.5f, Limit = 3f });
             while (!climber.Done)
             {
                 climber.Step(sim, Dt);

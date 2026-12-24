@@ -1,6 +1,6 @@
 # Ściskacz wąski (narrow pinch)
 
-**Kod:** `PinchNarrow` · **Grupa:** 6 · **Dla:** ręki i stopy · **Stan:** w grze
+**Kod:** `PinchNarrow` · **Grupa:** 6 · **Dla:** ręki i stopy · **Stan:** w grze, oceniony przez właściciela 2026-12-24
 
 ![Obie dłonie na wąskich ściskaczach. Z prawej ten sam moment z boku](zdjecia/sciskacz-waski.jpg)
 

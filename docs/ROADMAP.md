@@ -5,7 +5,7 @@ są w [docs/analiza](analiza/README.md).
 
 ## Teraz
 
-**Etap 2: siły i stabilność.** Etap 1 zamknięty 2026-12-22 na podstawie pomiarów w symulacji. Zostajemy przy IK i solverze.
+**Etap 4: chwyty i dwie ściany.** Etap 1 zamknięty 2026-12-22 na podstawie pomiarów w symulacji. Z etapu 2 zostały 2.8 i 2.9 (test na padzie).
 
 **Główny tryb** (decyzja właściciela z 2026-12-22): pionowa ściana na czas, jak na zawodach. Zawodnik pnie się prosto w górę, a zegar zatrzymuje
 dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa 2–5 minut. Trasy techniczne, nie na szybkość, to faza 2 (etap 8).
@@ -22,11 +22,11 @@ dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa
 
 Chwyty są przed zmęczeniem (decyzja z 2026-12-23): zmęczenie liczy się względem siły chwytu, a prawdziwe chwyty sprawdzą sylwetkę, zanim dojdzie reszta.
 
-**W toku:** chwyty grupa po grupie, kolejność opisuje [4.5](plans/etap-4/4.5-poligon-chwytow.md). Laboratorium działa, grupa 1 (klamy i krawądki),
-grupa 2 (boczny, odwrotny boczny, podchwyt), grupa 3 (stopy), grupa 4 (oblaki) i grupa 5 (dziurki) są ocenione. **Ostatnia, grupa 6 (ściskacze), jest zrobiona i czeka na ocenę.** Potem zamykamy
-4.2–4.5 i zaczynamy refaktor 4.6.
+**Chwyty są skończone** (2026-12-24): 14 typów w sześciu grupach, każda oceniona przez właściciela. Refaktor 4.6 też: ściany są na liście, a jeden wirtualny
+gracz umie się mylić. **Następne:** dwie docelowe ściany ([4.7](plans/etap-4/4.7-dwie-docelowe-sciany.md)), zaczynamy od researchu.
+
 **W główny tryb da się już grać:** scena `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
-Obok jest 13 plansz testowych i 14 typów chwytów, a automatyczny gracz przechodzi je i główną ścianę w testach.
+Obok jest 13 plansz testowych i 14 typów chwytów, a wirtualny gracz przechodzi je i główną ścianę w testach.
 Jak działa fizyka i co w niej naprawiliśmy: [docs/development](development/README.md).
 
 **Dług:** nikt jeszcze nie grał na prawdziwym padzie. Pomiary mówią, że ciało porusza się siłą chwytów, ale nie mówią, czy to
@@ -106,11 +106,11 @@ Podpunkt 2.9 czeka na pada (najlepiej zaraz po 3.7), a 2.8 może poczekać. Oba 
 ### 4. Chwyty i dwie ściany (przed etapem 3)
 
 - [x] [4.1](plans/etap-4/4.1-research-chwytow.md) Research: wszystkie chwyty siłowniane i zatwierdzona lista
-- [ ] [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) Specyfikacja fizyczna i model w Pythonie
-- [ ] [4.3](plans/etap-4/4.3-chwyty-w-unity.md) Chwyty w Unity
-- [ ] [4.4](plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md) Dłoń i stopa na chwycie
-- [ ] [4.5](plans/etap-4/4.5-poligon-chwytow.md) Poligon: laboratorium i próby każdego chwytu
-- [ ] [4.6](plans/etap-4/4.6-lista-scian-i-wirtualny-gracz.md) Refaktor: lista ścian i jeden wirtualny gracz
+- [x] [4.2](plans/etap-4/4.2-specyfikacja-i-model.md) Specyfikacja fizyczna i model w Pythonie
+- [x] [4.3](plans/etap-4/4.3-chwyty-w-unity.md) Chwyty w Unity
+- [x] [4.4](plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md) Dłoń i stopa na chwycie
+- [x] [4.5](plans/etap-4/4.5-poligon-chwytow.md) Poligon: laboratorium i próby każdego chwytu
+- [x] [4.6](plans/etap-4/4.6-lista-scian-i-wirtualny-gracz.md) Refaktor: lista ścian i jeden wirtualny gracz
 - [ ] [4.7](plans/etap-4/4.7-dwie-docelowe-sciany.md) Dwie docelowe ściany
 
 Po zatwierdzeniu listy 4.2–4.4 robimy **grupa po grupie**, z nagraniem do oceny po każdej. Grupy 1–4 zrobione 2026-12-23, grupy 5 i 6 2026-12-24, [wyniki](plans/etap-4/4.5-poligon-chwytow.md#wyniki-grup).

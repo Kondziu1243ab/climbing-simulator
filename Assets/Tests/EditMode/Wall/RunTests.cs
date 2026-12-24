@@ -22,7 +22,7 @@ namespace ClimbingSim.Core.Tests
         [Test]
         public void HumanPaceReachesTheButtonInTwoToFiveMinutes()
         {
-            AutoClimberReport report = Climb(Tempo.Race).Report;
+            VirtualPlayerReport report = Climb(Tempo.Race).Report;
             TestContext.WriteLine($"{Run.Format(report.RunSeconds)}   {report}");
             Assert.That(report.ReachedTop, Is.True, report.ToString());
             Assert.That(report.RunSeconds, Is.InRange(120f, 300f));
@@ -160,20 +160,29 @@ namespace ClimbingSim.Core.Tests
         [TestCase(0f, "0:00,00"), TestCase(59.996f, "1:00,00"), TestCase(161.38f, "2:41,38"), TestCase(605.07f, "10:05,07")]
         public void TimeIsShownInHundredths(float seconds, string text) => Assert.That(Run.Format(seconds), Is.EqualTo(text));
 
+        static IEnumerable<string> WallNames => Walls.All.Select(wall => wall.Name);
+
+        /// <summary>The name is also the scene and the key of the best time.</summary>
         [Test]
-        public void WallHasRoomForTheClimberAndItsButton()
+        public void NoTwoWallsOrBoardsHaveTheSameName() =>
+            Assert.That(WallNames.Concat(BoardLayouts.All.Select(board => board.Name)).Concat(HoldLab.Boards.Select(board => board.Name)), Is.Unique);
+
+        [TestCaseSource(nameof(WallNames))]
+        public void WallHasRoomForTheClimberAndItsButton(string name)
         {
-            Assert.That(Wall.Overhang, Is.Zero);
-            Assert.That(Wall.Finish.Value.Position, Is.EqualTo(new Vector2(0f, SpeedWall.Height)));
-            Assert.That(Wall.Holds.Max(hold => Mathf.Abs(hold.Position.x)), Is.LessThan(Wall.Width / 2f - 0.1f));
-            for (int i = 0; i < Wall.Holds.Count; i++)
+            BoardLayout wall = Walls.Get(name);
+            Assert.That(wall.Overhang, Is.Zero);
+            Assert.That(wall.Finish.HasValue, Is.True);
+            Assert.That(wall.Finish.Value.Position.y, Is.GreaterThan(wall.Holds.Max(hold => hold.Position.y)), "the button is the last thing on the wall");
+            Assert.That(wall.Holds.Max(hold => Mathf.Abs(hold.Position.x)), Is.LessThan(wall.Width / 2f - 0.1f));
+            for (int i = 0; i < wall.Holds.Count; i++)
                 for (int k = 0; k < i; k++)
                 {
-                    Vector2 between = Wall.Holds[i].Position - Wall.Holds[k].Position;
+                    Vector2 between = wall.Holds[i].Position - wall.Holds[k].Position;
                     Assert.That(Mathf.Max(Mathf.Abs(between.x), Mathf.Abs(between.y)), Is.GreaterThan(0.12f), $"holds {k} and {i} overlap");
                 }
-            List<HoldData> holds = Wall.Data();
-            foreach (ClimbMove move in Wall.Moves.Where(move => move.Hold >= 0))
+            List<HoldData> holds = wall.Data();
+            foreach (ClimbMove move in wall.Moves.Where(move => move.Hold >= 0))
                 Assert.That(holds[move.Hold].IsFor(move.Limb), $"hold {move.Hold}");
         }
 

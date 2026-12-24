@@ -34,6 +34,6 @@ public static class Robustness
     {
         var tuning = new ClimberTuning();
         change(tuning);
-        return AutoClimber.Climb(BoardLayouts.Get(name), tuning, airTime: air).GraceUsed;
+        return VirtualPlayer.Climb(BoardLayouts.Get(name), new PlayerStyle { AirTime = air }, tuning).GraceUsed;
     }
 }
