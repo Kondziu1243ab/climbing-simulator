@@ -8,7 +8,7 @@ Każdy chwyt w grze ma tu kartę: jak wygląda, jak się go łapie, jakie ma lic
 ## Wszystkie chwyty
 
 To jedyna tabela z liczbami w dokumentacji. Test porównuje ją z grą (`HoldCatalog`) i z modelem w Pythonie (`modele/chwyty.py`).
-Dziś to dwanaście typów. Kolejne mają już karty i wchodzą do gry grupa po grupie: [zatwierdzona lista](../../plans/etap-4/4.1-research-chwytow.md#lista-chwytów).
+To czternaście typów, czyli cała [zatwierdzona lista](../../plans/etap-4/4.1-research-chwytow.md#lista-chwytów).
 
 | Kod | Nazwa | Grupa | Kierunek | Tarcie | Siła dłoni | Siła stopy | Skąd siła | Karta |
 |---|---|---|---|---|---|---|---|---|
@@ -20,13 +20,16 @@ Dziś to dwanaście typów. Kolejne mają już karty i wchodzą do gry grupa po 
 | `Sloper` | oblak stromy | 4 | (0, 0,82, 0,57) | 1,2 | 0,7 | 0,8 | szacunek, tarcie w zakresie pomiarów (Clarke 2024) | [karta](oblak-stromy.md) |
 | `Pocket3` | dziurka na trzy palce | 5 | (0, 1, −0,3) | 0,6 | 0,65 | 0,8 | **pomiar** proporcji (González-Martín 2025) | [karta](dziurka-trzy-palce.md) |
 | `Pocket2` | dziurka na dwa palce | 5 | (0, 1, −0,3) | 0,5 | 0,46 | 0,6 | szacunek z udziału palców | [karta](dziurka-dwa-palce.md) |
+| `PinchWide` | ściskacz szeroki | 6 | (0, 1, 0) | 0,9 | 0,87 | 0,8 | **pomiar** proporcji (Hao 2025) | [karta](sciskacz-szeroki.md) |
+| `PinchNarrow` | ściskacz wąski | 6 | (0, 1, 0) | 0,9 | 0,62 | 0,6 | **pomiar** proporcji (Hao 2025) | [karta](sciskacz-waski.md) |
 | `Side` | boczny | 2 | (1, 0, −0,3) | 0,6 | 0,7 | 0,8 | szacunek | [karta](boczny.md) |
 | `Foothold` | stopień | 3 | (0, 1, 0,5) | 0,8 | – | 1,5 | dobrana do rozkładu ręce–nogi | [karta](duzy-stopien.md) |
 | `SmallFoothold` | mały stopień | 3 | (0, 1, 0,25) | 0,7 | – | 1,0 | szacunek | [karta](maly-stopien.md) |
 | `Smear` | tarcie o ścianę | 3 | (0, 0, 1) | 0,7 | – | 0,8 | szacunek | [karta](tarcie.md) |
 
 Kierunek liczymy względem ściany: x w prawo, y w górę, z do gracza. Boczny po obrocie o 180° oddaje w lewo.
-Grupy to kolejność prac: 1 klamy i krawądki, 2 kierunki, 3 stopy, 4 oblaki, 5 dziurki.
+**Ściskacz nie ma góry ani dołu,** więc po obrocie o 180° jest tym samym chwytem (`Squeezed`).
+Grupy to kolejność prac: 1 klamy i krawądki, 2 kierunki, 3 stopy, 4 oblaki, 5 dziurki, 6 ściskacze.
 
 **Te same chwyty w innej roli:** obrócone albo pod stopą. Nie są osobnymi typami i nie mają własnych liczb. Mają jednak własne plansze i próby,
 bo łapie się je inaczej.
@@ -55,26 +58,27 @@ Chwyt, który jest tylko obrotem innego, dopisz do `HoldLab.Uses` i do tabeli ob
 
 ## Laboratorium
 
-Scena `HoldLab` ma po jednej pionowej planszy na chwyt i na każdy wiersz z tabeli „Te same chwyty w innej roli", razem 17: prosto w górę, chwyt
+Scena `HoldLab` ma po jednej pionowej planszy na chwyt i na każdy wiersz z tabeli „Te same chwyty w innej roli", razem 19: prosto w górę, chwyt
 przekręcony, para z klamą, para z małą krawądką, a na chwytach dla dwóch rąk jeszcze dwa pojedyncze chwyty na środku. Stopa na chwycie po ręce
 ma prostą drabinkę: na każdym chwycie staje najpierw ręka, a cztery rzędy później stopa. Plansze buduje `HoldLab` prosto z `HoldCatalog`,
 więc nowy chwyt dostaje planszę i cały zestaw prób bez pisania kodu. Próby są w `HoldLabTests`, a ustawienie dłoni i stopy sprawdzają `GripTests`,
-`SloperTests`, `PocketTests` i `FootTests`:
+`SloperTests`, `PocketTests`, `PinchTests` i `FootTests`:
 
 | Próba | Warunek |
 |---|---|
 | Przejście w trzech tempach | góra |
 | Zdrowa sylwetka | staw najwyżej 5 cm na krok, bez przerzutów łokcia (stromy oblak: najwyżej 1), łokieć poza ścianą i tułowiem, nadgarstek do 80° (tyle zgina człowiek) |
-| Obrót co 45° | najlepszy, gdy oddaje w górę, najgorszy do góry nogami |
+| Obrót co 45° | najlepszy, gdy oddaje w górę, najgorszy do góry nogami. Ściskacz do góry nogami trzyma tak samo |
 | Ręka w każdym obrocie | łokieć poza ścianą i tułowiem, nadgarstek do 80° |
 | Trudność na jednej ręce | w grupie rośnie z każdym chwytem: w pionie o co najmniej 10%, w 20° o co najmniej 5%. Przy stopniach ręka trzyma klamę, a zmienia się stopień |
 | Postój | bez ruchu i bez drżenia |
-| Zły chwyt | obraz wini rękę, a nie stopy. Klama i miniklama trzymają nawet odwrócone, więc nie winią nikogo |
+| Zły chwyt | obraz wini rękę, a nie stopy. Klama, miniklama i ściskacze trzymają nawet odwrócone, więc nie winią nikogo |
 | Zły stopień | odwrócony stopień: obraz wini stopę, a nie rękę, choć stopa nie niesie wtedy ciężaru |
 | Stopa na chwycie po ręce | na klamie jak na dużym stopniu, na krawądce jak na małym. Dopiero, gdy ręka puści |
 | Dwie ręce na jednym chwycie | tylko tam, gdzie karta mówi „tak": zmiana rąk się udaje, łokcie się nie spotykają |
 | Oblaki | cała dłoń leży na powierzchni. W 20° jedną ręką da się utrzymać tylko na łagodnym |
 | Dziurki | trzy palce prawie jak krawądka 20 mm, dwa trudniejsze od małej krawądki. Otwór mieści tyle palców, ile mówi nazwa |
+| Ściskacze | po obrocie o 180° ten sam chwyt, najgorszy leżący na boku. Szeroki między miniklamą a krawądką, wąski trudniejszy od krawądki. Dłoń bierze klocek od przodu |
 | Boczny, odwrotny boczny, podchwyt | nadgarstek z właściwej strony, łokieć wyżej przy odwrotnym, podchwyt najlżejszy przy brzuchu |
 | Komplet | karta i kształt istnieją, a liczby w karcie są takie jak w grze |
 
@@ -85,6 +89,7 @@ Wynik ponad 100% granicy w karcie znaczy, że w tym miejscu postać odpada.
 - **Kierunek:** w którą stronę chwyt oddaje siłę. Obrót chwytu na ścianie obraca też kierunek, więc podchwyt to zwykle ta sama krawądka do góry nogami.
 - **Tarcie:** jak daleko od tego kierunku wolno ciągnąć.
 - **Siła:** ile najwyżej utrzyma, w ciężarach ciała.
+- **Ściskany** (`Squeezed`): klocek trzymany między kciukiem a palcami. Nie ma góry ani dołu, więc obrót o 180° niczego nie zmienia.
 - **Dwie ręce:** czy mieszczą się obok siebie. Każda bierze wtedy swoją połowę i ma pełną siłę chwytu, bo siła to granica jednej dłoni.
 
 Trudność ma wynikać z tych liczb i z obrotu, a nie z osobnych reguł w kodzie. Większy chwyt to osobny typ, nigdy przeskalowany.

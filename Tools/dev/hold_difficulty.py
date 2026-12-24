@@ -14,10 +14,7 @@ import chwyty  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-PROPOSED = {
-    "PinchWide": ((0, 1, 0), 0.9, 0.87),
-    "PinchNarrow": ((0, 1, 0), 0.9, 0.62),
-}
+PROPOSED = {}
 chwyty.HOLDS.update(PROPOSED)
 import test_boards as tb  # noqa: E402  (after the update: it reads the same table)
 

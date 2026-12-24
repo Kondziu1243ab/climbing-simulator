@@ -17,4 +17,5 @@ MonoBehaviour:
   handCapacity: 0.65
   footCapacity: 0.8
   twoHands: 0
+  squeezed: 0
   color: {r: 0.1, g: 0.52, b: 0.52, a: 1}

@@ -1,6 +1,6 @@
 # Dziurka na dwa palce (two-finger pocket)
 
-**Kod:** `Pocket2` · **Grupa:** 5 · **Dla:** ręki i stopy · **Stan:** w grze
+**Kod:** `Pocket2` · **Grupa:** 5 · **Dla:** ręki i stopy · **Stan:** w grze, oceniony przez właściciela 2026-12-24
 
 ![Obie dłonie w dziurkach na dwa palce. Z prawej ten sam moment z boku](zdjecia/dziurka-dwa-palce.jpg)
 

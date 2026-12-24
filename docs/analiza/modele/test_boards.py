@@ -16,7 +16,7 @@ import numpy as np
 
 import effort_solver as es
 import fatigue_model as fm
-from chwyty import HOLDS, capacity, direction
+from chwyty import HOLDS, capacity, direction, upright
 
 es.OUTER, es.INNER = 5, 40  # 200 krokow: blad sily do ok. 0.01 BW, wystarcza do prob pozy
 
@@ -52,6 +52,7 @@ class Hold:
         g, mu = direction(self.type, limb), HOLDS[self.type][1]
         a = np.radians(self.rot)
         g = (g[0] * np.cos(a) - g[1] * np.sin(a), g[0] * np.sin(a) + g[1] * np.cos(a), g[2])
+        g = upright(self.type, limb, g)
         out = self.p - (com + ROOT[limb])                  # bark -> dlon albo biodro -> stopa
         q = es.quality(g, mu, out if limb[1] == "H" else -out)
         return es.Contact(limb, "hand" if limb[1] == "H" else "foot", tuple(self.p), g, mu, capacity(self.type, limb) * scale * q)
@@ -217,9 +218,9 @@ def one_hand(foot):
     return evaluate(find_pose(np.array([0, .9, .3]), holds, FRESH, 0), holds, FRESH, 0)[3]["RH"]
 
 
-def clock(rot, angle):
+def clock(rot, angle, kind="Edge"):
     feet = {"LF": Hold("Foothold", -.2, .1), "RF": Hold("Foothold", .2, .1)}
-    return static({"LH": Hold("Edge", -.25, 1.5, -rot), "RH": Hold("Edge", .25, 1.5, rot), **feet}, angle)
+    return static({"LH": Hold(kind, -.25, 1.5, -rot), "RH": Hold(kind, .25, 1.5, rot), **feet}, angle)
 
 
 def chimney(push):
@@ -248,6 +249,8 @@ BOARDS = {
     "P2d dziurki na dwa palce, pion": (*L("Pocket2", "Foothold", 5),),
     "P2dp dziurki na dwa palce, 15 st.": (*L("Pocket2", "Foothold", 5), 15),
     "P2tp dziurki na trzy palce, 15 st.": (*L("Pocket3", "Foothold", 5), 15),
+    "P2sp sciskacze szerokie, 15 st.": (*L("PinchWide", "Foothold", 5), 15),
+    "P2wp sciskacze waskie, 15 st.": (*L("PinchNarrow", "Foothold", 5), 15),
     "P6  klamy, przewieszenie 45 st.": (*L("Jug", "Foothold", 5), 45),
     "P6k krawadki 20 mm, 30 st.": (*L("Edge", "Foothold", 5), 30),
     "P8w jak P6k, ruch trwa 2 s zamiast 1 s": (*L("Edge", "Foothold", 5), 30, 2),
@@ -275,6 +278,8 @@ def main():
     dial = {rot: clock(rot, 15)[1] for rot in (0, 45, 90, 135, 180)}
     print("\nP4 zegar, krawadka 20 mm, 15 st. przewieszenia, wykorzystanie chwytu wg obrotu:",
           "  ".join(f"{k} st.={v:.2f}" for k, v in dial.items()))
+    pinch = {rot: clock(rot, 15, "PinchNarrow")[1] for rot in (0, 45, 90, 180, 225)}
+    print("Zegar, sciskacz waski:", "  ".join(f"{k} st.={v:.2f}" for k, v in pinch.items()))
     support = {k: one_hand(k) for k in ("Jug", "Foothold", "Edge", "SmallFoothold", "Smear")}
     print("Jedna reka na klamie, stopy na:", "  ".join(f"{k}={v:.2f}" for k, v in support.items()))
     J, F = (lambda x: Hold("Jug", x, 1.5)), (lambda x: Hold("Foothold", x, .1))
@@ -303,6 +308,10 @@ def main():
         "dziurka na dwa palce: w pionie jak mala krawadka, w przewieszeniu wyraznie gorsza niz na trzy":
             R["P2d"].status == R["P2dp"].status == R["P2tp"].status == "gora" and abs(R["P2d"].min_energy - R["P2m"].min_energy) < .05
             and R["P2dp"].min_energy < R["P2tp"].min_energy - .1,
+        "sciskacz nie ma gory ani dolu: po obrocie o 180 st. trzyma tak samo":
+            abs(pinch[180] - pinch[0]) < 1e-6 and abs(pinch[225] - pinch[45]) < 1e-6 < pinch[45] - pinch[0],
+        "sciskacz w przewieszeniu: waski gorszy niz szeroki": R["P2sp"].status == R["P2wp"].status == "gora"
+            and R["P2wp"].min_energy < R["P2sp"].min_energy - .05,
         "przewieszenie meczy bardziej niz pion": R["P6k"].min_energy < R["P2"].min_energy,
         "za wolno = zmeczenie, za szybko = zerwanie":
             R["P8w"].min_energy < R["P6k"].min_energy and R["P8s"].status == "spada",

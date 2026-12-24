@@ -12,7 +12,7 @@ Chwyt, którego przed chwilą trzymała ręka, staje się stopniem. Tak działa 
 
 Na klamie jak na dużym stopniu, na krawądce jak na małym. Na łagodnym oblaku prawie jak na krawądce, na stromym i na małej krawądce wyraźnie słabiej. Na bocznym tak źle jak na tarciu, bo oddaje
 w bok, a na podchwycie wcale, bo oddaje w dół. W dziurkę wchodzi sam czubek buta: na trzy palce stoi się jak na małej krawądce, na dwa jeszcze gorzej.
-Ściskacz też ma być słaby (grupa 6).
+Tak samo jest na ściskaczach: szeroki jak dziurka na trzy palce, wąski jak na dwa.
 
 ## Liczby
 

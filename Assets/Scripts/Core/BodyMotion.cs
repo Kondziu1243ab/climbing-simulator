@@ -209,6 +209,7 @@ namespace ClimbingSim.Core
 
         /// <summary>
         /// Which way the hold of a limb pushes. A hand hooks every hold that is cut in the same way, only one that slopes away from the wall is different.
+        /// It closes around a squeezed block from the front, so there it lies as on a slope.
         /// Without a hold the limb is ready for an ordinary one.
         /// </summary>
         Vector3 GripOf(LimbData limb)
@@ -216,7 +217,7 @@ namespace ClimbingSim.Core
             int hold = body.NextHold(limb);
             if (limb.State == LimbState.Free || hold < 0) return Vector3.up;
             Vector3 way = body.Holds[hold].DirectionFor(limb.Id);
-            if (limb.Id.IsHand()) way.z = Mathf.Max(0f, way.z);
+            if (limb.Id.IsHand()) way.z = body.Holds[hold].Squeezed ? SkeletonPose.PalmSlope : Mathf.Max(0f, way.z);
             return way.magnitude < 0.1f ? Vector3.up : way.normalized;
         }
 

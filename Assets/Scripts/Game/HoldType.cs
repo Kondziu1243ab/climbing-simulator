@@ -15,6 +15,8 @@ namespace ClimbingSim.Game
         public float footCapacity = 1f;
         [Tooltip("Wide enough for both hands next to each other.")]
         public bool twoHands;
+        [Tooltip("A block held between the thumb and the fingers. It holds the same upside down.")]
+        public bool squeezed;
         public Color color = Color.white;
     }
 }

@@ -14,12 +14,21 @@ namespace ClimbingSim.Core
         public float HandCapacity, FootCapacity;
         /// <summary>Wide enough for both hands next to each other.</summary>
         public bool TwoHands;
+        /// <summary>A block held between the thumb and the fingers. It has no top and no bottom.</summary>
+        public bool Squeezed;
 
         public readonly float Capacity(Limb limb) => limb.IsHand() ? HandCapacity : FootCapacity;
         public readonly bool IsFor(Limb limb) => Capacity(limb) > 0f;
 
-        /// <summary>Fingers hook behind the edge, towards the wall. A shoe stands on the hold and leans its toes against the wall, which pushes it off.</summary>
-        public readonly Vector3 DirectionFor(Limb limb) => limb.IsHand() ? Direction : new Vector3(Direction.x, Direction.y, Mathf.Abs(Direction.z));
+        /// <summary>
+        /// Fingers hook behind the edge, towards the wall. A shoe stands on the hold and leans its toes against the wall, which pushes it off.
+        /// A squeezed block pushes up whichever way it is screwed on, and away from the body when it lies flat.
+        /// </summary>
+        public readonly Vector3 DirectionFor(Limb limb)
+        {
+            Vector3 way = Squeezed && Direction.y + 0.01f * limb.Side() * Direction.x < 0f ? -Direction : Direction;
+            return limb.IsHand() ? way : new Vector3(way.x, way.y, Mathf.Abs(way.z));
+        }
     }
 
     public struct ClimberInput

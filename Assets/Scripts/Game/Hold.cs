@@ -25,7 +25,8 @@ namespace ClimbingSim.Game
                 Friction = type.friction,
                 HandCapacity = type.handCapacity,
                 FootCapacity = type.footCapacity,
-                TwoHands = type.twoHands
+                TwoHands = type.twoHands,
+                Squeezed = type.squeezed
             };
         }
 

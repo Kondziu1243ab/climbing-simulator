@@ -50,6 +50,7 @@ namespace ClimbingSim.Editor
             type.handCapacity = data.HandCapacity;
             type.footCapacity = data.FootCapacity;
             type.twoHands = data.TwoHands;
+            type.squeezed = data.Squeezed;
             type.color = ColorOf(kind);
             EditorUtility.SetDirty(type);
 
@@ -86,6 +87,8 @@ namespace ClimbingSim.Editor
             HoldKind.Sloper => new Color(0.72f, 0.50f, 0.32f),
             HoldKind.Pocket3 => new Color(0.10f, 0.52f, 0.52f),
             HoldKind.Pocket2 => new Color(0.55f, 0.20f, 0.34f),
+            HoldKind.PinchWide => new Color(0.48f, 0.50f, 0.16f),
+            HoldKind.PinchNarrow => new Color(0.88f, 0.36f, 0.24f),
             HoldKind.Side => new Color(0.40f, 0.45f, 0.85f),
             HoldKind.Foothold => new Color(0.45f, 0.75f, 0.80f),
             HoldKind.SmallFoothold => new Color(0.62f, 0.90f, 0.70f),
@@ -118,6 +121,8 @@ namespace ClimbingSim.Editor
             HoldKind.Sloper => new[] { Dome(-0.08f, 0.067f, 0.28f, 0.2f, 0.22f), Cube("Lip", 0f, -0.009f, -0.014f, 0.1f, 0.012f, 0.012f, Paint.Grip) },
             HoldKind.Pocket3 => Pocket(0.06f, 0.03f),
             HoldKind.Pocket2 => Pocket(0.04f, 0.025f),
+            HoldKind.PinchWide => Pinch(0.08f, 0.045f),
+            HoldKind.PinchNarrow => Pinch(0.035f, 0.055f),
             HoldKind.Side => new[]
             {
                 Cube("Shape", -0.02f, 0f, -0.02f, 0.04f, 0.13f, 0.04f), Cube("Lip", 0f, 0f, -0.021f, 0.006f, 0.13f, 0.042f, Paint.Grip)
@@ -146,6 +151,18 @@ namespace ClimbingSim.Editor
                 Cube("Left", -x, height / 2f, z, rim, height, depth), Cube("Right", x, height / 2f, z, rim, height, depth),
                 Cube("Hole", 0f, height / 2f, -0.001f, width, height, 0.004f, Paint.Hole),
                 Cube("Lip", 0f, -0.002f, -depth, width, 0.007f, 0.006f, Paint.Grip)
+            };
+        }
+
+        /// <summary>An upright block, 15 cm high. The hand takes its middle, with the thumb on one side and the fingers on the other.</summary>
+        static Part[] Pinch(float width, float depth)
+        {
+            const float height = 0.15f, strip = 0.006f;
+            float z = -depth / 2f, x = width / 2f;
+            return new[]
+            {
+                Cube("Shape", 0f, 0f, z, width, height, depth),
+                Cube("Left", -x, 0f, z, strip, height * 0.8f, depth * 0.8f, Paint.Grip), Cube("Right", x, 0f, z, strip, height * 0.8f, depth * 0.8f, Paint.Grip)
             };
         }
 

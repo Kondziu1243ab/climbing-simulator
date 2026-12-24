@@ -53,7 +53,8 @@ namespace ClimbingSim.Core.Tests
             Assert.That(damage, Is.Null);
         }
 
-        [TestCase(HoldKind.MiniJug), TestCase(HoldKind.SmallEdge), TestCase(HoldKind.Pocket3), TestCase(HoldKind.Pocket2)]
+        [TestCase(HoldKind.MiniJug), TestCase(HoldKind.SmallEdge), TestCase(HoldKind.Pocket3), TestCase(HoldKind.Pocket2),
+         TestCase(HoldKind.PinchWide), TestCase(HoldKind.PinchNarrow)]
         public void SmallHoldHasRoomForOneHand(HoldKind kind)
         {
             List<HoldData> holds = Wall(kind);

@@ -1,6 +1,6 @@
 # Dziurka na trzy palce (three-finger pocket)
 
-**Kod:** `Pocket3` · **Grupa:** 5 · **Dla:** ręki i stopy · **Stan:** w grze
+**Kod:** `Pocket3` · **Grupa:** 5 · **Dla:** ręki i stopy · **Stan:** w grze, oceniony przez właściciela 2026-12-24
 
 ![Obie dłonie w dziurkach na trzy palce. Z prawej ten sam moment z boku](zdjecia/dziurka-trzy-palce.jpg)
 

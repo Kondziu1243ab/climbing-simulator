@@ -80,6 +80,7 @@ namespace ClimbingSim.Core.Tests
             Assert.That(actual.HandCapacity, Is.EqualTo(expected.HandCapacity), $"{what}: capacity of a hand");
             Assert.That(actual.FootCapacity, Is.EqualTo(expected.FootCapacity), $"{what}: capacity of a foot");
             Assert.That(actual.TwoHands, Is.EqualTo(expected.TwoHands), $"{what}: room for two hands");
+            Assert.That(actual.Squeezed, Is.EqualTo(expected.Squeezed), $"{what}: squeezed");
         }
     }
 }

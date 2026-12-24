@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 1 | po każdej zmianie | `bash Tools/dev/test.sh` (grupy `Solver` i `Body`) | 24 s |
 | 2 | po skończonym kawałku | `bash Tools/dev/test.sh Holds` (grupa tematu, może być kilka) | 25–70 s |
-| 3 | przed commitem | `bash Tools/dev/test.sh all` (wszystko i trzy modele w Pythonie) | 78 s |
+| 3 | przed commitem | `bash Tools/dev/test.sh all` (wszystko i trzy modele w Pythonie) | 150 s (2026-12-24) |
 
 Czas liczy też kompilację. Skrypty działają w Git Bash, z otwartym edytorem poza Play Mode.
 

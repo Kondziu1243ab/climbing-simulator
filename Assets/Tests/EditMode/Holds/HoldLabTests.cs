@@ -55,6 +55,7 @@ namespace ClimbingSim.Core.Tests
         {
             HoldTrial trial = HoldTrial.Get(use);
             if (use.Push.magnitude < 0.1f) Assert.Pass("no direction");
+            if (use.Spec.Data.Squeezed) Assert.Pass("no upside down, see PinchTests");
             int up = Mathf.Abs(use.Push.x) > Mathf.Abs(use.Push.y) ? 2 : 0, down = up + HoldTrial.Turns / 2;
             Assert.That(trial.Dial[up], Is.LessThan(1.05f * trial.Dial.Min()), trial.ToString());
             Assert.That(trial.Dial[down], Is.GreaterThan(0.95f * trial.Dial.Max()), trial.ToString());
@@ -96,7 +97,7 @@ namespace ClimbingSim.Core.Tests
             HoldTrial trial = HoldTrial.Get(use);
             // Under a hold that is upside down the body leans back, so the feet may really be closer to slipping.
             Assert.That(trial.BlamedFoot, Is.LessThan(0.2f), trial.ToString());
-            bool goodAnyway = use.Spec.Kind == HoldKind.Jug || use.Spec.Kind == HoldKind.MiniJug;
+            bool goodAnyway = use.Spec.Kind == HoldKind.Jug || use.Spec.Kind == HoldKind.MiniJug || use.Spec.Data.Squeezed;
             Assert.That(trial.BlamedHand, goodAnyway ? Is.LessThan(0.2f) : Is.GreaterThan(0.5f), trial.ToString());
         }
 

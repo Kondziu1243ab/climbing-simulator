@@ -48,6 +48,8 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Przy dwóch rękach na jednej klamie łokcie spotykają się przed klatką ([4.4](../../plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md)) | ciało stało tak blisko ściany jak zwykle | odchyla się o 20 cm (`SharedRoom`) | `BodyStaysHealthyOnTheBoard` |
 | Ręka idąca do środka wbija łokieć w ścianę, do 1,5 cm od niej (4.4) | dłoń sunęła po ścianie tuż przy barku | odsuwa się tam o dodatkowe 5 cm (`HandLift`) | `BodyStaysHealthyOnTheBoard` |
 | Przycisk na mecie zatrzymuje zegar 1,7 s po dotknięciu (4.4) | meta liczyła tylko dłoń tuż przy ścianie, a przy barku dłoń jest od niej odsunięta | próg mety uwzględnia `HandLift` | `ButtonNextToTheShoulderStopsTheClock` |
+| Ściskacz przykręcony do góry nogami zrzuca postać, choć to ten sam klocek (4.2, grupa 6) | każdy chwyt miał jeden kierunek, więc odwrócony pchał w dół | `Squeezed`: oddaje w górę po każdym obrocie | `UpsideDownIsTheSameHold`, `ItNeverPushesDown` |
+| Dłoń tkwi w dolnej połowie szerokiego ściskacza (4.4, grupa 6) | zwisała jak z krawądki | bierze klocek od przodu, ułożona jak na oblaku | `HandClosesAroundTheBlockFromTheFront` |
 | Łokieć przeskakuje o pół metra (2.3, 2.7, C1) | kierunek szukany co krok od nowa, głowa nie była przeszkodą, ciało za blisko ściany | staw pamięta, gdzie był, omija głowę, ma miejsce | `ElbowsAndKneesDoNotJump` |
 | Łokieć wchodzi w tułów (2.3) | nic go nie omijało | 16 cm od osi tułowia | `TraverseKeepsElbowsOutOfTheTorsoAndEndsUnderTheLastHolds` |
 | Kolano podnoszonej nogi skacze (2.7) | stopa przechodziła przez biodro | omija je z boku | `LiftedFootGoesAroundTheHip` |

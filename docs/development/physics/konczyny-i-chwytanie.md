@@ -22,7 +22,7 @@ Kod: `LimbControl`, wspólne dane w `ClimberBody` i `LimbData`. Sterowanie na pa
 ## Dwie ręce na jednym chwycie
 
 Obie dłonie mieszczą się na chwycie z `TwoHands`: klamie, krawądce 20 mm i obu oblakach.
-Miniklama, mała krawądka i dziurki mają miejsce na jedną.
+Miniklama, mała krawądka, dziurki i ściskacze mają miejsce na jedną.
 
 - **Każda ma swoją stronę,** 4 cm od środka (`HandRoom`). Sama dłoń trzyma środek, a gdy druga puści, zostaje tam, gdzie jest.
 - **Pierwsza robi miejsce** w 0,2 s, przesuwając się po chwycie (`MakeRoom`). Nie skacze.
@@ -40,7 +40,8 @@ Chwyt ma dwie siły: `HandCapacity` dla dłoni i `FootCapacity` dla stopy. Zero 
 - **Na każdym chwycie po ręce może potem stanąć stopa.** Im płytszy chwyt, tym mniej udźwignie: klama jak duży stopień, krawądka jak mały.
   Na bocznym stoi się tak źle jak na tarciu, bo oddaje w bok. To wynika z liczb, a nie z osobnej reguły.
 - **Kierunek dla stopy odchylamy od ściany** (`DirectionFor`). Palce hakują się za krawędź, do ściany, a but stoi na chwycie i opiera się o nią
-  czubkiem. Klama wychodzi wtedy dokładnie jak duży stopień, a krawądka prawie jak mały.
+  czubkiem. **Ściskany klocek (`Squeezed`) nie ma góry ani dołu:** oddaje w górę, jakkolwiek go przykręcić, a leżący na boku oddaje na zewnątrz ciała.
+  Klama wychodzi wtedy dokładnie jak duży stopień, a krawądka prawie jak mały.
 - **Jeden chwyt, jedna kończyna.** Stopa nie stanie na chwycie, który trzyma ręka, a ręka nie złapie tego, na którym stoi stopa (`IsTaken`).
   Wyjątek to dwie dłonie na szerokim chwycie.
 - **Magnes stopy widzi puszczone chwyty po rękach,** także gdy stopa tylko je mija.
@@ -61,6 +62,7 @@ siłę chwyt w dłoni albo ten, do którego ona idzie. `SkeletonPose.SolveLimb` 
 | boczny | 8 cm po wewnętrznej stronie | niżej niż bark |
 | odwrotny boczny | 8 cm po zewnętrznej stronie | 15 cm nad barkiem |
 | podchwyt | na wysokości chwytu, przy brzuchu 4 cm nad nim | niżej niż bark |
+| ściskacz | 3–5 cm niżej i ok. 9 cm od ściany: dłoń bierze klocek od przodu, na środku jego wysokości | niżej niż bark |
 | oblak | 4–6 cm niżej i 8–9 cm od ściany: cała dłoń leży na powierzchni | niżej niż bark |
 
 - **Dłoń obraca się po drodze** (`GripSpeed`), a nie w chwili chwytu. Od klamy do podchwytu trwa to 0,3 s.
@@ -73,6 +75,7 @@ siłę chwyt w dłoni albo ten, do którego ona idzie. `SkeletonPose.SolveLimb` 
 Zmieni je praca nad chwytami ([plan 4.4](../../plans/etap-4/4.4-dlon-i-stopa-na-chwycie.md)):
 
 - Na jednym chwycie mieści się jedna stopa.
+- Na ściskaczu nie widać kciuka po drugiej stronie klocka (5.4).
 - W dziurkę wchodzi cała dłoń, a nie dwa albo trzy palce. Resztę palców na zewnątrz pokaże dopiero 5.4.
 - Dłoń trafia zawsze w jeden punkt chwytu. Nie ma palców ani kciuka, więc nie widać, w którą stronę patrzy jej wnętrze (dopiero 5.4).
 

@@ -5,10 +5,10 @@ using UnityEngine;
 
 namespace ClimbingSim.Core
 {
-    public enum HoldKind { Jug, MiniJug, Edge, SmallEdge, SloperEasy, Sloper, Pocket3, Pocket2, Side, Foothold, SmallFoothold, Smear }
+    public enum HoldKind { Jug, MiniJug, Edge, SmallEdge, SloperEasy, Sloper, Pocket3, Pocket2, PinchWide, PinchNarrow, Side, Foothold, SmallFoothold, Smear }
 
     /// <summary>Holds that are developed and tested together (docs/plans/etap-4).</summary>
-    public enum HoldGroup { JugsAndEdges = 1, Directions, Feet, Slopers, Pockets }
+    public enum HoldGroup { JugsAndEdges = 1, Directions, Feet, Slopers, Pockets, Pinches }
 
     /// <summary>One type of hold. Its shape and colour are in HoldPrefabs, its card in docs/development/chwyty.</summary>
     public sealed class HoldSpec
@@ -22,12 +22,15 @@ namespace ClimbingSim.Core
         /// <summary>Hands take it, and feet may stand on it later. The others are footholds only.</summary>
         public bool ForHands => Data.HandCapacity > 0f;
 
-        public HoldSpec(HoldKind kind, string name, HoldGroup group, Vector3 direction, float friction, float hand, float foot, bool twoHands)
+        public HoldSpec(HoldKind kind, string name, HoldGroup group, Vector3 direction, float friction, float hand, float foot, bool twoHands, bool squeezed)
         {
             Kind = kind;
             Name = name;
             Group = group;
-            Data = new HoldData { Direction = direction, Friction = friction, HandCapacity = hand, FootCapacity = foot, TwoHands = twoHands };
+            Data = new HoldData
+            {
+                Direction = direction, Friction = friction, HandCapacity = hand, FootCapacity = foot, TwoHands = twoHands, Squeezed = squeezed
+            };
         }
     }
 
@@ -49,6 +52,9 @@ namespace ClimbingSim.Core
             // Room for some of the fingers only, so they are weaker than an edge that is not as deep.
             Hand(HoldKind.Pocket3, "dziurka na trzy palce", HoldGroup.Pockets, new Vector3(0f, 1f, -0.3f), 0.6f, 0.65f, 0.8f),
             Hand(HoldKind.Pocket2, "dziurka na dwa palce", HoldGroup.Pockets, new Vector3(0f, 1f, -0.3f), 0.5f, 0.46f, 0.6f),
+            // Held by friction on both sides. The strength of the thumb is the limit, so the narrow one is weaker.
+            Hand(HoldKind.PinchWide, "ściskacz szeroki", HoldGroup.Pinches, new Vector3(0f, 1f, 0f), 0.9f, 0.87f, 0.8f, squeezed: true),
+            Hand(HoldKind.PinchNarrow, "ściskacz wąski", HoldGroup.Pinches, new Vector3(0f, 1f, 0f), 0.9f, 0.62f, 0.6f, squeezed: true),
             // Pushes to the right. Turned by 180 degrees it pushes to the left.
             Hand(HoldKind.Side, "boczny", HoldGroup.Directions, new Vector3(1f, 0f, -0.3f), 0.6f, 0.7f, 0.8f),
             Foot(HoldKind.Foothold, "stopień", HoldGroup.Feet, new Vector3(0f, 1f, 0.5f), 0.8f, 1.5f),
@@ -61,11 +67,11 @@ namespace ClimbingSim.Core
         public static HoldSpec Get(HoldKind kind) =>
             ByKind.TryGetValue(kind, out HoldSpec spec) ? spec : throw new ArgumentOutOfRangeException(nameof(kind), kind, "not in the catalogue");
 
-        static HoldSpec Hand(HoldKind kind, string name, HoldGroup group, Vector3 direction, float friction, float hand, float foot, bool twoHands = false) =>
-            new HoldSpec(kind, name, group, direction, friction, hand, foot, twoHands);
+        static HoldSpec Hand(HoldKind kind, string name, HoldGroup group, Vector3 direction, float friction, float hand, float foot, bool twoHands = false, bool squeezed = false) =>
+            new HoldSpec(kind, name, group, direction, friction, hand, foot, twoHands, squeezed);
 
         static HoldSpec Foot(HoldKind kind, string name, HoldGroup group, Vector3 direction, float friction, float capacity) =>
-            new HoldSpec(kind, name, group, direction, friction, 0f, capacity, false);
+            new HoldSpec(kind, name, group, direction, friction, 0f, capacity, false, false);
     }
 
     /// <summary>One hold screwed to a board.</summary>
