@@ -7,7 +7,8 @@ Każdy typ ma swój dokument.
 
 - Nasza ściana 25 m i czas 2–5 minut **pasują do prawdziwych wspinaczy**. Najbliższy krewny to [pojedynek na trudność](prowadzenie.md), a nie słynna ściana na czas.
 - Mamy **dwa razy więcej chwytów na metr** niż prawdziwa droga. To dlatego dziś ściana przypomina drabinę.
-- Proponujemy [pionową ścianę z siłowni, podzieloną na nazwane odcinki](#propozycja-dla-głównego-trybu). To propozycja, decyduje właściciel.
+- Kierunek przyjęty przez właściciela 2026-12-24: [pionowa ściana z siłowni, podzielona na nazwane odcinki](#propozycja-dla-głównego-trybu).
+- **Trzy konkretne ściany i kolejność prac:** [propozycja-scian.md](propozycja-scian.md).
 
 ## Jak czytać te dokumenty
 
@@ -99,22 +100,7 @@ To porównanie z grubsza: tamte drogi są trudniejsze i przewieszone, a nasza pi
 | 5 | [Na czas](na-czas.md) | sygnał startu, falstart, przycisk na szczycie, niezmienny układ i rekordy | emocje bez tłumaczenia. Sam układ wymaga skoków, których nie mamy |
 | 6 | [Spray wall](spray-wall.md) i [systemowe](sciany-systemowe.md) | jeden odcinek z wyborem drogi, trudniejsza droga podświetlona | ryzyko z wyboru, a nie z przypadku |
 
-**Przykład układu na 25 m** (🔵 szkic do rozmowy, nie sprawdzony w grze):
-
-| Metry | Odcinek | Główne chwyty | Po co |
-|---|---|---|---|
-| 0–5 | **Rozbieg**: zygzak pojedynczych klam | `Jug`, `MiniJug` | tempo, każdy sobie radzi |
-| 5–6 | półka | `Jug` na dobrych stopniach | oddech, międzyczas |
-| 6–11 | **Bujanka**: raz lewy, raz prawy bok | `Side`, `Gaston`, `Edge` | całe ciało w ruchu |
-| 11–16 | **Rozjazd**: krótko i trudno albo dłużej i łatwo | `PinchWide`, `PinchNarrow` / `Jug` | decyzja, którą widzi rywal |
-| 16–17 | półka | `Jug` na dobrych stopniach | kto ją minie, ryzykuje |
-| 17–22 | **Zagadka**: oblaki i podchwyt | `SloperEasy`, `JugUndercling`, `Pocket3` | trzeba zwolnić i ustawić ciało |
-| 22–25 | **Finisz**: małe chwyty, potem dwie klamy i przycisk | `SmallEdge`, `Jug` | zmęczone ręce, błąd pod samą metą |
-
-**Dwie ściany o różnym charakterze** ([4.8](../plans/etap-4/4.8-dwie-docelowe-sciany.md)) mogą się na tym oprzeć:
-
-- **„Tempo":** więcej ze ściany na czas i z rozrywkowych. Klamy, zygzaki, chwyty boczne, mało postojów.
-- **„Siła":** więcej z pojedynku i z baldów. Ściskacze, oblaki, dziurki i trzy wyraźne miejsca na oddech.
+**Co z tego wynika:** trzy ściany, od której zacząć i próba w modelu są w [propozycji ścian](propozycja-scian.md).
 
 **Czego nie proponujemy do głównego trybu:** przewieszenia, połogu i formacji (faza 2 albo brak w fizyce), samych tablic i campusa (monotonne), osobnej ściany do baldów
 (za niska) oraz wody (odpadnięcie kończyłoby bieg, a wybrana jest lina).
