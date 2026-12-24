@@ -5,7 +5,7 @@ w [dokumencie 02](../../analiza/02-fizyka-w-naszej-grze.md), sekcja 5.
 
 ## Jak to działa
 
-1. **Po każdym kroku** `Balance.Tire` bierze obciążenie kończyny jako ułamek tego, co ten chwyt dałby jej **wypoczętej** w tej samej pozie.
+1. **Po każdym kroku** `Balance.Spend` bierze obciążenie kończyny jako ułamek tego, co ten chwyt dałby jej **wypoczętej** w tej samej pozie.
 2. **Powyżej 35%** energia ubywa, poniżej wraca, coraz wolniej. Kończyna w powietrzu nic nie niesie, więc odpoczywa.
 3. **Zmęczona kończyna ma słabszy chwyt** (`ClimberBody.ContactOf`), najmniej 35% siły. Z tej samej siły korzysta plan bioder, więc ciało samo chroni zmęczoną rękę.
 

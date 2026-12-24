@@ -330,9 +330,8 @@ public static class RecordRun
         frames++;
         if (side != null) MoveSideCamera();
         if (bars != null) ShowEnergy();
-        float over = Sim.Residual / Sim.Tuning.residualTolerance;
-        grace = over > 1f ? grace + Time.deltaTime * over : Mathf.Max(0f, grace - 0.25f * Time.deltaTime);
-        lost |= grace > VirtualPlayer.Grace;
+        grace = Mathf.Max(grace, Sim.GraceUsed);
+        lost |= grace > Sim.Tuning.grace;
         SkeletonPose pose = climber.SmoothPose;
         if (last == null) last = new SkeletonPose();
         else if (Running)

@@ -44,6 +44,23 @@ namespace ClimbingSim.Core.Tests
             }
         }
 
+        /// <summary>A hand that lets go right after the other one has taken its hold leaves the body on a fresh grip.</summary>
+        [Test]
+        public void HandAfterHandInAHurryCostsBalanceOnTheSmoothPart()
+        {
+            var hasty = new[] { 0, 3, 5 }.Select(person => PlayerStyle.People[person].With(style => style.Order = MoveOrder.HandsFirst)).ToArray();
+            VirtualPlayerReport[] fresh = Climb(hasty, new ClimberTuning()), firm = Climb(hasty, new ClimberTuning { gripStart = 1f });
+            for (int i = 0; i < hasty.Length; i++)
+            {
+                TestContext.WriteLine($"{fresh[i]}   |   firm at once: {firm[i]}");
+                Assert.That(fresh[i].FallMove, Is.InRange(SmoothFrom, SmoothTo), fresh[i].ToString());
+                Assert.That(firm[i].FallMove, Is.LessThan(0), firm[i].ToString());
+            }
+        }
+
+        static VirtualPlayerReport[] Climb(PlayerStyle[] players, ClimberTuning tuning) =>
+            players.AsParallel().AsOrdered().Select(player => VirtualPlayer.Climb(WithoutRest, player, tuning)).ToArray();
+
         [Test]
         public void ItIsFatigueThatDecides()
         {

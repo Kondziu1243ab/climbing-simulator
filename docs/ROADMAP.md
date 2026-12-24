@@ -22,10 +22,11 @@ dotknięcie ostatniego elementu. Wygrywa najlepszy czas, a jedno przejście trwa
 Chwyty są przed zmęczeniem (decyzja z 2026-12-23): zmęczenie liczy się względem siły chwytu, a prawdziwe chwyty sprawdzą sylwetkę, zanim dojdzie reszta.
 
 **Chwyty są skończone** (2026-12-24): 14 typów w sześciu grupach, każda oceniona przez właściciela. Refaktor 4.6 też: ściany są na liście, a jeden wirtualny
-gracz umie się mylić. **Kończyny się męczą** (3.1), a prowizoryczna ściana prób (3.10) pokazuje to w niecałą minutę. **Następne:** sygnały zmęczenia
+gracz umie się mylić. **Kończyny się męczą** (3.1), a prowizoryczna ściana prób (3.10) pokazuje to w niecałą minutę.
+**Pośpiech kosztuje** na trudnych odcinkach (3.4), a na raz rusza się tylko jedna kończyna. **Następne:** sygnały zmęczenia
 ([3.2](plans/etap-3/3.2-drzenie.md)).
 
-**Ściana 25 m jest teraz za trudna** na gładkim odcinku, ok. 10 m nad ziemią. Siedmiu z ośmiu wirtualnych graczy traci tam równowagę, a trzech nie dochodzi do mety.
+**Ściana 25 m jest teraz za trudna** na gładkim odcinku, ok. 10 m nad ziemią. Wszyscy z ośmiu wirtualnych graczy tracą tam równowagę, a sześciu nie dochodzi do mety.
 Zostawiamy to do nowych ścian (4.7). Odpadania jeszcze nie ma, więc gracz tam po prostu utyka.
 
 **Do grania i prób:** `TrialWall` (krótka ściana prób) i `SpeedWall`, ściana 25 m, odliczanie, zegar, przycisk na szczycie i rekord.
@@ -127,7 +128,7 @@ Czy różnicę między chwytami czuć w ręku, sprawdzi pad.
 - [x] [3.10](plans/etap-3/3.10-mala-plansza-prob.md) Prowizoryczna ściana do zmęczenia i upadków (na początek)
 - [x] [3.1](plans/etap-3/3.1-zmeczenie.md) Zmęczenie kończyn
 - [ ] [3.2](plans/etap-3/3.2-drzenie.md) Drżenie i sygnały zmęczenia
-- [ ] [3.4](plans/etap-3/3.4-tempo-i-zapas-laski.md) Tempo: świeży chwyt i zapas łaski
+- [x] [3.4](plans/etap-3/3.4-tempo-i-zapas-laski.md) Tempo: świeży chwyt i zapas łaski
 - [ ] [3.5](plans/etap-3/3.5-odpadniecie.md) Odpadnięcie: trzyma, drży, puszcza, spada
 - [ ] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku
 - [ ] [3.7](plans/etap-3/3.7-lina-i-powrot.md) Lina: zatrzymanie i powrót na ścianę

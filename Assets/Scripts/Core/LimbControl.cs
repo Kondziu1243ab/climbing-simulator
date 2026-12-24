@@ -144,6 +144,7 @@ namespace ClimbingSim.Core
             }
             limb.Tip = target;
             limb.State = LimbState.Planted;
+            limb.Grip = body.Tuning.gripStart;
             LastGrabbed = limb.Id;
             GrabCount++;
         }

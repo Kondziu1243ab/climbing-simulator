@@ -117,7 +117,7 @@ namespace ClimbingSim.Game
             }
             GUILayout.Label("Pod celem: " + Aimed(sim));
             GUILayout.Label($"Brak równowagi {sim.Residual:F3}   Brak zapasu {sim.Wobble:F3}"
-                + $"   Obrót {sim.Turn:F0}°"
+                + $"   Zużyta łaska {sim.GraceUsed:F2} z {t.grace:F1} s   Obrót {sim.Turn:F0}°"
                 + (sim.Residual > t.residualTolerance ? "   NIESTABILNIE" : ""));
 
             Header("Kończyna");
@@ -157,6 +157,11 @@ namespace ClimbingSim.Game
             Slider("Obciążenie bez zmęczenia", ref t.criticalLoad, 0.1f, 0.8f);
             Slider("Zapas sił [s]", ref t.reserve, 1f, 30f);
             Slider("Tempo odpoczynku", ref t.recovery, 0f, 10f);
+            Header("Pośpiech");
+            Slider("Siła świeżego chwytu", ref t.gripStart, 0.1f, 1f);
+            Slider("Czas do pełnej siły [s]", ref t.gripTime, 0f, 1f);
+            Slider("Zapas łaski [s]", ref t.grace, 0.2f, 3f);
+            Slider("Powrót łaski", ref t.graceReturn, 0f, 1f);
             Header("Sygnały dla gracza");
             FeedbackSettings signals = climber.FeedbackSettings;
             signals.Tremble = GUILayout.Toggle(signals.Tremble, " Drżenie kończyny blisko granicy");

@@ -64,6 +64,16 @@ namespace ClimbingSim.Core
         /// <summary>How much faster the reserve comes back than it goes away.</summary>
         public float recovery = 3f;
 
+        // Haste. The same as in test_boards.py.
+        /// <summary>Part of its strength that a hold gives in the moment it is taken. 1 switches fresh grips off.</summary>
+        public float gripStart = 0.4f;
+        /// <summary>Seconds until a fresh grip has its full strength.</summary>
+        public float gripTime = 0.3f;
+        /// <summary>Seconds without balance that the climber survives. A bigger lack uses them up faster.</summary>
+        public float grace = 0.8f;
+        /// <summary>How fast the grace comes back, compared with how fast it goes.</summary>
+        public float graceReturn = 0.25f;
+
         /// <summary>Missing balance (BW) that still counts as holding on.</summary>
         public float residualTolerance = 0.08f;
     }

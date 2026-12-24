@@ -22,7 +22,7 @@ Każda klasa testów ma dokładnie jedną grupę, pilnuje tego `GroupTests`. Gru
 | Grupa | Co sprawdza |
 |---|---|
 | `Solver` | rozkład sił w jednej, nieruchomej pozie i zgodność z Pythonem |
-| `Body` | kończyny, pozę, ciężar, drżenie i kołysanie |
+| `Body` | kończyny, pozę, ciężar, zmęczenie, pośpiech, drżenie i kołysanie |
 | `Holds` | tabelę chwytów, karty i [laboratorium](../chwyty/README.md#laboratorium): te same próby dla każdego typu |
 | `Boards` | przejścia plansz P1–P11 i samego wirtualnego gracza |
 | `Wall` | układ każdej ściany, przejście głównej i bieg na czas |

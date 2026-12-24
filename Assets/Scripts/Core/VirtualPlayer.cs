@@ -11,9 +11,7 @@ namespace ClimbingSim.Core
     /// </summary>
     public sealed class VirtualPlayer
     {
-        /// <summary>Seconds without balance before a fall, as in test_boards.py. Falling itself comes in stage 3.</summary>
-        public const float Grace = 0.8f;
-        const float GraceReturn = 0.25f, WarmUp = 1.5f, Rounding = 1e-4f;
+        const float WarmUp = 1.5f, Rounding = 1e-4f;
 
         enum Mistake { None, WrongHold, EarlyRelease, Hesitation }
 
@@ -38,7 +36,6 @@ namespace ClimbingSim.Core
         int aimed;
         Vector2 target;
         ClimberInput held;
-        float grace;
 
         public VirtualPlayerReport Report { get; } = new VirtualPlayerReport();
         /// <summary>How many moves are behind the player, missed ones too.</summary>
@@ -276,11 +273,8 @@ namespace ClimbingSim.Core
                 Report.MaxUse = Mathf.Max(Report.MaxUse, sim.Use((Limb)i));
                 Report.MinEnergy = Mathf.Min(Report.MinEnergy, sim.Energy((Limb)i));
             }
-            // Grace runs out faster than it comes back.
-            float over = sim.Residual / sim.Tuning.residualTolerance;
-            grace = over > 1f ? grace + dt * over : Mathf.Max(0f, grace - GraceReturn * dt);
-            Report.GraceUsed = Mathf.Max(Report.GraceUsed, grace);
-            if (Report.FallMove < 0 && grace > Grace) Report.FallMove = index < plan.Count ? plan[index].Number : plan.Count;
+            Report.GraceUsed = Mathf.Max(Report.GraceUsed, sim.GraceUsed);
+            if (Report.FallMove < 0 && sim.GraceUsed > sim.Tuning.grace) Report.FallMove = index < plan.Count ? plan[index].Number : plan.Count;
         }
     }
 

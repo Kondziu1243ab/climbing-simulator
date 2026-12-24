@@ -17,7 +17,7 @@ Kolejność ustala `ClimberSimulation.Step`:
 | 4 | Ciało rusza się w tę stronę, z ciężarem i bezwładnością | `BodyMotion.Move` | [poza](poza-i-ruch.md) |
 | 5 | Tułów, łokcie, kolana, środek ciężkości | `BodyMotion.BuildPose`, `SkeletonPose` | [poza](poza-i-ruch.md) |
 | 6 | Siły na chwytach, brak równowagi i brak zapasu | `Balance` | [siły](sily-i-rownowaga.md) |
-| 7 | Energia każdej kończyny, od której zależy siła chwytu w następnym kroku | `Balance.Tire`, `Fatigue` | [zmęczenie](zmeczenie.md) |
+| 7 | Ile ten krok kosztował: energia kończyn, świeże chwyty i zapas łaski | `Balance.Spend`, `Fatigue` | [zmęczenie](zmeczenie.md), [pośpiech](sily-i-rownowaga.md#pośpiech) |
 
 Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Obraz, dźwięk i wibracje tylko je czytają i nigdy nie wpływają na symulację.
 
@@ -39,7 +39,7 @@ Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Ob
 
 - **Dłoń gracza reaguje od razu.** Wygładzamy tylko resztę ciała.
 - **Każdy ruch ciała płacą chwyty.** Bez tego postać lewituje.
-- **Jedna przyczyna odpadnięcia:** brak równowagi ponad tolerancją dłużej niż zapas łaski. Dziś mierzy to wirtualny gracz, a samo spadanie dojdzie w planie 3.5.
+- **Jedna przyczyna odpadnięcia:** brak równowagi ponad tolerancją dłużej niż zapas łaski. Liczy go `GraceUsed`, a samo spadanie dojdzie w planie 3.5.
 - **Trzech miar nie mieszamy:** `use` to drżenie, `residual` brak równowagi teraz, `wobble` brak zapasu.
 
 Uzasadnienia są w [dokumencie 02](../../analiza/02-fizyka-w-naszej-grze.md). Testy i narzędzia: [jak testować](jak-testowac.md).

@@ -90,6 +90,10 @@ namespace ClimbingSim.Core
         public float Use(Limb limb) => body.Limbs[(int)limb].Use;
         /// <summary>From 1 (rested) to 0 (empty). A tired limb is weaker, so its Use grows under the same load.</summary>
         public float Energy(Limb limb) => body.Limbs[(int)limb].Energy;
+        /// <summary>Part of its strength that the grip already has: a hold taken a moment ago is not firm yet. 1 is a settled grip.</summary>
+        public float Grip(Limb limb) => body.Limbs[(int)limb].Grip;
+        /// <summary>Seconds without balance that are gone, up to the grace of the tuning. They come back slowly.</summary>
+        public float GraceUsed => balance.GraceUsed;
         /// <summary>How close the force is to the edge of friction. At 1 the limb is about to slip.</summary>
         public float Slip(Limb limb) => body.Limbs[(int)limb].Slip;
 
@@ -140,7 +144,7 @@ namespace ClimbingSim.Core
             motion.Move(input, dt);
             motion.BuildPose(dt);
             balance.Solve(motion.Push, true);
-            balance.Tire(dt);
+            balance.Spend(dt);
         }
     }
 }

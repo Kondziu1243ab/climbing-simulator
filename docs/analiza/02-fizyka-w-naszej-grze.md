@@ -210,6 +210,8 @@ siła_zmęczonej_kończyny = CF + (1 − CF) · E
 
 Razem dają złoty środek tempa zależny od trudności: na klamach opłaca się pędzić, na krawądkach w przewieszeniu
 zbyt szybki ruch zrywa z trasy, a zbyt wolny wyczerpuje ręce.
+W pionie pośpiech kosztuje tylko na trudnych odcinkach, na przykład ręka za ręką nad gładką ścianą
+([pomiary](../plans/etap-3/3.4-tempo-i-zapas-laski.md#wynik-2026-12-24)).
 
 Gdyby na krótkiej ściance brakowało napięcia, Cairn w DLC dodał wspólny limit energii na całą wspinaczkę. Trzymamy to w odwodzie.
 

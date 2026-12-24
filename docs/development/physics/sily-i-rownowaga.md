@@ -19,8 +19,8 @@ równowagi brakuje. Szuka rozkładu, który najmniej wykorzystuje chwyty, więc 
 
 `Balance` liczy te same kontakty dwa razy:
 
-- **w ruchu** (`Push` dodany do ciężaru): `Force`, `Use`, `Slip` i `Residual`, czyli to, co widzi gracz,
-- **w spoczynku** (`Still`): plan bioder, obrót ciała i ocena stabilności. Liczone z ruchem wprawiały ciało w drgania.
+- **w ruchu** (`Push` dodany do ciężaru, świeże chwyty słabsze): `Force`, `Use`, `Slip` i `Residual`, czyli to, co widzi gracz,
+- **w spoczynku** (`Still`, chwyty w pełnej sile): plan bioder, obrót ciała i ocena stabilności. Liczone z ruchem wprawiały ciało w drgania.
 
 | Miara | Co znaczy | Do czego |
 |---|---|---|
@@ -30,7 +30,19 @@ równowagi brakuje. Szuka rozkładu, który najmniej wykorzystuje chwyty, więc 
 | `Residual` | ile równowagi brakuje | zapas łaski. Do 0,08 BW nic się nie dzieje |
 | `Wobble` | brak równowagi przy pchnięciu 0,1 BW | kołysanie |
 
+## Pośpiech
+
+Szybkość kosztuje na trzy sposoby. Liczby są w `ClimberTuning`, te same co w `test_boards.py`, a pomiary w planie [3.4](../../plans/etap-3/3.4-tempo-i-zapas-laski.md#wynik-2026-12-24).
+
+1. **Bezwładność:** każde przyspieszenie ciała płacą chwyty.
+2. **Świeży chwyt** (`Grip`): zaraz po złapaniu daje 40% siły (`gripStart`), a pełną po 0,3 s (`gripTime`). Także po złapaniu tego samego chwytu.
+3. **Zapas łaski** (`GraceUsed`): 0,8 s bez równowagi (`grace`). Ubywa tym szybciej, im więcej jej brakuje, a wraca 4 razy wolniej (`graceReturn`).
+
+Na dobrych chwytach pośpiech jest darmowy, i tak ma być. Kosztuje, gdy druga ręka puszcza zaraz po pierwszej, a stopy słabo trzymają.
+
 ## Pułapki
+
+- **`Use` nie widzi świeżego chwytu.** Liczy się względem pełnej siły, inaczej ręka drżałaby przez chwilę po każdym złapaniu.
 
 - **Rozwiązanie dla innych kończyn to zły start.** Po każdej zmianie zestawu liczymy od zera.
 - **Mnożniki rosną, dopóki brakuje równowagi.** Bez limitu (`MaxLambda` 0,5) solver jeszcze długo twierdził, że jej nie ma, choć już wróciła.

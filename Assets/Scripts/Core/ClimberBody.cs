@@ -19,6 +19,8 @@ namespace ClimbingSim.Core
         public float PlaceTime;
         /// <summary>From 1 (rested) to 0 (empty).</summary>
         public float Energy = 1f;
+        /// <summary>Part of the strength that a hold taken a moment ago already gives. Grows to 1.</summary>
+        public float Grip = 1f;
 
         // Result of the last force solution.
         public Vector3 Force;

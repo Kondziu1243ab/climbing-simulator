@@ -14,19 +14,23 @@ namespace ClimbingSim.Core
         readonly ClimberBody body;
         readonly EffortSolver moving = new EffortSolver(), probe = new EffortSolver();
         readonly Contact[] contacts = new Contact[4];
+        /// <summary>The same holds as strong as they are now. A grip taken a moment ago is weaker.</summary>
+        readonly Contact[] fresh = new Contact[4];
         readonly LimbData[] holding = new LimbData[4];
         /// <summary>Which way each of them can push the body: an arm pulls it to the hand, a leg pushes it off the foot.</summary>
         readonly Vector3[] along = new Vector3[4];
         readonly float[] wobbleSamples = new float[4];
         int wobbleIndex;
 
-        /// <summary>The same limbs with the body at rest, used to plan and to judge stability.</summary>
+        /// <summary>The same limbs with the body at rest and with settled grips, used to plan and to judge stability.</summary>
         public EffortSolver Still { get; } = new EffortSolver();
         public float StillResidual { get; private set; }
         /// <summary>The highest load / cap at rest.</summary>
         public float StillStrain { get; private set; }
         public float Residual { get; private set; }
         public float Wobble { get; private set; }
+        /// <summary>Seconds of grace that are gone. Over the limit in the tuning the climber falls (plan 3.5).</summary>
+        public float GraceUsed { get; private set; }
         public Vector3 ForceDeficit => moving.ForceDeficit;
         public Vector3 MomentError => moving.MomentError;
         /// <summary>Limbs of the last solution.</summary>
@@ -34,12 +38,17 @@ namespace ClimbingSim.Core
 
         public Balance(ClimberBody body) => this.body = body;
 
-        /// <summary>Call after the forces of this step. The load includes every jerk of the body: speed costs strength.</summary>
-        public void Tire(float dt)
+        /// <summary>What this step has cost. Call after its forces: they include every jerk of the body, so speed costs strength and balance.</summary>
+        public void Spend(float dt)
         {
-            if (!body.Tuning.fatigue) return;
+            ClimberTuning tuning = body.Tuning;
             foreach (LimbData limb in body.Limbs)
-                limb.Energy = Fatigue.Step(limb.Energy, limb.Use * Fatigue.Strength(limb.Energy, body.Tuning), dt, body.Tuning);
+            {
+                if (tuning.fatigue) limb.Energy = Fatigue.Step(limb.Energy, limb.Use * Fatigue.Strength(limb.Energy, tuning), dt, tuning);
+                limb.Grip = tuning.gripTime > 0f ? Mathf.MoveTowards(limb.Grip, 1f, dt * (1f - tuning.gripStart) / tuning.gripTime) : 1f;
+            }
+            float over = Residual / tuning.residualTolerance;
+            GraceUsed = over > 1f ? GraceUsed + dt * over : Mathf.Max(0f, GraceUsed - tuning.graceReturn * dt);
         }
 
         /// <param name="push">What the holds have to give on top of the weight.</param>
@@ -56,6 +65,8 @@ namespace ClimbingSim.Core
                 contacts[count] = body.ContactOf(limb, root);
                 along[count] = (limb.Id.IsHand() ? contacts[count].Position - root : root - contacts[count].Position).normalized;
                 limb.Quality = contacts[count].Capacity / (body.Holds[limb.Hold].Capacity(limb.Id) * Fatigue.Strength(limb.Energy, body.Tuning));
+                fresh[count] = contacts[count];
+                fresh[count].Capacity *= limb.Grip;
                 holding[count++] = limb;
             }
 
@@ -64,7 +75,7 @@ namespace ClimbingSim.Core
             SolvedMask = mask;
             int outer = warm ? 3 : 10, inner = warm ? 20 : 50;
             Vector3 com = body.Pose.CenterOfMass;
-            Residual = moving.Solve(contacts, count, com, body.Up + push, outer, inner, warm);
+            Residual = moving.Solve(fresh, count, com, body.Up + push, outer, inner, warm);
             for (int c = 0; c < count; c++)
             {
                 holding[c].Force = moving.Forces[c];
