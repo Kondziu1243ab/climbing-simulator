@@ -12,11 +12,15 @@ namespace ClimbingSim.Game
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         static readonly Color LeftColor = new Color(0.15f, 0.40f, 0.85f), RightColor = new Color(0.95f, 0.50f, 0.10f);
         static readonly Color BodyColor = new Color(0.72f, 0.72f, 0.75f);
+        /// <summary>A tired limb, and a body that is about to fall. Red is also the outline of the limb to blame: both mean trouble now.</summary>
+        static readonly Color TiredColor = new Color(1f, 0.88f, 0.1f), LosingColor = new Color(0.9f, 0.08f, 0.05f);
+        /// <summary>How much thicker a tired forearm gets: climbers call it pumped.</summary>
+        const float Pump = 0.45f;
 
         [SerializeField] Climber climber;
         [SerializeField] Material material;
 
-        sealed class Bone { public Transform Transform; public Renderer Renderer; }
+        sealed class Bone { public Transform Transform; public Renderer Renderer; public float Width; }
 
         Bone hips, spine, chest, neck, head, pelvis, shoulders;
         readonly Bone[] upper = new Bone[4], lower = new Bone[4], end = new Bone[4];
@@ -59,27 +63,30 @@ namespace ClimbingSim.Game
             capsule.transform.localScale = new Vector3(radius * 2f, length / 2f + radius * 0.6f, radius * 2f);
             var renderer = capsule.GetComponent<Renderer>();
             renderer.sharedMaterial = material;
-            return new Bone { Transform = bone, Renderer = renderer };
+            return new Bone { Transform = bone, Renderer = renderer, Width = radius * 2f };
         }
 
         void LateUpdate()
         {
             // The camera and the simulation keep the pose without these movements.
             pose.CopyFrom(climber.SmoothPose);
+            if (climber.FeedbackSettings.Tired) FeedbackMotion.Tire(pose, climber.Feedback);
             if (climber.FeedbackSettings.Sway) FeedbackMotion.Sway(pose, climber.Feedback, Time.time);
             if (climber.FeedbackSettings.Slip) FeedbackMotion.Slip(pose, climber.Feedback);
             if (climber.FeedbackSettings.Tremble) FeedbackMotion.Tremble(pose, climber.Feedback, Time.time);
+            if (climber.FeedbackSettings.Losing) FeedbackMotion.Shake(pose, climber.Feedback, Time.time);
+            Color body = Color.Lerp(BodyColor, LosingColor, climber.FeedbackSettings.Losing ? climber.Feedback.Losing : 0f);
             Board board = climber.Board;
             Vector3 facing = board.DirectionToWorld(pose.Facing);
             Vector3 hipsPoint = board.ToWorld(pose.Hips), neckPoint = board.ToWorld(pose.Neck), top = board.ToWorld(pose.HeadTop);
 
-            Place(hips, hipsPoint, neckPoint, facing, BodyColor);
-            Place(spine, Vector3.Lerp(hipsPoint, neckPoint, 0.24f), neckPoint, facing, BodyColor);
-            Place(chest, Vector3.Lerp(hipsPoint, neckPoint, 0.58f), neckPoint, facing, BodyColor);
-            Place(neck, neckPoint, top, facing, BodyColor);
-            Place(head, Vector3.Lerp(neckPoint, top, 0.35f), top, facing, BodyColor);
-            Place(pelvis, board.ToWorld(pose.Root[2]), board.ToWorld(pose.Root[3]), facing, BodyColor);
-            Place(shoulders, board.ToWorld(pose.Root[0]), board.ToWorld(pose.Root[1]), facing, BodyColor);
+            Place(hips, hipsPoint, neckPoint, facing, body);
+            Place(spine, Vector3.Lerp(hipsPoint, neckPoint, 0.24f), neckPoint, facing, body);
+            Place(chest, Vector3.Lerp(hipsPoint, neckPoint, 0.58f), neckPoint, facing, body);
+            Place(neck, neckPoint, top, facing, body);
+            Place(head, Vector3.Lerp(neckPoint, top, 0.35f), top, facing, body);
+            Place(pelvis, board.ToWorld(pose.Root[2]), board.ToWorld(pose.Root[3]), facing, body);
+            Place(shoulders, board.ToWorld(pose.Root[0]), board.ToWorld(pose.Root[1]), facing, body);
             for (int i = 0; i < 4; i++)
             {
                 Color color = (i & 1) == 0 ? LeftColor : RightColor;
@@ -87,11 +94,21 @@ namespace ClimbingSim.Game
                 Vector3 root = board.ToWorld(pose.Root[i]), middle = board.ToWorld(pose.Middle[i]);
                 Vector3 wrist = board.ToWorld(pose.End[i]), tip = board.ToWorld(pose.Tip[i]);
                 Place(upper[i], root, middle, facing, color);
+                // The forearm and the calf get tired, not the whole limb: which side it is has to stay clear.
+                float tired = climber.FeedbackSettings.Tired ? climber.Feedback.Tired((Limb)i) : 0f;
+                color = Color.Lerp(color, TiredColor, tired);
+                SetWidth(lower[i], 1f + Pump * tired);
                 Place(lower[i], middle, wrist, facing, color);
                 // The foot is drawn from the toes backwards through the ankle.
                 if (i < 2) Place(end[i], wrist, tip, facing, color);
                 else Place(end[i], tip, wrist, facing, color);
             }
+        }
+
+        static void SetWidth(Bone bone, float times)
+        {
+            Transform shape = bone.Renderer.transform;
+            shape.localScale = new Vector3(bone.Width * times, shape.localScale.y, bone.Width * times);
         }
 
         void Place(Bone bone, Vector3 from, Vector3 to, Vector3 facing, Color color)

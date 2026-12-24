@@ -90,6 +90,8 @@ namespace ClimbingSim.Core.Tests
         /// The median tells whether the legs push the body up or the climber walks crouched, like a spider.
         /// </summary>
         public float KneeAtGrab => grabKnees.Count == 0 ? 0f : grabKnees.OrderBy(angle => angle).ElementAt(grabKnees.Count / 2);
+        /// <summary>Part of the time in which any limb trembles.</summary>
+        public float Trembling { get; }
         public Vector3 StartHips { get; private set; }
         /// <summary>Hips two seconds after the last move.</summary>
         public Vector3 RestedHips { get; }
@@ -103,7 +105,8 @@ namespace ClimbingSim.Core.Tests
         readonly List<float> grabKnees = new List<float>();
         Vector3 velocity;
         double unexplained, moved, handUse;
-        int steps, grabs;
+        readonly ClimberFeedback feedback = new ClimberFeedback();
+        int steps, grabs, trembling;
 
         public Ascent(BoardLayout board, Tempo tempo, bool tired = false)
         {
@@ -117,6 +120,7 @@ namespace ClimbingSim.Core.Tests
             Levitation = (float)Math.Sqrt(unexplained / steps);
             Moved = (float)Math.Sqrt(moved / steps);
             HandUse = (float)(handUse / steps);
+            Trembling = (float)trembling / steps;
             RestedHips = climber.Wait(2f).Hips;
         }
 
@@ -137,6 +141,8 @@ namespace ClimbingSim.Core.Tests
             WatchLegs(sim);
             Sideways = Mathf.Max(Sideways, Mathf.Abs(sim.Hips.x));
             handUse += sim.HandUse();
+            feedback.Step(sim, TestClimb.Dt);
+            if (Enumerable.Range(0, 4).Any(i => feedback.Tremble((Limb)i) > 0f)) trembling++;
 
             Vector3 acceleration = (sim.Velocity - velocity) / TestClimb.Dt / 9.81f, forces = Vector3.zero;
             velocity = sim.Velocity;

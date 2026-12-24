@@ -59,7 +59,7 @@ Dla układu ściany:
 | 9–10 | klamy i przycisk | koniec |
 
 Film z energią na ekranie, najpierw bez odpoczynku, potem z nim: `bash Tools/dev/play.sh RecordRun Trial 170`.
-Na planszach testowych i w laboratorium energię pokazuje podgląd do strojenia (Select albo Tab). Na ścianach z zegarem podglądu nie ma. Gracz ma ją widzieć po ciele, bez pasków: plan [3.2](../../plans/etap-3/3.2-drzenie.md).
+Gracz widzi zmęczenie po ciele, bez pasków: [sygnały](sygnaly.md). Liczby i wykres ostatnich 10 s pokazuje podgląd do strojenia (Select albo Tab), w każdej scenie.
 
 ## W testach
 

@@ -34,6 +34,7 @@ T_MOVE, T_SETTLE = 1.0, .4      # czas przenoszenia konczyny i stabilizacji [s]
 
 GRIP_TIME, GRIP_START = .3, .4  # swiezy chwyt lapie pelna sile dopiero po chwili
 RECOVER = .25                   # jak wolno wraca zapas laski (1 = tak szybko, jak znika)
+GRACE_SPEED = 1.5               # najwyzej tyle razy szybciej ucieka, gdy brakuje duzo: gracz musi zdazyc zareagowac
 ANTI_SPAM = True                # False pokazuje, co sie psuje bez dwoch linii wyzej
 
 
@@ -145,7 +146,7 @@ def climb(start, moves, angle=0.0, pace=1.0):
                 energy[n] = fm.step(energy[n], use[n] * fresh if n in on else 0.0, dt, fm.GAME)
             if ANTI_SPAM:
                 grip = {n: min(1.0, g + dt * (1 - GRIP_START) / GRIP_TIME) for n, g in grip.items()}
-                bad = bad + dt * res / RESIDUAL_TOL if res > RESIDUAL_TOL else max(0.0, bad - RECOVER * dt)
+                bad = bad + dt * min(res / RESIDUAL_TOL, GRACE_SPEED) if res > RESIDUAL_TOL else max(0.0, bad - RECOVER * dt)
             else:
                 bad = bad + dt if res > RESIDUAL_TOL else 0.0
             min_e, max_u, max_r = min(min_e, *energy.values()), max(max_u, *use.values()), max(max_r, res)

@@ -156,6 +156,7 @@ Transform:
   - {fileID: 416769474}
   - {fileID: 118550782}
   - {fileID: 1652852143}
+  - {fileID: 298985266}
   - {fileID: 363382157}
   - {fileID: 1077484120}
   - {fileID: 603753075}
@@ -200,7 +201,6 @@ Transform:
   - {fileID: 1989590745}
   - {fileID: 1383539918}
   - {fileID: 299326321}
-  - {fileID: 298985266}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6344114
@@ -2668,6 +2668,54 @@ RectTransform:
   m_AnchoredPosition: {x: 60, y: 130}
   m_SizeDelta: {x: 480, y: 240}
   m_Pivot: {x: 0, y: 0.5}
+--- !u!1 &873767962
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 873767964}
+  - component: {fileID: 873767963}
+  m_Layer: 0
+  m_Name: TuningOverlay
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &873767963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 873767962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 469e0124f7ffd51469514976008d371e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ClimbingSim.Game::ClimbingSim.Game.TuningOverlay
+  climber: {fileID: 912372353}
+  lineMaterial: {fileID: 2100000, guid: 96387effedf35bf42b7a43f5900d6eb3, type: 2}
+  pointMaterial: {fileID: 2100000, guid: 966736ba82e19df4a8627df6262885a9, type: 2}
+  visible: 0
+--- !u!4 &873767964
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 873767962}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &910519808
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5280,3 +5328,4 @@ SceneRoots:
   - {fileID: 1094165257}
   - {fileID: 63519296}
   - {fileID: 521618159}
+  - {fileID: 873767964}

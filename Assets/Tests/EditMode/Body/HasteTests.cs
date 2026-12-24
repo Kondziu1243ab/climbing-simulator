@@ -78,7 +78,7 @@ namespace ClimbingSim.Core.Tests
                 bool lacks = sim.Residual > 0.08f;
                 if (lacks) losing++;
                 else if (before > 0.01f) returning++;
-                float expected = lacks ? before + Dt * sim.Residual / 0.08f : Mathf.Max(0f, before - 0.25f * Dt);
+                float expected = lacks ? before + Dt * Mathf.Min(sim.Residual / 0.08f, 1.5f) : Mathf.Max(0f, before - 0.25f * Dt);
                 Assert.That(sim.GraceUsed, Is.EqualTo(expected).Within(1e-4f), $"step {i}");
             }
             TestContext.WriteLine($"{losing} steps without balance, {returning} steps of coming back, {sim.GraceUsed:F2} s used at the end");

@@ -53,7 +53,8 @@ namespace ClimbingSim.Core.Tests
             for (int i = 0; i < hasty.Length; i++)
             {
                 TestContext.WriteLine($"{fresh[i]}   |   firm at once: {firm[i]}");
-                Assert.That(fresh[i].FallMove, Is.InRange(SmoothFrom, SmoothTo), fresh[i].ToString());
+                // Hand after hand: both hands of the next row go up while the feet are still on the smooth wall.
+                Assert.That(fresh[i].FallMove, Is.InRange(SmoothFrom, SmoothTo + 1), fresh[i].ToString());
                 Assert.That(firm[i].FallMove, Is.LessThan(0), firm[i].ToString());
             }
         }

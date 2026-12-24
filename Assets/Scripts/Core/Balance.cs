@@ -48,7 +48,7 @@ namespace ClimbingSim.Core
                 limb.Grip = tuning.gripTime > 0f ? Mathf.MoveTowards(limb.Grip, 1f, dt * (1f - tuning.gripStart) / tuning.gripTime) : 1f;
             }
             float over = Residual / tuning.residualTolerance;
-            GraceUsed = over > 1f ? GraceUsed + dt * over : Mathf.Max(0f, GraceUsed - tuning.graceReturn * dt);
+            GraceUsed = over > 1f ? GraceUsed + dt * Mathf.Min(over, tuning.graceSpeed) : Mathf.Max(0f, GraceUsed - tuning.graceReturn * dt);
         }
 
         /// <param name="push">What the holds have to give on top of the weight.</param>

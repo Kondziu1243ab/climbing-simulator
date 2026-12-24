@@ -6659,6 +6659,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8034136650657646586, guid: e561075505f85c24886f9e59b3e624d2, type: 3}
   m_PrefabInstance: {fileID: 848293479}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &873767962
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 873767964}
+  - component: {fileID: 873767963}
+  m_Layer: 0
+  m_Name: TuningOverlay
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &873767963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 873767962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 469e0124f7ffd51469514976008d371e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ClimbingSim.Game::ClimbingSim.Game.TuningOverlay
+  climber: {fileID: 382828986}
+  lineMaterial: {fileID: 2100000, guid: 96387effedf35bf42b7a43f5900d6eb3, type: 2}
+  pointMaterial: {fileID: 2100000, guid: 966736ba82e19df4a8627df6262885a9, type: 2}
+  visible: 0
+--- !u!4 &873767964
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 873767962}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &884395406
 GameObject:
   m_ObjectHideFlags: 0
@@ -18097,3 +18145,4 @@ SceneRoots:
   - {fileID: 1284070632}
   - {fileID: 988573151}
   - {fileID: 8955458}
+  - {fileID: 873767964}

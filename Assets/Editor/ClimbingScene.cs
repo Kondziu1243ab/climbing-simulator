@@ -83,6 +83,15 @@ namespace ClimbingSim.Editor
             return follow;
         }
 
+        /// <summary>Forces, sliders and the graph behind the Select button.</summary>
+        public void AddOverlay(Climber climber)
+        {
+            var overlay = GetOrAdd<TuningOverlay>(Node("TuningOverlay", null));
+            Set(overlay, "climber", climber);
+            Set(overlay, "lineMaterial", Line);
+            Set(overlay, "pointMaterial", Point);
+        }
+
         public void Save()
         {
             foreach (GameObject root in scene.GetRootGameObjects()) RemoveUnused(root);

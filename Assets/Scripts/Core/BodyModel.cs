@@ -103,6 +103,23 @@ namespace ClimbingSim.Core
             }
         }
 
+        /// <summary>For the picture only: lowers one shoulder towards the hips. A planted hand stays, and its arm is never pulled longer than it is.</summary>
+        public void SinkShoulder(Limb hand, float drop, bool hangs)
+        {
+            int i = (int)hand;
+            Vector3 down = (Hips - Neck).normalized * drop;
+            if (!hangs)
+            {
+                float now = Vector3.Distance(Root[i], End[i]), then = Vector3.Distance(Root[i] + down, End[i]);
+                float longest = Mathf.Max(now, (BodyModel.UpperArm + BodyModel.Forearm) * BodyModel.Straight);
+                if (then > longest) down *= (longest - now) / (then - now);
+            }
+            MoveEnds(i, down, hangs ? down : Vector3.zero);
+            // The neck goes with the middle of the shoulders.
+            Neck += down * 0.5f;
+            HeadTop += down * 0.5f;
+        }
+
         /// <summary>For the picture only: moves a hand or a foot, and the elbow or the knee follows.</summary>
         public void ShiftTip(Limb limb, Vector3 shift) => MoveEnds((int)limb, Vector3.zero, shift);
 

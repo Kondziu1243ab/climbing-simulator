@@ -43,6 +43,7 @@ namespace ClimbingSim.Editor
             Set(game, "climber", climber);
             Set(game, "button", board.transform.Find(BoardBuilder.FinishName).GetComponent<Renderer>());
             BuildHud(game);
+            scene.AddOverlay(climber);
             scene.Save();
         }
 

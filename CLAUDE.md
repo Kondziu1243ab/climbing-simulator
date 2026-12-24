@@ -36,7 +36,7 @@ Gdy oba pasują, o zachowaniu wspinaczki decyduje `climbing-physics`, a o techni
   - `Assets/Scripts/Core/`: solver sił, szkielet, symulacja wspinacza, plansze i `VirtualPlayer`, bez `MonoBehaviour`.
     `ClimberSimulation` ustala tylko kolejność kroku. Praca jest w częściach: `LimbControl` (kończyny i chwytanie), `HipPlanner` (plan bioder),
     `BodyMotion` (ciężar i poza), `Balance` (siły i [zmęczenie](docs/development/physics/zmeczenie.md)). Wspólny stan trzyma `ClimberBody`. Nową rzecz dodaj do właściwej części.
-    `ClimberFeedback` liczy sygnały dla gracza (drżenie, ślizganie, kołysanie). Obraz, dźwięk i wibracje tylko je czytają.
+    `ClimberFeedback` liczy sygnały dla gracza (drżenie, ślizganie, kołysanie, zmęczenie, utrata równowagi). Obraz, dźwięk i wibracje tylko je czytają.
     Główny tryb: `Walls` (lista ścian, [jak dodać nową](docs/development/sciany.md)) i `Run` (odliczanie, zegar, meta), jedyny właściciel stanu biegu.
     `HoldCatalog` to jedyna tabela chwytów w kodzie, a `HoldLab` buduje z niej planszę prób dla każdego chwytu.
   - `Assets/Scripts/Game/`: pad, chwyty, widok z kapsuł, kamera, główny tryb (`SpeedRun`, `RunHud`), podgląd do strojenia.

@@ -71,6 +71,8 @@ namespace ClimbingSim.Core
         public float gripTime = 0.3f;
         /// <summary>Seconds without balance that the climber survives. A bigger lack uses them up faster.</summary>
         public float grace = 0.8f;
+        /// <summary>But at most this many times faster: half a second is left even after the worst mistake. Lower, and haste costs nothing.</summary>
+        public float graceSpeed = 1.5f;
         /// <summary>How fast the grace comes back, compared with how fast it goes.</summary>
         public float graceReturn = 0.25f;
 

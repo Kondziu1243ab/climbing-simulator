@@ -51,6 +51,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `play.sh RecordRun` | cały bieg w Play Mode z wirtualnym padem, nagranie w `Recordings/`, sprzątanie po sobie |
 | `play.sh RecordRun Mistakes` | to samo z graczem, który się myli |
 | `play.sh RecordRun Trial 170` | ściana prób z energią na ekranie: najpierw bez odpoczynku, potem z nim |
+| `play.sh RecordRun Puzzles` | krótkie sceny bez wyjaśnień: czy człowiek rozumie sygnały. Odpowiedzi są w planie [3.2](../../plans/etap-3/3.2-drzenie.md) |
 | `play.sh RecordRun Lab` | plansze jednej grupy chwytów w Play Mode: film, arkusz klatek i zdjęcie do każdej karty. Grupę ustawia `Group` w skrypcie |
 | `python Tools/dev/hold_cards.py 2026-12-23` | wpisuje do kart wyniki prób z ostatniego `test.sh Holds`, z podaną datą |
 | `python Tools/dev/hold_difficulty.py` | trudność każdego chwytu w modelu, także tych z propozycji |

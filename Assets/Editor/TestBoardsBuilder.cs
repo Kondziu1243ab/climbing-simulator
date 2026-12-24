@@ -45,10 +45,7 @@ namespace ClimbingSim.Editor
 
             Climber climber = scene.AddClimber(boards);
             scene.AddCamera(climber);
-            var overlay = GetOrAdd<TuningOverlay>(Node("TuningOverlay", null));
-            Set(overlay, "climber", climber);
-            Set(overlay, "lineMaterial", scene.Line);
-            Set(overlay, "pointMaterial", scene.Point);
+            scene.AddOverlay(climber);
             scene.Save();
         }
     }

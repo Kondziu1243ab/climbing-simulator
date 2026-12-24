@@ -8,7 +8,9 @@ namespace ClimbingSim.Game
     [DefaultExecutionOrder(20)]
     public sealed class TuningOverlay : MonoBehaviour
     {
-        const float ForceScale = 0.8f;
+        const float ForceScale = 0.8f, PanelWidth = 330f, ContentWidth = PanelWidth - 36f;
+        /// <summary>On a wall with the clock the panel stands on the right, next to the way to the button. Part of the screen height, as in the HUD.</summary>
+        const float RoomForWay = 0.17f;
         static readonly string[] LimbNames = { "Lewa ręka", "Prawa ręka", "Lewa noga", "Prawa noga" };
         static readonly Color Good = new Color(0.2f, 0.85f, 0.35f), Bad = new Color(0.9f, 0.15f, 0.1f);
 
@@ -22,6 +24,9 @@ namespace ClimbingSim.Game
         Transform centerOfMass;
         Vector2 scroll;
         string[] boardNames;
+        int columns;
+        readonly SignalGraph graph = new SignalGraph();
+        int attempt;
 
         void Start()
         {
@@ -35,6 +40,17 @@ namespace ClimbingSim.Game
             plumb.widthMultiplier = 0.01f;
             plumb.startColor = plumb.endColor = Color.magenta;
             centerOfMass = Point("CenterOfMass", 0.09f);
+            boardNames = climber.Boards.Select(board => board.name.Replace("Lab ", "")).ToArray();
+            columns = Mathf.Clamp((int)ContentWidth / (boardNames.Max(name => name.Length) * 8 + 14), 1, 6);
+        }
+
+        void OnDestroy() => graph.Dispose();
+
+        void FixedUpdate()
+        {
+            if (attempt != climber.Attempt) graph.Clear();
+            attempt = climber.Attempt;
+            graph.Add(climber.Simulation);
         }
 
         static Keyframe Flat(float time, float value) => new Keyframe(time, value, 0f, 0f, 0f, 0f);
@@ -91,11 +107,16 @@ namespace ClimbingSim.Game
             float scale = Mathf.Max(1f, Screen.height / 900f);
             GUI.matrix = Matrix4x4.Scale(Vector3.one * scale);
             float width = Screen.width / scale, height = Screen.height / scale;
+            if (climber.Run != null)
+            {
+                if (visible) DrawPanel(new Rect(width - RoomForWay * height - PanelWidth, 32, PanelWidth, height - 64));
+                return;
+            }
             GUI.Label(new Rect(12, height - 48, width, 44),
                 "LT / RT ręce, LB / RB nogi: przytrzymaj, celuj lewą gałką, puść żeby chwycić. Prawa gałka: rozejrzyj się.\n" +
                 "Krzyżak lewo / prawo (B / N): zmiana planszy   Start (R): od nowa   Select (Tab): podgląd   Klawiatura: U I J K + WSAD");
             GUI.Label(new Rect(12, 8, width, 22), climber.Board.Title);
-            if (visible) DrawPanel(new Rect(12, 32, 330, height - 90));
+            if (visible) DrawPanel(new Rect(12, 32, PanelWidth, height - 90));
         }
 
         void DrawPanel(Rect area)
@@ -104,9 +125,13 @@ namespace ClimbingSim.Game
             ClimberTuning t = climber.Tuning;
             GUILayout.BeginArea(area, GUI.skin.box);
             scroll = GUILayout.BeginScrollView(scroll);
-            boardNames ??= climber.Boards.Select(board => board.name).ToArray();
-            int chosen = GUILayout.SelectionGrid(climber.BoardIndex, boardNames, 6);
-            if (chosen != climber.BoardIndex) climber.SelectBoard(chosen);
+            GUILayout.BeginVertical(GUILayout.Width(ContentWidth));
+            if (boardNames.Length > 1)
+            {
+                int chosen = GUILayout.SelectionGrid(climber.BoardIndex, boardNames, columns);
+                if (chosen != climber.BoardIndex) climber.SelectBoard(chosen);
+            }
+            graph.Draw(ContentWidth);
             for (int i = 0; i < 4; i++)
             {
                 var limb = (Limb)i;
@@ -162,15 +187,19 @@ namespace ClimbingSim.Game
             Slider("Czas do pełnej siły [s]", ref t.gripTime, 0f, 1f);
             Slider("Zapas łaski [s]", ref t.grace, 0.2f, 3f);
             Slider("Powrót łaski", ref t.graceReturn, 0f, 1f);
+            Slider("Najszybsza utrata łaski", ref t.graceSpeed, 1f, 5f);
             Header("Sygnały dla gracza");
             FeedbackSettings signals = climber.FeedbackSettings;
             signals.Tremble = GUILayout.Toggle(signals.Tremble, " Drżenie kończyny blisko granicy");
-            signals.Slip = GUILayout.Toggle(signals.Slip, " Ślizganie się kończyny, która jest powodem");
+            signals.Slip = GUILayout.Toggle(signals.Slip, " Ślizganie kończyny, która jest powodem");
             signals.Sway = GUILayout.Toggle(signals.Sway, " Kołysanie bez zapasu równowagi");
+            signals.Tired = GUILayout.Toggle(signals.Tired, " Zmęczenie: żółta kończyna, niższy bark");
+            signals.Losing = GUILayout.Toggle(signals.Losing, " Zaraz odpadnie: czerwone ciało, drżenie");
             signals.Flash = GUILayout.Toggle(signals.Flash, " Błysk złapanego chwytu");
             signals.Outline = GUILayout.Toggle(signals.Outline, " Obrys następnego i zagrożonego chwytu");
             if (GUILayout.Button("Przywróć wartości startowe")) JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new ClimberTuning()), t);
             if (GUILayout.Button("Skopiuj wartości do schowka")) GUIUtility.systemCopyBuffer = JsonUtility.ToJson(t, true);
+            GUILayout.EndVertical();
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }

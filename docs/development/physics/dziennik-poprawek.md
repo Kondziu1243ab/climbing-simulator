@@ -67,6 +67,7 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Stopa dostaje winę za zły kąt ręki (2.7, C7) | znak nie patrzył na jakość chwytu | wina stóp tylko przy dobrym ustawieniu ręki | `BadAngleDoesNotBlameTheFeet` |
 | Odwrócony stopień: obraz wini rękę, a winna jest stopa (4.4, grupa 3) | stopa bez obciążenia nie miała siły, więc nie liczyła się jako śliska | liczy się też kierunek samej nogi (`along` w `Balance`), ważny tylko bez obciążenia | `BadFootholdIsBlamedAndNotTheHand` |
 | Żółty okrąg wygląda jak utrata staminy (2.7, C5) | dwa okręgi o różnym znaczeniu | został tylko czerwony, dla powodu | – (sam wygląd) |
+| Od pierwszego sygnału do odpadnięcia 0,4 s, a przy najgorszym błędzie 0,08 s ([3.2](../../plans/etap-3/3.2-drzenie.md)) | łaska ubywała bez limitu, proporcjonalnie do braku równowagi | najwyżej 1,5 raza szybciej (`graceSpeed`) | `EvenTheWorstMistakeLeavesHalfASecond`, `SuddenMistakeLeavesTimeToAnswer` |
 
 ## Pomiary i narzędzia
 
@@ -107,5 +108,7 @@ Nie próbuj ich ponownie bez nowego powodu:
 - **Biodra ściągane do środka chwytów** (4.4, grupa 4): dwa razy więcej zużytego zapasu łaski i łokcie bliżej ściany.
 - **Złożony łokieć odchodzący w tył, gdy ciało jest przy ścianie** (4.4, grupa 4): wchodzi w tułów, nawet na 1,5 cm od osi.
 - **Kara za rękę w poprzek już od 38 cm** (4.4, grupa 4): na P4 nadgarstek zgina się do 82°. Od 45 cm waga 2 i 5 działają tak samo.
+- **Łaska ubywająca najwyżej 1,3 raza szybciej** (3.2): ostrzeżenie dłuższe o 0,06–0,08 s, ale pośpiech przestaje kosztować. Na ścianie prób z „ręka za ręką" spada
+  1 z 4 graczy zamiast 3. Krótsza łaska z mniejszym limitem (0,7 s i 1,1) działa tak samo. Pilnuje tego `HandAfterHandInAHurryCostsBalanceOnTheSmoothPart`.
 - **Zmęczenie liczone z sił w spoczynku** (3.1): szarpnięcia kosztują najwyżej 0,04 energii, więc liczymy z tych samych sił, które widzi gracz.
 - **Blokowanie zbyt bliskiego chwytu** (etap 1): psuło ruch. Zamiast tego odwraca się nadgarstek.

@@ -5,7 +5,7 @@ namespace ClimbingSim.Core
     /// <summary>
     /// What the player should notice about the climber, as signals from 0 to 1. The picture, and later sound and vibration, only read them.
     /// Different things: a limb at its limit trembles, the limb to blame for it slips off its hold, a body without a reserve of balance
-    /// sways, a body that turns away opens.
+    /// sways, a body that turns away opens. A tired limb looks tired also when it is safe, and a body that is about to fall shakes as a whole.
     /// </summary>
     public sealed class ClimberFeedback
     {
@@ -14,18 +14,25 @@ namespace ClimbingSim.Core
         /// <summary>Part of the friction in use where a foot starts to slip.</summary>
         public const float SlipFrom = 0.9f;
         public const float SwayFrom = 0.03f, SwayTo = 0.15f;
+        /// <summary>
+        /// Energy where a limb starts to look tired, and where it cannot look worse. Above is the neutral zone: most of a climb.
+        /// On vertical walls climbers fall already with 0.65-0.85, so the signal has to be clear there.
+        /// </summary>
+        public const float TiredFrom = 0.85f, TiredTo = 0.55f;
         public const float FreshSeconds = 0.25f;
         const float SwayTime = 0.15f;
         /// <summary>One slide off the hold and back. Slowly off, quickly back.</summary>
         const float SlideSeconds = 0.8f, SlideOff = 0.75f, SlideSpeed = 8f;
 
-        readonly float[] tremble = new float[4], fresh = new float[4], slip = new float[4], slide = new float[4], phase = new float[4];
+        readonly float[] tremble = new float[4], tired = new float[4], fresh = new float[4], slip = new float[4], slide = new float[4], phase = new float[4];
         readonly Vector3[] slideWay = new Vector3[4];
         readonly bool[] hangs = new bool[4];
         int seenGrabs;
 
         /// <summary>How close this grip is to its limit. Comes and goes at once: players of Cairn complained about a delay both ways.</summary>
         public float Tremble(Limb limb) => tremble[(int)limb];
+        /// <summary>How tired this limb is, whatever it does now. A tired limb can be safe, and a rested one can be at its limit.</summary>
+        public float Tired(Limb limb) => tired[(int)limb];
         /// <summary>1 in the step in which the limb took its hold, then fades.</summary>
         public float Fresh(Limb limb) => fresh[(int)limb];
         /// <summary>
@@ -41,6 +48,10 @@ namespace ClimbingSim.Core
         public bool Hangs(Limb limb) => hangs[(int)limb];
         /// <summary>How little reserve of balance is left.</summary>
         public float Sway { get; private set; }
+        /// <summary>Part of the grace that is gone. At 1 the climber falls. It comes back slowly, so it stays for a while after a rescue.</summary>
+        public float Losing { get; private set; }
+        /// <summary>The same, but only while the balance is missing: it stops in the step in which the climber holds on again.</summary>
+        public float Shaking { get; private set; }
         /// <summary>How far the body has turned away from the wall like a door.</summary>
         public float Opening { get; private set; }
 
@@ -53,6 +64,7 @@ namespace ClimbingSim.Core
             {
                 hangs[i] = climber.State((Limb)i) == LimbState.Free;
                 tremble[i] = SmoothStep(TrembleFrom, TrembleTo, climber.Use((Limb)i));
+                tired[i] = SmoothStep(TiredFrom, TiredTo, climber.Energy((Limb)i));
                 fresh[i] = grabbed && climber.LastGrabbed == (Limb)i ? 1f : Mathf.Max(0f, fresh[i] - dt / FreshSeconds);
             }
             float hands = Mathf.Max(BlamesFeet(climber, Limb.LeftHand), BlamesFeet(climber, Limb.RightHand));
@@ -60,6 +72,8 @@ namespace ClimbingSim.Core
             for (int i = 0; i < 2; i++) slip[i] = Mathf.Max(0f, tremble[i] - Mathf.Max(slip[2], slip[3]));
             for (int i = 0; i < 4; i++) SlideLimb(i, climber.Force((Limb)i), dt);
             Sway = Mathf.Lerp(Sway, SmoothStep(SwayFrom, SwayTo, climber.Wobble), 1f - Mathf.Exp(-dt / SwayTime));
+            Losing = Mathf.Clamp01(climber.GraceUsed / climber.Tuning.grace);
+            Shaking = climber.Residual > climber.Tuning.residualTolerance ? Losing : 0f;
             Opening = Mathf.Clamp01(Mathf.Abs(climber.Turn) / BodyMotion.MaxTurn);
         }
 
@@ -84,7 +98,7 @@ namespace ClimbingSim.Core
     }
 
     /// <summary>
-    /// Trembling, slipping and swaying for the picture only. The simulation knows nothing about it.
+    /// Tired shoulders, trembling, slipping, swaying and shaking for the picture only. The simulation knows nothing about it.
     /// Hands and feet stay on their holds, only the limb to blame slides off and comes back. It moves much more than the trembling limb,
     /// because the reason matters more than the suffering.
     /// </summary>
@@ -95,6 +109,24 @@ namespace ClimbingSim.Core
         /// <summary>A foot slips visibly. A hand only creeps on its hold: a longer way looked like letting go.</summary>
         public const float HandSlide = 0.015f, FootSlide = 0.08f;
         public const float HipSway = 0.035f;
+        /// <summary>How far the shoulder of a tired arm sinks. The arm above it gets straighter, as if it hung on its bones.</summary>
+        public const float ShoulderDrop = 0.05f;
+        /// <summary>The last warning moves the whole body, much more than the trembling of one limb.</summary>
+        public const float BodyShake = 0.014f;
+
+        public static void Tire(SkeletonPose pose, ClimberFeedback feedback)
+        {
+            for (Limb hand = Limb.LeftHand; hand <= Limb.RightHand; hand++)
+                if (feedback.Tired(hand) > 0f) pose.SinkShoulder(hand, ShoulderDrop * feedback.Tired(hand), feedback.Hangs(hand));
+        }
+
+        public static void Shake(SkeletonPose pose, ClimberFeedback feedback, float time)
+        {
+            if (feedback.Shaking <= 0f) return;
+            Vector3 Jolt(int seed) => Vector3.Scale(new Vector3(Wave(time, 6.3f, seed), Wave(time, 5.4f, seed + 1f), Wave(time, 7.1f, seed + 2f)), new Vector3(1f, 0.6f, 0.6f));
+            float amount = BodyShake * feedback.Shaking;
+            pose.ShiftBody(Jolt(0) * amount, Jolt(4) * amount, feedback.Hangs);
+        }
 
         public static void Tremble(SkeletonPose pose, ClimberFeedback feedback, float time)
         {

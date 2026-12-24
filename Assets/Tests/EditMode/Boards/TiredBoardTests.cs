@@ -47,5 +47,14 @@ namespace ClimbingSim.Core.Tests
                 foreach (Tempo tempo in Tempos) table.AppendLine($"{name,-4} {tempo.Name,-20} {Ascents.Tired(name, tempo)}");
             TestContext.WriteLine(table);
         }
+
+        /// <summary>A signal that is always there says nothing.</summary>
+        [Test]
+        public void ClimbOnJugsHardlyEverTrembles()
+        {
+            Ascent climb = Ascents.Tired("P1", Tempo.Calm);
+            TestContext.WriteLine($"{climb.Trembling:P1} of the time");
+            Assert.That(climb.Trembling, Is.LessThan(0.05f));
+        }
     }
 }

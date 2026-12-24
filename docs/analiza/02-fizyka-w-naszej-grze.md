@@ -196,7 +196,7 @@ siła_zmęczonej_kończyny = CF + (1 − CF) · E
 - Zmęczona ręka jest słabsza, ale nie bezsilna. Solver sam przerzuca ciężar na wypoczęte kończyny.
 - **Odpadnięcie ma jedną przyczynę: brak równowagi.** Zmęczenie, zły chwyt i zła pozycja działają tylko przez `cap`.
   Nie dopisujemy osobnych progów puszczania.
-- **Zapas łaski** 0,8 s ubywa, gdy `residual` > 0,08 (tym szybciej, im więcej brakuje), i wraca 4 razy wolniej.
+- **Zapas łaski** 0,8 s ubywa, gdy `residual` > 0,08 (tym szybciej, im więcej brakuje, ale najwyżej 1,5 raza), i wraca 4 razy wolniej.
   Po wyczerpaniu puszcza najbardziej obciążona kończyna, a jeśli to nie pomoże, spada cała postać.
 - Drżenie = `smoothstep(0,6; 1,0; load/cap)`. Sygnał bez opóźnienia w obie strony, bo w Cairn opóźnienie myliło graczy.
   Obraz pokazuje go do kwadratu: na progu ledwie, przy granicy wyraźnie (łokieć 6 mm).

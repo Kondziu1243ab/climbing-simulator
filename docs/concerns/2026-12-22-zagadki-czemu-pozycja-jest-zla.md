@@ -201,7 +201,8 @@ Sceny drugiej i trzeciej próby, żeby dało się je odtworzyć (x, y w metrach 
 - **Wyjaśnienie:** staminy jeszcze nie ma. Żółty znaczy, że kończyna jest teraz blisko granicy. W scenie 6 stopa dostaje chwilami 110–130% ciężaru
   ciała, bo ciało się na nią przechyla.
 - **Wniosek:** to naturalne skojarzenie. Gdy dojdzie zmęczenie, „blisko granicy" i „zmęczona" muszą wyglądać wyraźnie inaczej.
-- **Poprawka:** żółtego okręgu nie ma. Blisko granicy drży sama kończyna, a okrąg (czerwony) znaczy tylko powód. Żółty jest wolny dla zmęczenia w 3.2.
+- **Poprawka:** żółtego okręgu nie ma. Blisko granicy drży sama kończyna, a okrąg (czerwony) znaczy tylko powód. Od planu 3.2 (2026-12-24)
+  żółta i spuchnięta kończyna znaczy zmęczenie, a drżenie dalej tylko granicę.
 - **Stan:** naprawione (2026-12-23).
 - **Dotyczy:** dokument 02, sekcja 4 (trzy miary, których nie mieszamy) i sekcja 5 (zmęczenie) · plany
   [3.1](../plans/etap-3/3.1-zmeczenie.md) i 3.2 · kod: `HoldHighlight`

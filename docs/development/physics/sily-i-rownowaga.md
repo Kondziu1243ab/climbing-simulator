@@ -36,7 +36,7 @@ Szybkość kosztuje na trzy sposoby. Liczby są w `ClimberTuning`, te same co w 
 
 1. **Bezwładność:** każde przyspieszenie ciała płacą chwyty.
 2. **Świeży chwyt** (`Grip`): zaraz po złapaniu daje 40% siły (`gripStart`), a pełną po 0,3 s (`gripTime`). Także po złapaniu tego samego chwytu.
-3. **Zapas łaski** (`GraceUsed`): 0,8 s bez równowagi (`grace`). Ubywa tym szybciej, im więcej jej brakuje, a wraca 4 razy wolniej (`graceReturn`).
+3. **Zapas łaski** (`GraceUsed`): 0,8 s bez równowagi (`grace`). Ubywa tym szybciej, im więcej jej brakuje, ale najwyżej 1,5 raza szybciej (`graceSpeed`), więc na reakcję zostaje co najmniej pół sekundy. Wraca 4 razy wolniej (`graceReturn`).
 
 Na dobrych chwytach pośpiech jest darmowy, i tak ma być. Kosztuje, gdy druga ręka puszcza zaraz po pierwszej, a stopy słabo trzymają.
 
