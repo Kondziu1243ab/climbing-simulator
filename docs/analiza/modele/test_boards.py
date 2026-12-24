@@ -312,7 +312,7 @@ def main():
         "sciskacz nie ma gory ani dolu: po obrocie o 180 st. trzyma tak samo":
             abs(pinch[180] - pinch[0]) < 1e-6 and abs(pinch[225] - pinch[45]) < 1e-6 < pinch[45] - pinch[0],
         "sciskacz w przewieszeniu: waski gorszy niz szeroki": R["P2sp"].status == R["P2wp"].status == "gora"
-            and R["P2wp"].min_energy < R["P2sp"].min_energy - .05,
+            and R["P2wp"].min_energy < R["P2sp"].min_energy and R["P2wp"].max_use > 1.2 * R["P2sp"].max_use,
         "przewieszenie meczy bardziej niz pion": R["P6k"].min_energy < R["P2"].min_energy,
         "za wolno = zmeczenie, za szybko = zerwanie":
             R["P8w"].min_energy < R["P6k"].min_energy and R["P8s"].status == "spada",

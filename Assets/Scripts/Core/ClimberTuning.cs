@@ -60,9 +60,10 @@ namespace ClimbingSim.Core
         /// <summary>Part of the strength of a grip that a limb can give forever. Below it the limb rests.</summary>
         public float criticalLoad = 0.35f;
         /// <summary>Seconds that a rested limb lasts with the full strength above the critical load.</summary>
-        public float reserve = 8f;
-        /// <summary>How much faster the reserve comes back than it goes away.</summary>
-        public float recovery = 3f;
+        public float reserve = 6f;
+        /// <summary>How much faster the reserve comes back than it goes away, the same distance from the critical load.
+        /// With this number a hand rests on jugs as long as it got tired on slopers.</summary>
+        public float recovery = 1.4f;
 
         // Haste. The same as in test_boards.py.
         /// <summary>Part of its strength that a hold gives in the moment it is taken. 1 switches fresh grips off.</summary>

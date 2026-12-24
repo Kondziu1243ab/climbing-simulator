@@ -18,6 +18,7 @@ Koszt miejsca składa się z części:
 | zgięta ręka blisko granicy | `armEffort` 1 | ręka z całym ciężarem się prostuje |
 | miejsce na łokieć: bark–dłoń 36 cm, biodra–ściana 30 cm | `armRoomWeight` 10, `wallRoomWeight` 15 | łokieć ma gdzie się zgiąć |
 | ręka w poprzek klatki: dłoń ponad 45 cm po drugiej stronie swojego barku | 2, stała `CrossedArmWeight` | ciało nie odjeżdża w bok |
+| złożona ręka po złej stronie: dłoń ponad 3 cm do środka od swojego barku i mniej niż 30 cm nad nim lub pod nim | 20, stała `InnerSideWeight` | łokieć nie zawija się nad głowę. Nie działa, gdy druga ręka zwisa |
 | gotowość: ile równowagi zabraknie bez każdej z kończyn | `readyWeight` 8 | da się ruszyć dowolną |
 | wysokość bioder na trudnych chwytach | `heightWeight` 1,2 | jedna ręka by ich potem nie podniosła |
 
@@ -60,9 +61,12 @@ i biodro sięgającej strony, do 10°.
 - **Najmocniejsze zgięcie:** łokieć 35°, kolano 30°. Gdy chwyt jest jeszcze bliżej, odwraca się nadgarstek albo pięta.
 - **Nadgarstek zgina się najwyżej o ok. 65°** (`MaxWristBend`). Gdy dłoń jest tuż przy barku, łokieć leży z boku, więc dłoń przechyla się w jego stronę.
   Przedtem sterczała prosto w górę, a nadgarstek zginał się nawet o 131°.
+- **Łokieć nie idzie tam, gdzie nadgarstek by się złamał** (`WristWeight`, od 70°). Dłoń obraca się wolniej, niż łokieć potrafi uciec.
+- **Łokieć ma jedną dobrą stronę.** Gdy złożona dłoń minie bark od środka, łokieć trafia nad głowę, a ściana nie pozwala mu wrócić. Dlatego pilnujemy
+  drogi dłoni i miejsca ciała, a nie samego łokcia. Mierzy to `ElbowAcross`: sekundy z łokciem przed klatką lub nad głową.
 - **Ustawienie dłoni zależy od kierunku chwytu:** [tabela](konczyny-i-chwytanie.md#dłoń-ustawia-się-do-kierunku-chwytu).
 - **Dłoń przenoszona tuż przy barku ustępuje w bok, a nie w ścianę** (`OffTheWall`). Złożona ręka musi odepchnąć nadgarstek od barku, a kierunek
   bywał tam przypadkowy.
-- **Podnoszona stopa omija biodro z boku** (`LimbControl.PastTheJoint`), bo noga nie złoży się do zera.
+- **Podnoszona stopa omija biodro, a dłoń bark, z boku** (`LimbControl.PastTheJoint`), bo kończyna nie złoży się do zera.
 
 To prawie sam wygląd. Siły zależą od chwytów i środka ciężkości, a łokcie i kolana przesuwają go tylko trochę.

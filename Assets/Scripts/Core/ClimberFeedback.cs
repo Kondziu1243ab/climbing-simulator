@@ -20,11 +20,14 @@ namespace ClimbingSim.Core
         /// </summary>
         public const float TiredFrom = 0.85f, TiredTo = 0.55f;
         public const float FreshSeconds = 0.25f;
+        /// <summary>A lifted limb that still waits at its own hold falls loose in this time, and as soon as it goes somewhere it is back sooner.</summary>
+        const float LooseSeconds = 0.25f, FirmSeconds = 0.1f;
+        const float AtItsHold = 0.05f;
         const float SwayTime = 0.15f;
         /// <summary>One slide off the hold and back. Slowly off, quickly back.</summary>
         const float SlideSeconds = 0.8f, SlideOff = 0.75f, SlideSpeed = 8f;
 
-        readonly float[] tremble = new float[4], tired = new float[4], fresh = new float[4], slip = new float[4], slide = new float[4], phase = new float[4];
+        readonly float[] tremble = new float[4], tired = new float[4], fresh = new float[4], slip = new float[4], slide = new float[4], phase = new float[4], loose = new float[4];
         readonly Vector3[] slideWay = new Vector3[4];
         readonly bool[] hangs = new bool[4];
         int seenGrabs;
@@ -33,6 +36,11 @@ namespace ClimbingSim.Core
         public float Tremble(Limb limb) => tremble[(int)limb];
         /// <summary>How tired this limb is, whatever it does now. A tired limb can be safe, and a rested one can be at its limit.</summary>
         public float Tired(Limb limb) => tired[(int)limb];
+        /// <summary>
+        /// The player has lifted this limb but does not move it. Without a sign nobody sees that it carries nothing any more:
+        /// it hovers right in front of its own hold.
+        /// </summary>
+        public float Loose(Limb limb) => loose[(int)limb];
         /// <summary>1 in the step in which the limb took its hold, then fades.</summary>
         public float Fresh(Limb limb) => fresh[(int)limb];
         /// <summary>
@@ -65,6 +73,8 @@ namespace ClimbingSim.Core
                 hangs[i] = climber.State((Limb)i) == LimbState.Free;
                 tremble[i] = SmoothStep(TrembleFrom, TrembleTo, climber.Use((Limb)i));
                 tired[i] = SmoothStep(TiredFrom, TiredTo, climber.Energy((Limb)i));
+                bool waits = climber.State((Limb)i) == LimbState.Moving && climber.IsAtItsHold((Limb)i, AtItsHold);
+                loose[i] = Mathf.MoveTowards(loose[i], waits ? 1f : 0f, dt / (waits ? LooseSeconds : FirmSeconds));
                 fresh[i] = grabbed && climber.LastGrabbed == (Limb)i ? 1f : Mathf.Max(0f, fresh[i] - dt / FreshSeconds);
             }
             float hands = Mathf.Max(BlamesFeet(climber, Limb.LeftHand), BlamesFeet(climber, Limb.RightHand));
@@ -98,7 +108,7 @@ namespace ClimbingSim.Core
     }
 
     /// <summary>
-    /// Tired shoulders, trembling, slipping, swaying and shaking for the picture only. The simulation knows nothing about it.
+    /// Tired shoulders, loose limbs, trembling, slipping, swaying and shaking for the picture only. The simulation knows nothing about it.
     /// Hands and feet stay on their holds, only the limb to blame slides off and comes back. It moves much more than the trembling limb,
     /// because the reason matters more than the suffering.
     /// </summary>
@@ -111,6 +121,10 @@ namespace ClimbingSim.Core
         public const float HipSway = 0.035f;
         /// <summary>How far the shoulder of a tired arm sinks. The arm above it gets straighter, as if it hung on its bones.</summary>
         public const float ShoulderDrop = 0.05f;
+        /// <summary>How far a loose limb hangs off its hold: down and away from the wall.</summary>
+        public static readonly Vector3 HandOff = new Vector3(0f, -0.12f, 0.08f), FootOff = new Vector3(0f, -0.06f, 0.08f);
+        /// <summary>A tired forearm throbs like a pulse: slowly, so that nobody takes it for trembling, and never down to its normal look.</summary>
+        public const float ThrobsPerSecond = 1.2f, LeastThrob = 0.35f;
         /// <summary>The last warning moves the whole body, much more than the trembling of one limb.</summary>
         public const float BodyShake = 0.014f;
 
@@ -118,6 +132,15 @@ namespace ClimbingSim.Core
         {
             for (Limb hand = Limb.LeftHand; hand <= Limb.RightHand; hand++)
                 if (feedback.Tired(hand) > 0f) pose.SinkShoulder(hand, ShoulderDrop * feedback.Tired(hand), feedback.Hangs(hand));
+        }
+
+        /// <summary>How much of the tired look there is at this moment. A colour that never changes was not noticed at all.</summary>
+        public static float Throb(float tired, float time) => tired * Mathf.Lerp(LeastThrob, 1f, 0.5f + 0.5f * Wave(time, ThrobsPerSecond, 0f));
+
+        public static void Loosen(SkeletonPose pose, ClimberFeedback feedback)
+        {
+            for (Limb limb = Limb.LeftHand; limb <= Limb.RightFoot; limb++)
+                if (feedback.Loose(limb) > 0f) pose.ShiftTip(limb, (limb.IsHand() ? HandOff : FootOff) * feedback.Loose(limb));
         }
 
         public static void Shake(SkeletonPose pose, ClimberFeedback feedback, float time)

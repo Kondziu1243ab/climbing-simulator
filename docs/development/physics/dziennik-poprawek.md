@@ -58,10 +58,15 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Tułów skręca się w złą stronę przy sięganiu (2.5) | błędny znak | obrót do sięgającej strony | `FarReachTurnsHipsAndShouldersTowardsTheWall` |
 | Własny chwyt „poza zasięgiem" w 1,3% naciśnięć ([2.10](../../plans/etap-2/2.10-glowny-tryb.md)) | zaokrąglenie na granicy zasięgu | zapas 0,1 mm | `PressingAButtonNeverPutsTheOwnHoldOutOfReach` |
 
+| Lewy łokieć zawija się nad głowę na prostej drodze w górę i tak zostaje ([3.2](../../plans/etap-3/3.2-drzenie.md#poprawki-po-ocenie-właściciela-2026-12-24), C14) | ciało stało do 25 cm z boku dłoni, więc dłoń mijała bark od środka. Przy ścianie łokieć nie ma jak wrócić | ciało trzyma się pod złożoną ręką (`InnerSideWeight`), dłoń mija bark od zewnątrz (`HandPass`), a tuż przy barku zwalnia i czeka na łokieć (`Speed`) | `ElbowAcross` w `BodyStaysHealthyOnTheBoard`, `ElbowsAndKneesDoNotJump` i `BodyStaysHealthy` na ścianie prób |
+| Nadgarstek zgina się do 95°, gdy łokieć wraca na swoją stronę (3.2) | łokieć uciekał szybciej, niż dłoń umie się obrócić | łokieć nie idzie tam, gdzie nadgarstek by się złamał (`WristWeight`) | `BodyStaysHealthyOnTheBoard` (stromy oblak) |
+
 ## Sygnały
 
 | Objaw | Przyczyna | Poprawka | Test |
 |---|---|---|---|
+| Nikt nie zauważa zmęczonej ręki (3.2, C15) | stały kolor od początku sceny wygląda jak zwykły kolor postaci | żółty pulsuje, 1,2 raza na sekundę (`Throb`) | `TiredForearmThrobsSlowly` |
+| Nie widać, że ręka puściła chwyt (3.2, C16) | podniesiona dłoń wisiała tuż nad własnym chwytem | na obrazie opada o 12 cm i odchodzi od ściany, dopóki gracz nie ruszy gałką (`Loose`) | `LiftedLimbDropsOffItsHoldUntilItGoesSomewhere` |
 | Drżenie za mocne (2.7, C3) | pięć ruchów naraz na jednej ręce | łokieć 6 mm, dłoń 1,5 cm, okrąg nieruchomy | `TremblingIsFaintUntilTheLimitIsNear` |
 | Nie wiadomo, czemu ręka drży (2.7, C2) | cierpiący ruszał się mocniej niż winny | winna stopa zjeżdża o 8 cm | `SlippingFootGoesDownFromItsHoldAndMovesNothingElse` |
 | Stopa dostaje winę za zły kąt ręki (2.7, C7) | znak nie patrzył na jakość chwytu | wina stóp tylko przy dobrym ustawieniu ręki | `BadAngleDoesNotBlameTheFeet` |
@@ -111,4 +116,12 @@ Nie próbuj ich ponownie bez nowego powodu:
 - **Łaska ubywająca najwyżej 1,3 raza szybciej** (3.2): ostrzeżenie dłuższe o 0,06–0,08 s, ale pośpiech przestaje kosztować. Na ścianie prób z „ręka za ręką" spada
   1 z 4 graczy zamiast 3. Krótsza łaska z mniejszym limitem (0,7 s i 1,1) działa tak samo. Pilnuje tego `HandAfterHandInAHurryCostsBalanceOnTheSmoothPart`.
 - **Zmęczenie liczone z sił w spoczynku** (3.1): szarpnięcia kosztują najwyżej 0,04 energii, więc liczymy z tych samych sił, które widzi gracz.
+- **Siły wracające coraz wolniej** (3.1, zmienione po ocenie właściciela w 3.2): od połowy energii odpoczynek trwał kilka razy dłużej niż zmęczenie.
+- **Szybszy odpoczynek bez szybszego męczenia** (3.2): przy `recovery` 1,86 i `reserve` 8 zmęczenie znika. Na ścianie prób nikt nie odpada bez odpoczynku.
+- **Dłoń bliżej barku niż 28 cm albo dalej niż 28 cm** (3.2, od 26 do 29) i **inna prędkość przy barku niż 0,45** (od 0,35 do 0,75): więcej wygiętych nadgarstków i skoków.
+- **Mocniejsze trzymanie ciała pod złożoną ręką** (3.2, waga 24–30, próg 2,5 cm) i to samo przy zwisającej drugiej ręce: zwis na jednej ręce traci równowagę.
+  Wyłączone przy dwóch rękach na jednym chwycie: łokcie na oblakach gorsze, a zmiana rąk bez różnicy.
+- **Ściana, która wypycha łokieć na zewnętrzną stronę,** i **kara za łokieć przed klatką** (3.2): bez zysku, za to więcej skoków.
+- **Dłoń, która najpierw idzie w bok pod barkiem, a potem w górę** (3.2): łokieć dłużej po złej stronie (9,2 s zamiast 6,6 s na 42 przejściach).
+- **Mocniejsza kara za wygięty nadgarstek** (3.2, waga 40 albo bez marginesu 5°): stawy skaczą o 5,5 cm.
 - **Blokowanie zbyt bliskiego chwytu** (etap 1): psuło ruch. Zamiast tego odwraca się nadgarstek.

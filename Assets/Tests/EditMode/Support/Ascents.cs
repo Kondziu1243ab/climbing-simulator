@@ -76,6 +76,8 @@ namespace ClimbingSim.Core.Tests
         public string JumpAt { get; private set; }
         /// <summary>How many times an elbow went to the other side although the hand did not go that far.</summary>
         public int ElbowThrows { get; private set; }
+        /// <summary>Seconds with an elbow over the chest: further in than its shoulder and its wrist, or higher than both of them.</summary>
+        public float ElbowAcross { get; private set; }
         public float ElbowToTorso { get; private set; } = 1f;
         public bool HandsCrossed { get; private set; }
         /// <summary>The furthest the hips went from the middle of the board.</summary>
@@ -138,6 +140,7 @@ namespace ClimbingSim.Core.Tests
             Damage ??= At(sim.Damage(holds));
             BadJoint ??= At(sim.BadJoint());
             WatchJoints(sim.Pose);
+            for (Limb hand = Limb.LeftHand; hand <= Limb.RightHand; hand++) if (IsAcross(sim, hand)) ElbowAcross += TestClimb.Dt;
             WatchLegs(sim);
             Sideways = Mathf.Max(Sideways, Mathf.Abs(sim.Hips.x));
             handUse += sim.HandUse();
@@ -188,6 +191,17 @@ namespace ClimbingSim.Core.Tests
             last.CopyFrom(pose);
         }
 
+        static bool IsAcross(ClimberSimulation sim, Limb hand)
+        {
+            if (sim.State(hand) == LimbState.Free) return false;
+            SkeletonPose pose = sim.Pose;
+            int i = (int)hand;
+            Vector3 outwards = Vector3.Cross(pose.Facing, Vector3.up).normalized * hand.Side();
+            Vector3 elbow = pose.Middle[i] - pose.Root[i], wrist = pose.End[i] - pose.Root[i];
+            float out1 = Vector3.Dot(elbow, outwards), out2 = Vector3.Dot(wrist, outwards);
+            return out1 < Mathf.Min(0f, out2) - 0.03f || out1 < -0.05f && elbow.y > Mathf.Max(0.05f, wrist.y);
+        }
+
         void WatchLegs(ClimberSimulation sim)
         {
             if (sim.GrabCount == grabs) return;
@@ -205,7 +219,7 @@ namespace ClimbingSim.Core.Tests
 
         void Mix(float value) => Fingerprint = unchecked((Fingerprint ^ (uint)BitConverter.SingleToInt32Bits(value)) * 1099511628211UL);
 
-        public override string ToString() => $"{Report}   staw {JointJump * 100f:F1} cm ({JumpAt})   przerzuty {ElbowThrows}   łokieć–tułów {ElbowToTorso:F2}   " +
+        public override string ToString() => $"{Report}   staw {JointJump * 100f:F1} cm ({JumpAt})   przerzuty {ElbowThrows}   łokieć przed klatką {ElbowAcross:F1} s   łokieć–tułów {ElbowToTorso:F2}   " +
             $"lewitacja {Levitation:F3}   ręce {HandUse:F2}   kolano przy chwycie {KneeAtGrab:F0}°{(HandsCrossed ? "   ręce skrzyżowane" : "")}{(Damage == null ? "" : $"   USZKODZENIE: {Damage}")}{(BadJoint == null ? "" : $"   STAW: {BadJoint}")}";
     }
 }

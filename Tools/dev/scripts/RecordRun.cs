@@ -126,7 +126,7 @@ public static class RecordRun
         if (run == null || run.Climber.Board.name != TrialWall.Layout.Name) return "STOP: otwórz scenę TrialWall i wejdź w Play Mode";
         climber = run.Climber;
         parts = new[] { (0f, 999f) };
-        pictures = new[] { 4f, 8f, 12f, 16f, 20f, 23f, 26f, 28f, 12f, 18f, 24f, 32f, 37f, 40f, 43f, 47f };
+        pictures = new[] { 4f, 7f, 10f, 13f, 16f, 19f, 22f, 25f, 12f, 18f, 21f, 24f, 28f, 32f, 36f, 40f };
         TextMesh label = Label();
         bars = EnergyBars();
         PlayerStyle player = Steady.With(style => style.AirTime = 0.6f);
@@ -151,7 +151,7 @@ public static class RecordRun
                 string result = await Climb(moves, player);
                 if (lost)
                 {
-                    label.text = title + ": brak równowagi, tu odpadnie";
+                    label.text = $"{title}: {HardestPressed()} nie utrzyma, tu odpadnie";
                     label.color = new Color(1f, 0.35f, 0.25f);
                     snapshot = "Recordings/trial-koniec-sil.jpg";
                     for (int i = 0; i < 2 * FramesPerSecond; i++) await Frame();
@@ -177,9 +177,9 @@ public static class RecordRun
     static readonly Puzzle[] Scenes =
     {
         new Puzzle { Hand = HoldKind.Sloper, Foot = HoldKind.Foothold, Lifted = Limb.LeftHand, Before = 9f, Settle = 1.5f, Calm = 5f },
-        new Puzzle { Hand = HoldKind.SloperEasy, Foot = HoldKind.Smear, Lifted = Limb.RightHand, Settle = 1f, Calm = 1f, Lift = 1.4f, After = 3.5f },
+        new Puzzle { Hand = HoldKind.SloperEasy, Foot = HoldKind.Smear, Lifted = Limb.RightHand, Settle = 1f, Calm = 1f, Lift = 0.6f, After = 4f },
         new Puzzle { Hand = HoldKind.Jug, Foot = HoldKind.Foothold, Lifted = Limb.LeftHand, Settle = 1f, Calm = 1f, Lift = 4f, After = 1f },
-        new Puzzle { Hand = HoldKind.Sloper, Foot = HoldKind.Foothold, Lifted = Limb.RightHand, Before = 9f, Settle = 0.5f, Calm = 1.5f, Lift = 3f, After = 2f },
+        new Puzzle { Hand = HoldKind.Sloper, Foot = HoldKind.Foothold, Lifted = Limb.RightHand, Before = 6.5f, Settle = 0.5f, Calm = 1.5f, Lift = 1f, After = 4.5f },
         new Puzzle { Hand = HoldKind.Jug, Foot = HoldKind.Smear, Lifted = Limb.LeftHand, Settle = 1f, Calm = 1f, Lift = -1f }
     };
 
@@ -270,17 +270,26 @@ public static class RecordRun
         return board;
     }
 
+    static readonly string[] LimbNames = { "lewa ręka", "prawa ręka", "lewa noga", "prawa noga" };
+
+    /// <summary>The limb that is closest to its limit. Usually not the one in the air, which carries nothing.</summary>
+    static string HardestPressed()
+    {
+        int worst = 0;
+        for (int i = 1; i < 4; i++) if (Sim.Use((Limb)i) > Sim.Use((Limb)worst)) worst = i;
+        return LimbNames[worst];
+    }
+
     /// <summary>The energy of the four limbs in the upper left corner, only for the film: the game shows it on the body.</summary>
     static Transform[] EnergyBars()
     {
         var rows = new Transform[4];
-        string[] names = { "lewa ręka", "prawa ręka", "lewa noga", "prawa noga" };
         float up = Mathf.Tan(Camera.main.fieldOfView * Mathf.Deg2Rad / 2f), left = -0.96f * up * Width / Height;
         for (int i = 0; i < 4; i++)
         {
             TextMesh name = Label();
             name.characterSize = 0.0055f;
-            name.text = names[i];
+            name.text = LimbNames[i];
             name.transform.localPosition = new Vector3(left, (0.76f - 0.1f * i) * up, 1f);
             rows[i] = GameObject.CreatePrimitive(PrimitiveType.Quad).transform;
             rows[i].SetParent(Camera.main.transform, false);

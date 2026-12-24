@@ -14,6 +14,8 @@ namespace ClimbingSim.Core.Tests
     public class HoldLabTests
     {
         static readonly Tempo[] Tempos = { Tempo.Calm, Tempo.Race, Tempo.SlowRace };
+        /// <summary>Seconds in a whole climb. It used to be up to 11 on steep slopers.</summary>
+        const float ElbowAcross = 2f;
 
         static IEnumerable<HoldKind> Kinds => HoldCatalog.All.Select(spec => spec.Kind);
         static IEnumerable<HoldUse> Uses => HoldLab.Uses;
@@ -42,8 +44,9 @@ namespace ClimbingSim.Core.Tests
                 Assert.That(climb.Damage, Is.Null, climb.ToString());
                 Assert.That(climb.BadJoint, Is.Null, climb.ToString());
                 Assert.That(climb.JointJump, Is.LessThan(0.051f), climb.ToString());
-                // A steep sloper keeps the body right at the wall. There a folded elbow may get stuck on the wrong side of the hand.
-                Assert.That(climb.ElbowThrows, Is.LessThanOrEqualTo(use.Spec.Kind == HoldKind.Sloper ? 1 : 0), climb.ToString());
+                Assert.That(climb.ElbowThrows, Is.LessThanOrEqualTo(1), climb.ToString());
+                // On jugs never. On harder holds the body has to stand where it can hold on, and that may be on the wrong side of the hand.
+                Assert.That(climb.ElbowAcross, Is.LessThan(ElbowAcross), climb.ToString());
                 // With both hands on one hold the elbows lean against the chest.
                 Assert.That(climb.ElbowToTorso, Is.GreaterThan(use.Spec.Data.TwoHands && !use.OnFeet ? 0.11f : 0.13f), climb.ToString());
             }

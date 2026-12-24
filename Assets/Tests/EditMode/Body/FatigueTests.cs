@@ -21,7 +21,7 @@ namespace ClimbingSim.Core.Tests
         }
 
         /// <summary>Seconds from fatigue_model.py.</summary>
-        [TestCase(0.9f, 2.24f), TestCase(0.75f, 7.7f), TestCase(0.6f, 19.7f), TestCase(0.5f, 41.03f)]
+        [TestCase(0.9f, 1.68f), TestCase(0.75f, 5.77f), TestCase(0.6f, 14.77f), TestCase(0.5f, 30.77f)]
         public void GripSlipsAfterTheSameTimeAsInTheModel(float use, float seconds)
         {
             Assert.That(SecondsToSlip(use), Is.EqualTo(seconds).Within(0.05f * seconds));
@@ -35,12 +35,21 @@ namespace ClimbingSim.Core.Tests
             Assert.That(Fatigue.Step(1f, 0.34f, 10f, Game), Is.EqualTo(1f));
         }
 
-        [TestCase(0f, 10.56f), TestCase(0.17f, 20.54f)]
+        [TestCase(0f, 7.35f), TestCase(0.17f, 14.29f)]
         public void RestTakesTheSameTimeAsInTheModel(float use, float seconds)
         {
             float energy = 0.2f, time = 0f;
             for (; energy < 0.8f && time < 100f; time += Dt) energy = Fatigue.Step(energy, use, Dt, Game);
             Assert.That(time, Is.EqualTo(seconds).Within(0.05f * seconds));
+        }
+
+        /// <summary>Owner, 2026-12-24: energy has to come back as fast as it goes away. Hanging on jugs against holding on to something hard.</summary>
+        [Test]
+        public void JugsGiveBackAsFastAsHardHoldsTake()
+        {
+            float lost = 0.5f - Fatigue.Step(0.5f, 0.6f, 1f, Game), back = Fatigue.Step(0.5f, 0.17f, 1f, Game) - 0.5f;
+            Assert.That(back, Is.EqualTo(lost).Within(0.1f * lost));
+            Assert.That(Fatigue.Step(0.9f, 0.17f, 1f, Game) - 0.9f, Is.EqualTo(back).Within(1e-4f), "the last part comes back as fast as the first one");
         }
 
         [Test]

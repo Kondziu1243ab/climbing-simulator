@@ -82,6 +82,12 @@ namespace ClimbingSim.Core
 
         public LimbState State(Limb limb) => body.Limbs[(int)limb].State;
         public int HoldOf(Limb limb) => body.Limbs[(int)limb].Hold;
+        /// <summary>The player still points at the hold that the limb in the air comes from.</summary>
+        public bool IsAtItsHold(Limb limb, float within)
+        {
+            LimbData data = body.Limbs[(int)limb];
+            return ActiveLimb == limb && data.Hold >= 0 && ((Vector2)(body.Aim - body.GripPoint(data, data.Hold))).magnitude < within;
+        }
         /// <summary>Palm or toes in wall space.</summary>
         public Vector3 Tip(Limb limb) => body.Limbs[(int)limb].Tip;
         public Vector3 Force(Limb limb) => body.Limbs[(int)limb].Force;

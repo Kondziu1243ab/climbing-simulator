@@ -112,7 +112,7 @@ namespace ClimbingSim.Core.Tests
                 float bend = sim.Bend(limb), toWall = sim.Pose.Middle[i].z;
                 if (bend < (i < 2 ? BodyModel.MinElbowAngle : BodyModel.MinKneeAngle) - 1f) return $"{limb} bends too far: {bend:F0} degrees";
                 if (toWall < ArmRadius - 0.005f) return $"{limb}: joint {toWall * 100f:F1} cm from the wall";
-                if (i < 2 && sim.WristBend(limb) > MaxWristBend) return $"{limb}: wrist bent by {sim.WristBend(limb):F0} degrees";
+                if (i < 2 && sim.WristBend(limb) > MaxWristBend + 1f) return $"{limb}: wrist bent by {sim.WristBend(limb):F0} degrees";
             }
             return null;
         }

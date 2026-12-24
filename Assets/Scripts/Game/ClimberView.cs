@@ -15,7 +15,7 @@ namespace ClimbingSim.Game
         /// <summary>A tired limb, and a body that is about to fall. Red is also the outline of the limb to blame: both mean trouble now.</summary>
         static readonly Color TiredColor = new Color(1f, 0.88f, 0.1f), LosingColor = new Color(0.9f, 0.08f, 0.05f);
         /// <summary>How much thicker a tired forearm gets: climbers call it pumped.</summary>
-        const float Pump = 0.45f;
+        const float Pump = 0.6f;
 
         [SerializeField] Climber climber;
         [SerializeField] Material material;
@@ -70,6 +70,7 @@ namespace ClimbingSim.Game
         {
             // The camera and the simulation keep the pose without these movements.
             pose.CopyFrom(climber.SmoothPose);
+            FeedbackMotion.Loosen(pose, climber.Feedback);
             if (climber.FeedbackSettings.Tired) FeedbackMotion.Tire(pose, climber.Feedback);
             if (climber.FeedbackSettings.Sway) FeedbackMotion.Sway(pose, climber.Feedback, Time.time);
             if (climber.FeedbackSettings.Slip) FeedbackMotion.Slip(pose, climber.Feedback);
@@ -95,7 +96,7 @@ namespace ClimbingSim.Game
                 Vector3 wrist = board.ToWorld(pose.End[i]), tip = board.ToWorld(pose.Tip[i]);
                 Place(upper[i], root, middle, facing, color);
                 // The forearm and the calf get tired, not the whole limb: which side it is has to stay clear.
-                float tired = climber.FeedbackSettings.Tired ? climber.Feedback.Tired((Limb)i) : 0f;
+                float tired = climber.FeedbackSettings.Tired ? FeedbackMotion.Throb(climber.Feedback.Tired((Limb)i), Time.time) : 0f;
                 color = Color.Lerp(color, TiredColor, tired);
                 SetWidth(lower[i], 1f + Pump * tired);
                 Place(lower[i], middle, wrist, facing, color);

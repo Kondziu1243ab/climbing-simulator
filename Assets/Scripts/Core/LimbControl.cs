@@ -11,6 +11,12 @@ namespace ClimbingSim.Core
         const float PlaceLimit = 1f;
         // A fully stretched limb is exactly at its limit. Rounding must not decide whether it reaches its own hold.
         const float ReachRounding = 1e-4f;
+        // A hand on its way passes its shoulder at this distance.
+        const float HandPass = 0.28f;
+        // Part of the full speed that is left to the tip of a folded limb, and to one that waits for its elbow.
+        const float FoldedSpeed = 0.45f, WaitingSpeed = 0.05f;
+        // The tip waits for a joint that is this far in its clearance from the wall, and for a wrist bent that much over its limit.
+        const float Squeezed = 0.01f, Twisted = 6f;
         // A hand makes room for the other one in this time.
         const float AsideTime = 0.2f;
         // The magnet prefers a free hold to one that the other hand has. In radii of the magnet.
@@ -129,13 +135,13 @@ namespace ClimbingSim.Core
             tip.z = ClimberBody.Hover;
             if (limb.Id.IsHand()) tip.z += ClimberBody.HandLift * Mathf.InverseLerp(0.45f, 0.3f, Vector3.Distance(tip, root));
             tip = ClimberBody.ClampToSphere(PastTheJoint(limb.Id, tip, root), root, reach);
-            limb.Tip = Vector3.MoveTowards(limb.Tip, tip, tuning.placeSpeed * dt);
+            limb.Tip = Vector3.MoveTowards(limb.Tip, tip, Speed(limb, root) * dt);
         }
 
         void Place(LimbData limb, Vector3 root, float reach, float dt)
         {
             Vector3 target = body.GripPoint(limb, limb.Hold);
-            limb.Tip = Vector3.MoveTowards(limb.Tip, ClimberBody.ClampToSphere(target, root, reach), body.Tuning.placeSpeed * dt);
+            limb.Tip = Vector3.MoveTowards(limb.Tip, ClimberBody.ClampToSphere(target, root, reach), Speed(limb, root) * dt);
             if ((limb.Tip - target).sqrMagnitude > 1e-6f)
             {
                 limb.PlaceTime += dt;
@@ -184,13 +190,34 @@ namespace ClimbingSim.Core
         }
 
         // A foot lifted past the hip goes around it on its own side, because no leg can fold much closer than it rests.
+        // A hand does the same with its shoulder. Straight in front of it the elbow would turn to the wrong side and stay there.
         static Vector3 PastTheJoint(Limb limb, Vector3 point, Vector3 root)
         {
             Vector3 from = point - root;
-            float fold = 0.9f * BodyModel.Fold(limb), aside = Mathf.Sqrt(Mathf.Max(0f, fold * fold - from.y * from.y - from.z * from.z));
+            float fold = Passing(limb), aside = Mathf.Sqrt(Mathf.Max(0f, fold * fold - from.y * from.y - from.z * from.z));
             if (Mathf.Abs(from.x) < aside) point.x = root.x + limb.Side() * aside;
             return point;
         }
+
+        /// <summary>
+        /// Right next to the shoulder or the hip a small way of the tip throws the elbow or the knee far, so there it goes slower.
+        /// When the joint still does not keep up, because the wall is in its way, the tip almost waits for it.
+        /// </summary>
+        float Speed(LimbData limb, Vector3 root)
+        {
+            float around = Passing(limb.Id), spread = Mathf.InverseLerp(around, 1.3f * around, Vector3.Distance(limb.Tip, root));
+            SkeletonPose pose = body.Pose;
+            int i = (int)limb.Id;
+            float free = Mathf.InverseLerp(BodyModel.JointClearance - Squeezed, BodyModel.JointClearance - 0.002f, pose.Middle[i].z);
+            if (limb.Id.IsHand())
+            {
+                float wrist = Vector3.Angle(pose.End[i] - pose.Middle[i], pose.Tip[i] - pose.End[i]) - BodyModel.MaxWristBend;
+                free = Mathf.Min(free, Mathf.InverseLerp(Twisted, 1f, wrist));
+            }
+            return body.Tuning.placeSpeed * Mathf.Lerp(FoldedSpeed, 1f, spread) * Mathf.Lerp(WaitingSpeed, 1f, free);
+        }
+
+        static float Passing(Limb limb) => limb.IsHand() ? HandPass : 0.9f * BodyModel.LegFold;
 
         // Keeps a point on the wall within reach by moving it in the plane of the wall.
         static Vector3 ClampToWallCircle(Vector3 point, Vector3 center, float radius)

@@ -27,13 +27,13 @@ namespace ClimbingSim.Core.Tests
             ClimberSimulation sim = Create(holds).Wait(2f);
             Vector3 before = sim.Tip(Limb.RightHand);
             Assert.That(before, Is.EqualTo(holds[Shared].Position), "alone the hand is in the middle");
-            float fastest = 0f, missing = 0f;
+            float fastest = 0f, grace = 0f;
             string damage = null;
             void Watch()
             {
                 fastest = Mathf.Max(fastest, Vector3.Distance(sim.Tip(Limb.RightHand), before) / Dt);
                 before = sim.Tip(Limb.RightHand);
-                missing = Mathf.Max(missing, sim.Residual);
+                grace = Mathf.Max(grace, sim.GraceUsed);
                 damage ??= sim.Damage(holds) ?? sim.BadJoint();
             }
 
@@ -43,7 +43,7 @@ namespace ClimbingSim.Core.Tests
             Assert.That(Vector3.Distance(left, right), Is.EqualTo(0.08f).Within(0.001f), "the hands are in each other");
             if (Mathf.Abs(turn) < 90f) Assert.That(left.x, Is.LessThan(right.x - 0.05f), "the hands are crossed");
             Assert.That(fastest, Is.GreaterThan(0.05f).And.LessThan(0.5f), "the first hand should slide aside, not jump");
-            Assert.That(missing, Is.LessThan(sim.Tuning.residualTolerance));
+            Assert.That(grace, Is.LessThan(0.03f), "the balance may be missing for a step or two when the body sets off, but not longer");
 
             // The first hand goes on, the second one stays where it is.
             Assert.That(sim.MoveTo(holds, Limb.RightHand, Next, () => damage ??= sim.Damage(holds) ?? sim.BadJoint()));

@@ -54,12 +54,14 @@ namespace ClimbingSim.Core
     {
         /// <summary>How strongly the chest and the head push an elbow away (per square metre).</summary>
         const float ChestWeight = 600f;
+        // An elbow does not go where the wrist would bend this much over its limit.
+        const float WristWeight = 10f, WristRoom = 5f;
         /// <summary>Elbows, knees and wrists turn at most this fast (degrees per second), and need this long to settle.</summary>
         const float JointSpeed = 360f, JointTime = 0.1f;
         /// <summary>A hold that slopes away from the wall by 20 degrees or more is held with the whole palm. A sine.</summary>
         public const float PalmSlope = 0.34f;
         /// <summary>An elbow pushed by the wall may turn faster. One that nothing pushes sinks slowly, or it looks like a twitch.</summary>
-        const float PushedByWall = 2f, Unpushed = 0.4f;
+        const float PushedByWall = 3.3f, Unpushed = 0.4f;
         /// <summary>How fast the hand gets ready for a hold that pushes another way (per second, 2 is the way from a jug to an undercling).</summary>
         public const float GripSpeed = 6f;
 
@@ -214,7 +216,7 @@ namespace ClimbingSim.Core
             Vector3 hint = body * (hand
                 ? new Vector3(limb.Side() * (0.6f + 0.6f * gaston), -0.8f + gaston, 0.5f * Mathf.Clamp01(toRoot.y) + 0.3f * gaston)
                 : new Vector3(limb.Side() * 0.8f, 0.3f, 1f));
-            Middle[i] = SolveJoint(root, End[i], upper, lower, hint.normalized, lastBend, dt, hand);
+            Middle[i] = SolveJoint(root, End[i], upper, lower, hint.normalized, lastBend, dt, hand, -along);
         }
 
         static float Swing(float dt) => Mathf.Min(JointSpeed * Mathf.Deg2Rad * dt, 2f * Mathf.PI);
@@ -224,7 +226,7 @@ namespace ClimbingSim.Core
         /// the wall and an elbow keeps out of the chest and the head. It goes on from its last place to the nearest good one,
         /// so a better place on the other side does not make it jump.
         /// </summary>
-        Vector3 SolveJoint(Vector3 root, Vector3 end, float upper, float lower, Vector3 hint, Vector3 last, float dt, bool elbow)
+        Vector3 SolveJoint(Vector3 root, Vector3 end, float upper, float lower, Vector3 hint, Vector3 last, float dt, bool elbow, Vector3 palm)
         {
             Vector3 line = end - root;
             // Close to full length 1 mm of the limb moves the joint by 2 cm. A straight limb therefore keeps its last bend and its bones give a little.
@@ -252,7 +254,8 @@ namespace ClimbingSim.Core
                 float cost = -Vector3.Dot(way, hint);
                 if (!elbow) return cost;
                 float inside = Mathf.Max(0f, BodyModel.TorsoClearance - ArmClearance(center + way * height, end));
-                return cost + ChestWeight * inside * inside;
+                float twisted = Mathf.Max(0f, Vector3.Angle(end - center - way * height, palm) - BodyModel.MaxWristBend - WristRoom) * Mathf.Deg2Rad;
+                return cost + ChestWeight * inside * inside + WristWeight * twisted * twisted;
             }
 
             const float step = 5f * Mathf.Deg2Rad;

@@ -70,6 +70,45 @@ namespace ClimbingSim.Core.Tests
             Assert.That(warning, Is.InRange(0.6f, 1.5f), "more would not be a sudden mistake");
         }
 
+        /// <summary>A lifted hand hovers in front of its hold. Unless it drops, nobody sees that it carries nothing (owner, puzzles 4 and 5).</summary>
+        [TestCase(Limb.RightHand), TestCase(Limb.LeftFoot)]
+        public void LiftedLimbDropsOffItsHoldUntilItGoesSomewhere(Limb limb)
+        {
+            var climber = Climber(HoldKind.Jug, HoldKind.Foothold);
+            Vector3 hold = climber.Sim.Tip(limb);
+            Assert.That(climber.Feedback.Loose(limb), Is.Zero);
+            Step(climber, new ClimberInput { Selected = limb }, 30);
+            Assert.That(climber.Feedback.Loose(limb), Is.EqualTo(1f));
+            Assert.That(climber.Feedback.Loose((Limb)(3 - (int)limb)), Is.Zero, "only the lifted one");
+
+            var shown = new SkeletonPose();
+            shown.CopyFrom(climber.Sim.Pose);
+            FeedbackMotion.Loosen(shown, climber.Feedback);
+            int i = (int)limb;
+            Assert.That(hold.y - shown.Tip[i].y, Is.GreaterThan(limb.IsHand() ? 0.1f : 0.03f), "clearly below its hold");
+            Assert.That(shown.Tip[i].z, Is.GreaterThan(0.1f), "and off the wall");
+            Assert.That(Vector3.Distance(shown.Middle[i], shown.End[i]), Is.EqualTo(Vector3.Distance(climber.Sim.Pose.Middle[i], climber.Sim.Pose.End[i])).Within(0.003f));
+
+            Step(climber, new ClimberInput { Selected = limb, Move = Vector2.up }, 15);
+            Assert.That(climber.Feedback.Loose(limb), Is.Zero, "a limb on its way is shown where it really is");
+        }
+
+        /// <summary>The colour alone was not noticed. Slower than any trembling, and it never looks rested in between.</summary>
+        [Test]
+        public void TiredForearmThrobsSlowly()
+        {
+            float least = 1f, most = 0f;
+            for (float time = 0f; time < 2f; time += Dt)
+            {
+                least = Mathf.Min(least, FeedbackMotion.Throb(1f, time));
+                most = Mathf.Max(most, FeedbackMotion.Throb(1f, time));
+            }
+            Assert.That(most, Is.GreaterThan(0.95f));
+            Assert.That(least, Is.InRange(0.25f, 0.5f));
+            Assert.That(FeedbackMotion.Throb(0f, 0.2f), Is.Zero);
+            Assert.That(FeedbackMotion.ThrobsPerSecond, Is.LessThan(2f));
+        }
+
         [Test]
         public void EvenTheWorstMistakeLeavesHalfASecond()
         {

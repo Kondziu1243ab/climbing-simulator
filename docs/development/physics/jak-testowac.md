@@ -30,7 +30,7 @@ Każda klasa testów ma dokładnie jedną grupę, pilnuje tego `GroupTests`. Gru
 
 - **Pomocniki są w `Support/TestClimb`** (ustawienie postaci, ruch, sprawdzenie pozy). Nie kopiuj ich do klasy testów.
 - **Nie uruchamiaj w teście własnego przejścia planszy.** `Ascents.Get(plansza, tempo)` przechodzi każdą raz i pamięta wynik: skoki stawów,
-  przerzuty łokci, zapas łaski, obciążenie rąk. Potrzebujesz nowej miary? Dodaj ją do `Ascent`.
+  przerzuty łokci, łokieć po złej stronie, zapas łaski, obciążenie rąk. Potrzebujesz nowej miary? Dodaj ją do `Ascent`.
 - **Testy idą bez zmęczenia, chyba że mówią inaczej.** `TestClimb.Create` i `Ascents.Get` je wyłączają, bo mierzą jedną rzecz naraz. Zmęczenie włącza
   `new ClimberTuning()` albo `Ascents.Tired`. Więcej: [zmęczenie](zmeczenie.md#w-testach).
 
@@ -64,7 +64,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | Czy da się przejść? | równy gracz w trzech tempach: 0,3, 0,6 i 1 s ręki w powietrzu |
 | Jak blisko upadku? | zużyty zapas łaski, limit 0,8 s |
 | Czy ciało ma ciężar? | miara lewitacji, [poza i ruch](poza-i-ruch.md#jak-ciało-tam-idzie) |
-| Czy sylwetka jest zdrowa? | największy skok stawu w kroku (dziś do 4,3 cm), przerzuty łokcia, kąt kolana stojącej nogi |
+| Czy sylwetka jest zdrowa? | największy skok stawu w kroku (dziś do 5 cm), przerzuty łokcia, sekundy z łokciem przed klatką lub nad głową (`ElbowAcross`), kąt kolana stojącej nogi |
 | Czy poradzi sobie człowiek? | ośmiu graczy z martwą strefą gałki, różną czułością i przerwami, potem ci sami z błędami |
 | Ile to kosztuje? | średni czas kroku, limit 1 ms w edytorze (2026-12-23: 0,66 ms) |
 

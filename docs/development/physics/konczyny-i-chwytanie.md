@@ -21,6 +21,9 @@ Kod: `LimbControl`, wspólne dane w `ClimberBody` i `LimbData`. Sterowanie na pa
 5. **Puszczenie przycisku** wysyła kończynę do kandydata, a bez niego z powrotem na stary chwyt. Kończyna wolna dalej zwisa.
 6. Kończyna, która przez 1 s nie dosięga chwytu, zostaje wolna.
 
+**Dłoń mija bark od zewnątrz,** 28 cm od niego (`HandPass`), tak jak stopa biodro. Tuż przy barku idzie wolniej (45% prędkości), a gdy łokieć jest wciśnięty
+w ścianę albo nadgarstek zgięty ponad granicę, prawie na nich czeka (`Speed`). Mały ruch dłoni przy barku to duży ruch łokcia.
+
 ## Dwie ręce na jednym chwycie
 
 Obie dłonie mieszczą się na chwycie z `TwoHands`: klamie, krawądce 20 mm i obu oblakach.

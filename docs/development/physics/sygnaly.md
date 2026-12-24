@@ -11,13 +11,14 @@ Jak do tego doszliśmy: [plan 2.7](../../plans/etap-2/2.7-widac-czemu-pozycja-je
 | `Slip` stopy | stopa na granicy tarcia (od 0,9) albo bez oparcia, na przykład na odwróconym stopniu, **i** ręka przez nią drży | stopa zjeżdża o 8 cm i wraca, czerwony okrąg |
 | `Slip` dłoni | ręka drży, a żadna stopa nie jest winna | dłoń osuwa się o 1,5 cm, czerwony okrąg |
 | `Sway` | `Wobble` od 0,03 do 0,15 | biodra powoli się kołyszą, do 3,5 cm |
-| `Tired` | energia kończyny od 0,85 do 0,55, także gdy stoi bezpiecznie | dłoń i przedramię (stopa i łydka) żółkną i puchną o 45%, bark zmęczonej ręki opada do 5 cm |
+| `Tired` | energia kończyny od 0,85 do 0,55, także gdy stoi bezpiecznie | dłoń i przedramię (stopa i łydka) żółkną i puchną do 60%, a kolor pulsuje. Bark zmęczonej ręki opada do 5 cm |
+| `Loose` | kończyna podniesiona, ale gałka jeszcze jej nigdzie nie wysłała | dłoń opada 12 cm pod chwyt i odchodzi od ściany, stopa opada o 6 cm |
 | `Losing` | zużyta część zapasu łaski, od pierwszego kroku bez równowagi | tułów i głowa czerwienieją. Przy 1 postać odpada |
 | `Shaking` | to samo, ale tylko gdy równowagi brakuje teraz | całe ciało się trzęsie, 1–2,5 cm. Ustaje w kroku, w którym gracz się uratował |
 | `Opening` | ciało się obraca | odwraca się od ściany jak drzwi |
 | `Fresh` | kończyna właśnie złapała | biały błysk, 0,25 s |
 
-**Trzy stopnie, od najsłabszego:** zmęczona (żółta, bez ruchu) → na granicy (drży ta kończyna) → zaraz odpadniesz (całe ciało czerwone i się trzęsie).
+**Trzy stopnie, od najsłabszego:** zmęczona (żółta, powoli pulsuje) → na granicy (drży ta kończyna) → zaraz odpadniesz (całe ciało czerwone i się trzęsie).
 
 Okrąg w kolorze jakości pokazuje następny chwyt, także przez ciało. Ciemny chwyt jest poza zasięgiem.
 
@@ -26,6 +27,8 @@ Okrąg w kolorze jakości pokazuje następny chwyt, także przez ciało. Ciemny 
 - **Złe ustawienie ręki nie obwinia stóp.** Liczą się tylko od jakości chwytu 0,65, a w pełni od 0,9.
 - **Okrąg dopiero od 25% sygnału.** Blade okręgi wszędzie zasłaniałyby ten ważny.
 - **Żółty znaczy tylko zmęczenie.** Tak właściciel odczytał go sam (C5). Ramię i udo zostają niebieskie albo pomarańczowe, żeby było widać, która to strona.
+- **Zmęczenie pulsuje** 1,2 raza na sekundę, między 35% a 100% (`Throb`). Stałego koloru właściciel nie zauważył. Drżenie jest 7 razy szybsze, więc się nie mylą.
+- **Podniesiona dłoń opada tylko na obrazie.** Symulacja trzyma ją przy chwycie, więc puszczenie przycisku dalej łapie go od razu.
 - **Strefa neutralna:** powyżej 0,85 energii nic się nie zmienia. Przez połowę czasu na ścianie słabsza ręka ma co najmniej 0,86–0,99, zależnie od gracza.
   Pełny kolor jest już przy 0,55, bo w pionie odpada się zwykle z energią 0,65–0,85.
 - **Czerwone ciało blednie powoli,** tak jak wraca zapas łaski. Mówi: „uratowałeś się, ale na drugi błąd masz mniej czasu".

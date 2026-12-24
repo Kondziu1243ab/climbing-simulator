@@ -19,9 +19,9 @@ namespace ClimbingSim.Core
             for (int i = 0; i < 3; i++) route.Row(HoldKind.Sloper, 0.35f, foot: HoldKind.SmallFoothold);
             // On jugs above good footholds every limb rests.
             route.Row(HoldKind.Jug, 0.4f);
-            route.Rest(15f);
+            route.Rest(8f);
             // Smooth: a rested hand alone on a jug holds for about five seconds, a tired one lets go sooner.
-            for (int i = 0; i < 2; i++) route.Row(HoldKind.Jug, 0.35f, foot: HoldKind.Smear);
+            for (int i = 0; i < 3; i++) route.Row(HoldKind.Jug, 0.35f, foot: HoldKind.Smear);
             // Easy end.
             for (int i = 0; i < 2; i++) route.Row(HoldKind.Jug, 0.4f);
             return route.Finish("TrialWall", "Ściana prób", new Vector2(0f, route.Hands + 0.5f));

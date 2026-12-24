@@ -17,6 +17,9 @@ namespace ClimbingSim.Core
         // A hand this far on the other side of its shoulder lies across the whole chest. With a foot in the air almost every place costs
         // the same, so without this the body drifts even 40 cm aside.
         const float CrossedArm = 2f * BodyModel.ShoulderHalfWidth + 0.07f, CrossedArmWeight = 2f;
+        // A folded hand on the inner side of its shoulder: when it goes up past the shoulder, the elbow ends on the wrong side, over the head.
+        // So close to the wall it has no way back. Up to InnerSide it does no harm. A hand far above or below its shoulder is not folded.
+        const float InnerSide = 0.03f, InnerSideWeight = 20f, FoldedFrom = 0.3f, Folded = 0.15f;
         // Without the long steps the hips stay low under a hold that is good only from above.
         // The first one is for a body on four holds: with a limb in the air such a jump would tear off the rest.
         static readonly float[] Sizes = { 0.5f, 0.25f, 0.12f, 0.06f, 0.03f, 0.015f };
@@ -87,8 +90,13 @@ namespace ClimbingSim.Core
                 cost += tuning.reachWeight * (tooFar * tooFar + tooClose * tooClose);
                 if (limb.Id.IsHand())
                 {
-                    float across = Mathf.Max(0f, limb.Id.Side() * (root.x - body.Target(limb).x) - CrossedArm);
+                    Vector3 target = body.Target(limb);
+                    float inwards = limb.Id.Side() * (root.x - target.x);
+                    float across = Mathf.Max(0f, inwards - CrossedArm), inner = Mathf.Max(0f, inwards - InnerSide);
                     effort += CrossedArmWeight * across * across;
+                    // With the other arm hanging down the body belongs below the only hand, wherever its elbow goes.
+                    if (body.Limbs[1 - (int)limb.Id].State != LimbState.Free)
+                        effort += InnerSideWeight * Mathf.InverseLerp(FoldedFrom, Folded, Mathf.Abs(target.y - root.y)) * inner * inner;
                 }
                 if (!planted) continue;
                 // Without the sideways part: a body that steps aside to make room or to stretch its legs is off its feet.

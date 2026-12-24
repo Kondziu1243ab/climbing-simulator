@@ -43,6 +43,8 @@ namespace ClimbingSim.Core.Tests
 
         /// <summary>Steep boards on which an elbow still comes too close to the wall, until plan 8.2.</summary>
         static readonly string[] ElbowNextToTheWall = { "P5p", "P7", "P7o" };
+        /// <summary>On these an elbow goes over the chest for seconds, until plan 8.2.</summary>
+        static readonly string[] Overhangs = { "P6k", "P7", "P7o" };
 
         [TestCaseSource(nameof(Names))]
         public void BodyStaysWhole(string name)
@@ -61,6 +63,7 @@ namespace ClimbingSim.Core.Tests
             {
                 Assert.That(climb.JointJump, Is.LessThan(0.051f), climb.ToString());
                 Assert.That(climb.ElbowThrows, Is.LessThanOrEqualTo(1), climb.ToString());
+                if (!Overhangs.Contains(name)) Assert.That(climb.ElbowAcross, Is.LessThan(1f), climb.ToString());
                 if (!ElbowNextToTheWall.Contains(name)) Assert.That(climb.BadJoint, Is.Null, climb.ToString());
             }
         }

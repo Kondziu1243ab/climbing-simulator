@@ -8,7 +8,7 @@ u = load / cap   wykorzystanie WYPOCZETEGO chwytu, 0..1
 E = energia konczyny, 0..1
 
   u > CF:  dE/dt = -(u - CF) / W                  ponad progiem rezerwa ubywa
-  u < CF:  dE/dt = +REST * (CF - u) / W * (1 - E)  ponizej progu wraca, coraz wolniej
+  u < CF:  dE/dt = +REST * (CF - u) / W           ponizej progu wraca
 
   cap_eff = cap * (CF + (1 - CF) * E)             zmeczona konczyna jest slabsza, ale nie bezsilna
 
@@ -27,12 +27,13 @@ class Params:
 
 # Giles i in. 2019, Tabela 1: srednie MVC 1005 N, W' 30882 N*s, CF 41% MVC.
 REAL = Params(cf=0.41, w=30882 / 1005, rest=1.0)
-# Czas gry skrocony ok. 4 razy, odpoczynek dodatkowo przyspieszony. Punkt startu do strojenia.
-GAME = Params(cf=0.35, w=8.0, rest=3.0)
+# Czas gry skrocony ok. 5 razy. Decyzja wlasciciela z 2026-12-24: sily wracaja tak szybko, jak ubywaja.
+# Na klamach reka odzyskuje to, co stracila na oblakach, w tym samym czasie (sciana prob).
+GAME = Params(cf=0.35, w=6.0, rest=1.4)
 
 
 def step(e, u, dt, p):
-    rate = -(u - p.cf) / p.w if u > p.cf else p.rest * (p.cf - u) / p.w * (1 - e)
+    rate = -(u - p.cf) / p.w if u > p.cf else p.rest * (p.cf - u) / p.w
     return min(1.0, max(0.0, e + rate * dt))
 
 
@@ -85,6 +86,8 @@ def main():
         "ponizej progu mozna wisiec bez konca": time_to_slip(.34, GAME) == float("inf"),
         "calkiem zmeczona konczyna dalej niesie obciazenie ponizej progu": cap_scale(0, GAME) == GAME.cf,
         "strzepywanie to sekundy, nie minuty": 3 < time_to_recover(0, GAME) < 15,
+        "sily wracaja na klamach (17%) tak szybko, jak ubywaja na trudnym chwycie (60%)":
+            abs((step(.5, .17, 1, GAME) - .5) / (.5 - step(.5, .6, 1, GAME)) - 1) < .1,
         "lepsza pozycja szybciej regeneruje": time_to_recover(0, GAME) < time_to_recover(.25, GAME),
     }
     for n, ok in checks.items():

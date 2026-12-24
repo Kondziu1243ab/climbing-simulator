@@ -6,7 +6,7 @@ w [dokumencie 02](../../analiza/02-fizyka-w-naszej-grze.md), sekcja 5.
 ## Jak to działa
 
 1. **Po każdym kroku** `Balance.Spend` bierze obciążenie kończyny jako ułamek tego, co ten chwyt dałby jej **wypoczętej** w tej samej pozie.
-2. **Powyżej 35%** energia ubywa, poniżej wraca, coraz wolniej. Kończyna w powietrzu nic nie niesie, więc odpoczywa.
+2. **Powyżej 35%** energia ubywa, poniżej wraca, zawsze w równym tempie. Kończyna w powietrzu nic nie niesie, więc odpoczywa.
 3. **Zmęczona kończyna ma słabszy chwyt** (`ClimberBody.ContactOf`), najmniej 35% siły. Z tej samej siły korzysta plan bioder, więc ciało samo chroni zmęczoną rękę.
 
 Nikt nie odpada „przez energię". Słabszy chwyt daje mniej siły, a gdy zabraknie jej do równowagi, rośnie `residual`. To dalej jedyna przyczyna upadku.
@@ -20,25 +20,28 @@ Nikt nie odpada „przez energię". Słabszy chwyt daje mniej siły, a gdy zabra
 
 `Quality` mówi tylko o kącie chwytu i nie zależy od zmęczenia. Inaczej zmęczona ręka wyglądałaby w sygnałach jak źle ustawiona.
 
-**Liczby** są w `ClimberTuning`: `criticalLoad` 0,35, `reserve` 8 s, `recovery` 3. `fatigue = false` wyłącza całość i daje te same przejścia co przed zmęczeniem,
+**Liczby** są w `ClimberTuning`: `criticalLoad` 0,35, `reserve` 6 s, `recovery` 1,4. `fatigue = false` wyłącza całość i daje te same przejścia co przed zmęczeniem,
 co do bitu.
+
+**Siły wracają tak szybko, jak ubywają** (decyzja właściciela z 2026-12-24). Dłonie na klamach (ok. 17% siły) odzyskują 0,04 energii na sekundę, czyli tyle,
+ile zabiera chwyt obciążony w 60%. Kto wspinał się trudno przez 9 s, odpoczywa ok. 8 s. Test: `JugsGiveBackAsFastAsHardHoldsTake`.
 
 ## Co męczy
 
-Pomiar z 2026-12-24: pion, dwa chwyty na wysokości 1,5 m, dwa stopnie. „Jedna ręka" to 30 s z drugą ręką w powietrzu.
+Pomiar z 2026-12-24 (po zmianie tempa): pion, dwa chwyty na wysokości 1,5 m, dwa stopnie. „Jedna ręka" to 30 s z drugą ręką w powietrzu.
 
 | Chwyty rąk | Stopy | Stanie 20 s, energia rąk | Jedna ręka |
 |---|---|---|---|
 | klama | stopień | 1,00 | trzyma, energia 1,00 |
-| klama | mały stopień | 1,00 | trzyma, 0,87 |
-| krawądka | stopień | 1,00 | trzyma, 0,69 |
-| oblak łagodny | stopień | 1,00 | trzyma, 0,68 |
-| ściskacz wąski | stopień | 1,00 | trzyma, 0,58 |
-| mała krawądka | stopień | 1,00 | trzyma, 0,57 |
-| dziurka na dwa palce | stopień | 1,00 | trzyma, 0,47 |
-| oblak stromy | stopień | 0,83 | brak równowagi po 16,5 s |
-| klama | tarcie | 0,81 | brak równowagi po 5,5 s |
-| krawądka | tarcie | 0,44 | brak równowagi po 0,4 s |
+| klama | mały stopień | 1,00 | trzyma, 0,83 |
+| krawądka | stopień | 1,00 | trzyma, 0,59 |
+| oblak łagodny | stopień | 1,00 | trzyma, 0,60 |
+| ściskacz wąski | stopień | 1,00 | trzyma, 0,52 |
+| mała krawądka | stopień | 1,00 | trzyma, 0,49 |
+| dziurka na dwa palce | stopień | 0,99 | trzyma, 0,31 |
+| oblak stromy | stopień | 0,79 | brak równowagi po 12,3 s |
+| klama | tarcie | 0,73 | brak równowagi po 4,7 s |
+| krawądka | tarcie | 0,27 | brak równowagi po 0,7 s |
 
 Dla układu ściany:
 
@@ -54,9 +57,9 @@ Dla układu ściany:
 |---|---|---|
 | 1–2 | klamy | łatwy start |
 | 3–5 | strome oblaki, małe stopnie | męczą ręce |
-| 6 | klamy, dobre stopnie | odpoczynek |
-| 7–8 | klamy, stopy na gładkiej ścianie | wypoczęty przejdzie, zmęczony nie. Tu zawsze da się odpaść: wystarczy trzymać rękę w powietrzu |
-| 9–10 | klamy i przycisk | koniec |
+| 6 | klamy, dobre stopnie | odpoczynek, 8 s |
+| 7–9 | klamy, stopy na gładkiej ścianie | wypoczęty przejdzie, zmęczony nie. Tu zawsze da się odpaść: wystarczy trzymać rękę w powietrzu |
+| 10–11 | klamy i przycisk | koniec |
 
 Film z energią na ekranie, najpierw bez odpoczynku, potem z nim: `bash Tools/dev/play.sh RecordRun Trial 170`.
 Gracz widzi zmęczenie po ciele, bez pasków: [sygnały](sygnaly.md). Liczby i wykres ostatnich 10 s pokazuje podgląd do strojenia (Select albo Tab), w każdej scenie.

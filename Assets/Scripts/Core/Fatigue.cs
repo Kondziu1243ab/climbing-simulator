@@ -4,7 +4,7 @@ namespace ClimbingSim.Core
 {
     /// <summary>
     /// How one limb gets tired and rests, the same as in fatigue_model.py. Energy goes from 1 (rested) to 0 (empty).
-    /// Above the critical load the limb uses up its reserve, below it the reserve comes back, slower and slower.
+    /// Above the critical load the limb uses up its reserve, below it the reserve comes back.
     /// A tired limb holds less, so the others take the weight over. Nothing falls because of the energy itself.
     /// </summary>
     public static class Fatigue
@@ -13,7 +13,7 @@ namespace ClimbingSim.Core
         public static float Step(float energy, float use, float dt, ClimberTuning tuning)
         {
             float over = use - tuning.criticalLoad;
-            float rate = over > 0f ? -over : -over * tuning.recovery * (1f - energy);
+            float rate = over > 0f ? -over : -over * tuning.recovery;
             return Mathf.Clamp01(energy + rate / tuning.reserve * dt);
         }
 

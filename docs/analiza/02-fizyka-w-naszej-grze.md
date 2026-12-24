@@ -179,20 +179,21 @@ Tempo jest nasze, do strojenia.
 
 ```
 u  = obciążenie / siła wypoczętego chwytu
-CF = 0,35    W = 8 s    REST = 3
+CF = 0,35    W = 6 s    REST = 1,4
 
 u > CF:  dE/dt = −(u − CF) / W
-u < CF:  dE/dt = +REST · (CF − u) / W · (1 − E)
+u < CF:  dE/dt = +REST · (CF − u) / W
 siła_zmęczonej_kończyny = CF + (1 − CF) · E
 ```
 
 | Obciążenie chwytu | Skutek |
 |---|---|
-| 90% / 75% / 60% / 50% | poślizg po ok. 2 / 8 / 20 / 41 s |
+| 90% / 75% / 60% / 50% | poślizg po ok. 2 / 6 / 15 / 31 s |
 | poniżej 35% | odpoczynek |
-| strzepywanie (Y / △) | z 20% do 80% energii w ok. 11 s |
-| spokojne wiszenie na klamach | to samo w ok. 21 s |
+| strzepywanie (Y / △) | z 20% do 80% energii w ok. 7 s |
+| spokojne wiszenie na klamach | to samo w ok. 14 s |
 
+- **Siły wracają tak szybko, jak ubywają** (decyzja właściciela, 2026-12-24). U prawdziwych wspinaczy wracają coraz wolniej, ale w grze było to zdecydowanie za wolno.
 - Zmęczona ręka jest słabsza, ale nie bezsilna. Solver sam przerzuca ciężar na wypoczęte kończyny.
 - **Odpadnięcie ma jedną przyczynę: brak równowagi.** Zmęczenie, zły chwyt i zła pozycja działają tylko przez `cap`.
   Nie dopisujemy osobnych progów puszczania.
