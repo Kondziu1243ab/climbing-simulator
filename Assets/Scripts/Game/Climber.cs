@@ -14,6 +14,7 @@ namespace ClimbingSim.Game
 
         readonly SkeletonPose previous = new SkeletonPose(), current = new SkeletonPose();
         int boardIndex, seenGrabs;
+        ClimberRagdoll ragdoll;
 
         public ClimberControls Controls { get; private set; }
         public ClimberSimulation Simulation { get; private set; }
@@ -23,6 +24,8 @@ namespace ClimbingSim.Game
         public Board Board => boards[boardIndex];
         /// <summary>Pose between the last two physics steps, in wall space.</summary>
         public SkeletonPose SmoothPose { get; } = new SkeletonPose();
+        /// <summary>Whether physics moves the body now, not the climber.</summary>
+        public bool Falls => ragdoll.Active;
         /// <summary>What the player should notice: trembling, swaying, a fresh grip.</summary>
         public ClimberFeedback Feedback { get; private set; }
         public FeedbackSettings FeedbackSettings { get; } = new FeedbackSettings();
@@ -34,10 +37,15 @@ namespace ClimbingSim.Game
         void OnEnable()
         {
             Controls = new ClimberControls();
+            ragdoll = new ClimberRagdoll(gameObject.scene);
             Restart();
         }
 
-        void OnDisable() => Controls.Dispose();
+        void OnDisable()
+        {
+            Controls.Dispose();
+            ragdoll.Destroy();
+        }
 
         public void Restart()
         {
@@ -45,6 +53,7 @@ namespace ClimbingSim.Game
             Simulation = new ClimberSimulation(holds, Board.StartIndices(), Board.Up, tuning);
             Feedback = new ClimberFeedback();
             seenGrabs = 0;
+            ragdoll.Stop();
             previous.CopyFrom(Simulation.Pose);
             current.CopyFrom(Simulation.Pose);
             SmoothPose.CopyFrom(current);
@@ -68,12 +77,17 @@ namespace ClimbingSim.Game
 
         void FixedUpdate()
         {
-            previous.CopyFrom(Simulation.Pose);
+            previous.CopyFrom(current);
             ClimberInput input = Controls.Read();
             Simulation.Step(Run?.Filter(input) ?? input, Time.fixedDeltaTime);
             Feedback.Step(Simulation, Time.fixedDeltaTime);
             Run?.Step(Simulation, Time.fixedDeltaTime);
-            current.CopyFrom(Simulation.Pose);
+            if (ragdoll.Active) ragdoll.Step(Board, current, Time.fixedDeltaTime);
+            else
+            {
+                current.CopyFrom(Simulation.Pose);
+                if (Simulation.Phase == ClimberPhase.Falling) ragdoll.Begin(Board, previous, current, Time.fixedDeltaTime);
+            }
             if (Simulation.GrabCount == seenGrabs) return;
             seenGrabs = Simulation.GrabCount;
             Controls.Rumble(0.07f);

@@ -127,7 +127,7 @@ namespace ClimbingSim.Core
             return now;
         }
 
-        /// <summary>Nothing holds the body. Only a simple fall down to the ground: the ragdoll comes in plan 3.6.</summary>
+        /// <summary>Nothing holds the body. A simple fall down to the ground, for tests and tools without a scene. In the game ClimberRagdoll moves the body from here on.</summary>
         public void Fall(float dt)
         {
             body.Velocity -= body.Up * (Gravity * dt);

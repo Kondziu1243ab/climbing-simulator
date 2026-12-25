@@ -25,6 +25,7 @@ namespace ClimbingSim.Game
         Bone hips, spine, chest, neck, head, pelvis, shoulders;
         readonly Bone[] upper = new Bone[4], lower = new Bone[4], end = new Bone[4];
         readonly SkeletonPose pose = new SkeletonPose();
+        readonly FadeOut fadeOut = new FadeOut();
         MaterialPropertyBlock block;
 
         void Awake()
@@ -70,20 +71,26 @@ namespace ClimbingSim.Game
         {
             // The camera and the simulation keep the pose without these movements.
             pose.CopyFrom(climber.SmoothPose);
-            FeedbackMotion.Loosen(pose, climber.Feedback);
-            if (climber.FeedbackSettings.Tired) FeedbackMotion.Tire(pose, climber.Feedback);
-            if (climber.FeedbackSettings.Sway) FeedbackMotion.Sway(pose, climber.Feedback, Time.time);
-            if (climber.FeedbackSettings.Slip) FeedbackMotion.Slip(pose, climber.Feedback);
-            if (climber.FeedbackSettings.Tremble) FeedbackMotion.Tremble(pose, climber.Feedback, Time.time);
-            if (climber.FeedbackSettings.Losing) FeedbackMotion.Shake(pose, climber.Feedback, Time.time);
+            if (climber.Falls) fadeOut.Apply(pose, Time.deltaTime);
+            else
+            {
+                FeedbackMotion.Loosen(pose, climber.Feedback);
+                if (climber.FeedbackSettings.Tired) FeedbackMotion.Tire(pose, climber.Feedback);
+                if (climber.FeedbackSettings.Sway) FeedbackMotion.Sway(pose, climber.Feedback, Time.time);
+                if (climber.FeedbackSettings.Slip) FeedbackMotion.Slip(pose, climber.Feedback);
+                if (climber.FeedbackSettings.Tremble) FeedbackMotion.Tremble(pose, climber.Feedback, Time.time);
+                if (climber.FeedbackSettings.Losing) FeedbackMotion.Shake(pose, climber.Feedback, Time.time);
+                fadeOut.Remember(climber.SmoothPose, pose);
+            }
             Color body = Color.Lerp(BodyColor, LosingColor, climber.FeedbackSettings.Losing ? climber.Feedback.Losing : 0f);
             Board board = climber.Board;
             Vector3 facing = board.DirectionToWorld(pose.Facing);
             Vector3 hipsPoint = board.ToWorld(pose.Hips), neckPoint = board.ToWorld(pose.Neck), top = board.ToWorld(pose.HeadTop);
 
-            Place(hips, hipsPoint, neckPoint, facing, body);
-            Place(spine, Vector3.Lerp(hipsPoint, neckPoint, 0.24f), neckPoint, facing, body);
-            Place(chest, Vector3.Lerp(hipsPoint, neckPoint, 0.58f), neckPoint, facing, body);
+            Vector3 waist = board.ToWorld(pose.WaistPoint), ribs = board.ToWorld(pose.RibsPoint);
+            Place(hips, hipsPoint, waist, facing, body);
+            Place(spine, waist, ribs, facing, body);
+            Place(chest, ribs, neckPoint, facing, body);
             Place(neck, neckPoint, top, facing, body);
             Place(head, Vector3.Lerp(neckPoint, top, 0.35f), top, facing, body);
             Place(pelvis, board.ToWorld(pose.Root[2]), board.ToWorld(pose.Root[3]), facing, body);

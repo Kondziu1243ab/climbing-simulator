@@ -30,7 +30,8 @@ zmęczenie, granicę siły i to, że zaraz się odpadnie (3.2, poprawione po oce
 **Pierwsza ściana testowa stoi** (4.7): [Sprint](plans/etap-4/4.7-dwie-sciany-testowe.md#wynik-ściany-sprint-2026-12-25), 25 m na dobrych chwytach, z przerwą na skok i rozwidleniem. Po pierwszej ocenie właściciela ([C19–C21](concerns/2026-12-25-pajak-na-sprincie.md)) ma nowy układ: postać stoi na prostszych nogach, kolano nie przeskakuje, a zgięte nogi męczą. Czeka na ocenę nowego filmu.
 **Zła technika kosztuje** (3.13): pająk jest dozwolony i na dobrych chwytach nawet szybszy, ale spala nogi, a na trudnych chwytach kończy się upadkiem. Ratunek to wyprostować nogi. Czeka na ocenę filmu.
 **Nogi są ludzkie** (3.14): biodro ma zakres jak u człowieka, kolana są spokojniejsze, a w kucaku miednica się cofa. Nogi pająka męczą się jak przedtem. Czeka na ocenę filmu.
-**Następne:** ragdoll przy upadku ([3.6](plans/etap-3/3.6-ragdoll.md)), potem lina i powrót na ścianę (3.7).
+**Ciało spada jak ciało** (3.6): po odpadnięciu przejmuje je fizyka Unity, z rozpędem i zginaniem stawów, bez przeskoku. Czeka na ocenę filmu.
+**Następne:** lina i powrót na ścianę ([3.7](plans/etap-3/3.7-lina-i-powrot.md)), potem strojenie całości (3.8).
 
 **Ścianki:** [opisy typów i szkice trzech ścian](climbing-wall-types/propozycja-scian.md) są gotowe jako materiał do 4.7 i 4.8. Pierwsza ściana to Sprint (szybka wspinaczka).
 
@@ -141,7 +142,7 @@ Czy różnicę między chwytami czuć w ręku, sprawdzi pad.
 - [x] [3.12](plans/etap-3/3.12-skok.md) Skok: wybicie z chwytów, lot i złapanie (czeka na ocenę filmu)
 - [x] [3.13](plans/etap-3/3.13-koszt-techniki.md) Koszt techniki: źle wolno, ale to męczy (research, siła mięśni, testy i film)
 - [x] [3.14](plans/etap-3/3.14-ludzkie-nogi.md) Ludzkie nogi: zakres biodra, spokojne kolano, miednica cofnięta w kucaku
-- [ ] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku
+- [x] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku (czeka na ocenę filmu)
 - [ ] [3.7](plans/etap-3/3.7-lina-i-powrot.md) Lina: zatrzymanie i powrót na ścianę
 - [ ] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze w pionie i strojenie całości
 - [ ] [4.7](plans/etap-4/4.7-dwie-sciany-testowe.md) Dwie ściany testowe (z etapu 4): Sprint gotowy do oceny, druga po 3.8

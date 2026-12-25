@@ -88,7 +88,14 @@ namespace ClimbingSim.Core
         /// <summary>How fast the hand gets ready for a hold that pushes another way (per second, 2 is the way from a jug to an undercling).</summary>
         public const float GripSpeed = 6f;
 
+        /// <summary>Where the back bends, as a part of the way from the hips to the neck.</summary>
+        public const float Waist = 0.24f, Ribs = 0.58f;
+
         public Vector3 Hips, Neck, HeadTop, CenterOfMass;
+        /// <summary>How far these two points are off the straight line from the hips to the neck. On the wall the back is straight, a falling body bends.</summary>
+        public Vector3 WaistOff, RibsOff;
+        public Vector3 WaistPoint => Vector3.Lerp(Hips, Neck, Waist) + WaistOff;
+        public Vector3 RibsPoint => Vector3.Lerp(Hips, Neck, Ribs) + RibsOff;
         /// <summary>Where the belly points: at the wall, unless the body is turned.</summary>
         public Vector3 Facing = Vector3.back;
         /// <summary>Per limb: shoulder/hip, elbow/knee, wrist/ankle, palm/toe.</summary>
@@ -97,6 +104,7 @@ namespace ClimbingSim.Core
         public void CopyFrom(SkeletonPose other)
         {
             Hips = other.Hips; Neck = other.Neck; HeadTop = other.HeadTop; CenterOfMass = other.CenterOfMass; Facing = other.Facing;
+            WaistOff = other.WaistOff; RibsOff = other.RibsOff;
             for (int i = 0; i < 4; i++)
             {
                 Root[i] = other.Root[i]; Middle[i] = other.Middle[i]; End[i] = other.End[i]; Tip[i] = other.Tip[i];
@@ -108,10 +116,22 @@ namespace ClimbingSim.Core
             Hips = Vector3.Lerp(a.Hips, b.Hips, t); Neck = Vector3.Lerp(a.Neck, b.Neck, t);
             HeadTop = Vector3.Lerp(a.HeadTop, b.HeadTop, t); CenterOfMass = Vector3.Lerp(a.CenterOfMass, b.CenterOfMass, t);
             Facing = Vector3.Slerp(a.Facing, b.Facing, t);
+            WaistOff = Vector3.Lerp(a.WaistOff, b.WaistOff, t); RibsOff = Vector3.Lerp(a.RibsOff, b.RibsOff, t);
             for (int i = 0; i < 4; i++)
             {
                 Root[i] = Vector3.Lerp(a.Root[i], b.Root[i], t); Middle[i] = Vector3.Lerp(a.Middle[i], b.Middle[i], t);
                 End[i] = Vector3.Lerp(a.End[i], b.End[i], t); Tip[i] = Vector3.Lerp(a.Tip[i], b.Tip[i], t);
+            }
+        }
+
+        /// <summary>For the picture only: adds a part of the way from one pose to another.</summary>
+        public void Shift(SkeletonPose from, SkeletonPose to, float part)
+        {
+            Hips += (to.Hips - from.Hips) * part; Neck += (to.Neck - from.Neck) * part; HeadTop += (to.HeadTop - from.HeadTop) * part;
+            for (int i = 0; i < 4; i++)
+            {
+                Root[i] += (to.Root[i] - from.Root[i]) * part; Middle[i] += (to.Middle[i] - from.Middle[i]) * part;
+                End[i] += (to.End[i] - from.End[i]) * part; Tip[i] += (to.Tip[i] - from.Tip[i]) * part;
             }
         }
 

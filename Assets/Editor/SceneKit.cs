@@ -23,6 +23,14 @@ namespace ClimbingSim.Editor
         public static GameObject Box(string name, Transform parent, Vector3 position, Vector3 size, Material material) =>
             Primitive(name, parent, PrimitiveType.Cube, position, size, material);
 
+        /// <summary>A box that stops a falling body.</summary>
+        public static GameObject SolidBox(string name, Transform parent, Vector3 position, Vector3 size, Material material)
+        {
+            GameObject box = Box(name, parent, position, size, material);
+            GetOrAdd<BoxCollider>(box);
+            return box;
+        }
+
         public static GameObject Primitive(string name, Transform parent, PrimitiveType shape, Vector3 position, Vector3 size, Material material)
         {
             GameObject part = Node(name, parent, () =>

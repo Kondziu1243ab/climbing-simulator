@@ -23,7 +23,7 @@ namespace ClimbingSim.Editor
             foreach (HoldPlacement hold in layout.Holds) top = Mathf.Max(top, hold.Position.y);
             if (layout.Finish.HasValue) top = Mathf.Max(top, layout.Finish.Value.Position.y);
             float wallHeight = Mathf.Max(4.4f, top + 0.8f);
-            Box("Wall", board.transform, new Vector3(0f, wallHeight / 2f, 0.1f), new Vector3(layout.Width, wallHeight, 0.2f), scene.Wall);
+            SolidBox("Wall", board.transform, new Vector3(0f, wallHeight / 2f, 0.1f), new Vector3(layout.Width, wallHeight, 0.2f), scene.Wall);
             for (int i = 1; i < wallHeight; i++)    // height marks every metre
                 Box(i + " m", board.transform, new Vector3(0f, i, 0f), new Vector3(layout.Width, 0.01f, 0.004f), scene.Ground);
 

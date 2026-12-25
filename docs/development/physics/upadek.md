@@ -1,6 +1,7 @@
 # Upadek
 
-Kod: `FallJudge` (kto puszcza i dlaczego), `Balance.ResidualWithout` (próby „a gdyby nie ten kłopot"), `BodyMotion.Fall` (lot).
+Kod: `FallJudge` (kto puszcza i dlaczego), `Balance.ResidualWithout` (próby „a gdyby nie ten kłopot"), `BodyMotion.Fall` (lot bez sceny),
+`ClimberRagdoll` w `Game` (lot w grze).
 Decyzje i pomiary: [plan 3.5](../../plans/etap-3/3.5-odpadniecie.md).
 
 **Jedna przyczyna:** równowagi brakuje dłużej, niż pozwala [zapas łaski](sily-i-rownowaga.md#pośpiech). Zmęczenie, zły kąt, śliskie stopy i pośpiech działają tylko przez nią.
@@ -43,8 +44,21 @@ Przy podobnym wyniku wygrywa powód stojący wyżej w tabeli.
 
 ## Lot
 
-Ciało spada swobodnie z prędkością, którą miało, a kończyny ciągną się za nim i zachowują swoje długości. Zatrzymuje się na ziemi.
-To rozwiązanie tymczasowe: ragdoll dojdzie w [3.6](../../plans/etap-3/3.6-ragdoll.md), a lina i powrót na ścianę w [3.7](../../plans/etap-3/3.7-lina-i-powrot.md).
+W grze ciało przejmuje fizyka Unity (`ClimberRagdoll`, [plan 3.6](../../plans/etap-3/3.6-ragdoll.md)). `Climber` daje mu dwie ostatnie pozy, a potem w każdym kroku
+odbiera od niego nową. Widok i kamera dalej czytają zwykłą `SkeletonPose`. Lina i powrót na ścianę dojdą w [3.7](../../plans/etap-3/3.7-lina-i-powrot.md).
+
+| Co | Jak |
+|---|---|
+| Części | 16, masy z de Leva 1996. Tułów z trzech, więc plecy się zginają (`WaistOff`, `RibsOff`) |
+| Start | miejsca z ostatniej pozy, prędkości z różnicy dwóch ostatnich |
+| Stawy | łokieć i kolano to zawiasy z granicami z `BodyModel`, reszta to stożki z miękką granicą |
+| Mięśnie | słabe sprężyny do pozy z ugiętymi kończynami. Bez nich ciało wygląda jak szmata, a niczego nie zatrzymują |
+| Pierwsze 0,3 s (`SettleSeconds`) | mięśnie dopiero się napinają, a stawy rozciągnięte na ścianie wracają do swojej długości |
+| Zderzenia | ze ścianą i ziemią. Nie z chwytami i nie między sobą. Warstwa 6, `Ragdoll` |
+
+**Symulacja w `Core` liczy osobno prosty lot** (`BodyMotion.Fall`). Korzystają z niego testy i pomiary bez sceny. W grze nikt go nie widzi.
+
+**Ragdoll niczego nie rozstrzyga.** Fizyka Unity nie jest tak powtarzalna jak solver, więc czas i miejsce powrotu nie mogą od niej zależeć.
 
 ## Pułapki
 

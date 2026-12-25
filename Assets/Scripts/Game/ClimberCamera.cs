@@ -14,6 +14,8 @@ namespace ClimbingSim.Game
         [SerializeField] Vector3 offset = new Vector3(1.0f, 0.7f, 3.4f);
         [SerializeField] float lookHeight = 0.45f;
         [SerializeField] float smoothTime = 0.25f;
+        [Tooltip("The same in a fall: a body that falls at 6 m/s would leave the picture.")]
+        [SerializeField] float smoothTimeInAFall = 0.08f;
         [SerializeField, Range(0f, 1f)] float towardsJump = 0.35f;
         [SerializeField] Vector2 lookRange = new Vector2(0.8f, 1.8f);
 
@@ -30,10 +32,10 @@ namespace ClimbingSim.Game
             Vector3 target = climber.SmoothPose.Hips;
             ClimberSimulation sim = climber.Simulation;
             if (sim.JumpPhase != JumpPhase.None) target = Vector3.Lerp(target, sim.JumpAim, towardsJump);
-            target.z = 0f;
+            if (!climber.Falls) target.z = 0f;      // off an overhang the body falls away from the wall
             bool jump = attempt != climber.Attempt;
             attempt = climber.Attempt;
-            focus = jump ? target : Vector3.SmoothDamp(focus, target, ref velocity, smoothTime);
+            focus = jump ? target : Vector3.SmoothDamp(focus, target, ref velocity, climber.Falls ? smoothTimeInAFall : smoothTime);
             look = Vector2.SmoothDamp(look, climber.Controls.Look * lookRange, ref lookVelocity, 0.15f);
 
             Board board = climber.Board;

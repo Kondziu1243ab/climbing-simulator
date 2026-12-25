@@ -45,10 +45,13 @@ namespace ClimbingSim.Core.Tests
                 Assert.That(climber.Boards.Select(board => board.name), Is.EqualTo(layouts.Select(layout => layout.Name)),
                     "run Climbing > Rebuild");
                 Assert.That(boards.Length, Is.EqualTo(layouts.Count));
+                AssertSolid(scene.GetRootGameObjects().Single(root => root.name == "Ground").transform, "the ground must stop a falling body");
                 foreach (BoardLayout layout in layouts)
                 {
                     Board board = boards.Single(candidate => candidate.name == layout.Name);
                     Assert.That(board.Title, Is.EqualTo(layout.Title));
+                    AssertSolid(board.transform.Find("Wall"), $"{layout.Name}: a falling body must not go through the wall");
+                    Assert.That(board.GetComponentsInChildren<Hold>().SelectMany(hold => hold.GetComponentsInChildren<Collider>()), Is.Empty, $"{layout.Name}: a falling body would get stuck on a hold");
                     Assert.That(Vector3.Distance(board.Up, layout.Up), Is.LessThan(1e-4f), $"{layout.Name}: overhang");
                     List<HoldData> expected = layout.Data(), actual = board.ReadHolds();
                     Assert.That(actual.Count, Is.EqualTo(expected.Count), layout.Name);
@@ -80,6 +83,15 @@ namespace ClimbingSim.Core.Tests
             {
                 Object.DestroyImmediate(board.gameObject);
             }
+        }
+
+        /// <summary>Solid from the same place where it is drawn.</summary>
+        static void AssertSolid(Transform box, string why)
+        {
+            Assert.That(box, Is.Not.Null, why);
+            Assert.That(box.TryGetComponent(out BoxCollider collider), Is.True, why);
+            Assert.That(collider.enabled && !collider.isTrigger, Is.True, why);
+            Assert.That(Vector3.Distance(collider.size, Vector3.one) + collider.center.magnitude, Is.LessThan(1e-3f), why);
         }
 
         static void AssertSame(HoldData actual, HoldData expected, string what)

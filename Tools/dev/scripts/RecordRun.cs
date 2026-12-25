@@ -400,6 +400,92 @@ public static class RecordRun
         });
     }
 
+    /// <summary>One way off the wall, for the look of the falling body.</summary>
+    struct Drop
+    {
+        public string Title;
+        public BoardLayout Where;
+        public Limb? Lifted;
+        public Vector2 Stick;
+        public float Energy;
+        /// <summary>Climbs the moves of the board until it falls.</summary>
+        public PlayerStyle Climbs;
+    }
+
+    static readonly PlayerStyle Impatient = Steady.With(style => style.Limit = 1.5f);
+
+    // Below Impatient: the fields of a class get their values in the order of the text.
+    static readonly Drop[] Drops =
+    {
+        new Drop { Title = "Pion, ręka za ręką", Where = Station(HoldKind.Jug, HoldKind.Smear), Lifted = Limb.LeftHand },
+        new Drop { Title = "Przewieszenie 45° (P6)", Where = BoardLayouts.Get("P6"), Lifted = Limb.RightHand, Energy = 0.05f },
+        new Drop { Title = "Za krótki skok", Where = BoardLayouts.Get("P12d"), Climbs = Impatient },
+        new Drop { Title = "Noga nad głową puszcza", Where = Station(HoldKind.SmallEdge, HoldKind.Foothold, 30f), Lifted = Limb.LeftHand },
+        new Drop { Title = "Wychylenie w bok", Where = BoardLayouts.Get("P10"), Stick = Vector2.right }
+    };
+
+    /// <summary>Every fall two times: at normal speed from behind, then slowly from the side.</summary>
+    public static async Task<string> Bodies()
+    {
+        const float slow = 0.25f;
+        run = null;
+        climber = Object.FindAnyObjectByType<Climber>();
+        if (climber == null || climber.Boards.Count != HoldLab.Boards.Count) return "STOP: otwórz scenę HoldLab i wejdź w Play Mode";
+        var boards = new Board[Drops.Length];
+        for (int i = 0; i < boards.Length; i++) boards[i] = Wall(Drops[i].Where, -20f - 6f * i, 3f);
+        UseBoards(boards);
+        TextMesh label = Label();
+        shots = new int[0];
+        side = SideCamera();
+        side.rect = new Rect(0f, 0f, 1f, 1f);
+        across = true;
+        return await Record("bodies", 2 * Drops.Length, async () =>
+        {
+            string all = "";
+            for (int i = 0; i < 2 * Drops.Length; i++)
+            {
+                Drop scene = Drops[i / 2];
+                bool slowly = i % 2 == 1;
+                side.enabled = slowly;
+                label.transform.SetParent(slowly ? side.transform : Camera.main.transform, false);
+                label.text = $"{scene.Title}{(slowly ? ", z boku, 4 razy wolniej" : "")}";
+                climber.SelectBoard(i / 2);
+                last = null;
+                hidden = true;
+                await Wait(0.5f);
+                for (int limb = 0; limb < 4 && scene.Energy > 0f; limb++) Sim.SetEnergy((Limb)limb, scene.Energy);
+                boardBegin = Time.time;
+                taken = i * SheetColumns;
+                var player = scene.Climbs != null ? new VirtualPlayer(scene.Where.Data(), scene.Where.Moves, scene.Climbs) : null;
+                hidden = slowly;
+                while (!Lost && Clock < 9f)
+                {
+                    ClimberInput input = player?.Input(Sim) ?? new ClimberInput { Selected = scene.Lifted, Move = scene.Stick };
+                    Send(input.Selected, input.Move, input.Jump);
+                    // Slow from the moment that a limb slips.
+                    if (slowly && (Sim.SlipCount > 0 || Sim.JumpPhase == JumpPhase.Flight)) { Time.timeScale = slow; hidden = false; }
+                    await Frame();
+                    player?.Look(Sim, Time.deltaTime);
+                }
+                hidden = false;
+                Send(null, Vector2.zero);
+                float fell = Clock, next = 0f, lowest = 9f;
+                if (slowly) Time.timeScale = slow;
+                while (Clock - fell < (slowly ? 1.3f : 2.2f))
+                {
+                    wanted = Clock - fell >= next && taken < (i + 1) * SheetColumns;
+                    if (wanted) next += 0.15f;
+                    await Frame();
+                    lowest = Mathf.Min(lowest, climber.Board.ToWorld(climber.SmoothPose.Hips).y);
+                }
+                Time.timeScale = 1f;
+                all += $"\n  {scene.Title}: spada po {fell:F1} s, biodra najniżej {lowest:F1} m nad ziemią";
+            }
+            across = false;
+            return all;
+        });
+    }
+
     /// <summary>One jump, or a climb with a clock when there is no text about it.</summary>
     struct Leap
     {
@@ -422,8 +508,6 @@ public static class RecordRun
     /// <summary>Nobody watches the clock here, so the climb ends with the last hold.</summary>
     static BoardLayout WithoutButton(BoardLayout wall) => new BoardLayout(wall.Name, "", 0f, wall.Holds,
         System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(wall.Moves, move => !move.Touched.HasValue)), width: wall.Width);
-
-    static readonly PlayerStyle Impatient = Steady.With(style => style.Limit = 1.5f);
 
     static readonly Leap[] Leaps =
     {
@@ -566,17 +650,22 @@ public static class RecordRun
     }, new ClimbMove[0], width: 3f);
 
     /// <summary>A wall that is only in the memory of this Play Mode.</summary>
-    static Board Wall(BoardLayout layout, float x)
+    static Board Wall(BoardLayout layout, float x, float height = 1f)
     {
         var board = new GameObject(layout.Name).AddComponent<Board>();
         // Some room to fall, and a slipping foot must not go into the ground.
-        board.transform.SetPositionAndRotation(new Vector3(x, 1f, 0f), Quaternion.Euler(-layout.Overhang, 0f, 0f));
+        board.transform.SetPositionAndRotation(new Vector3(x, height, 0f), Quaternion.Euler(-layout.Overhang, 0f, 0f));
         GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
         wall.transform.SetParent(board.transform, false);
         float top = Mathf.Max(3f, System.Linq.Enumerable.Max(layout.Holds, hold => hold.Position.y) + 1f);
         wall.transform.localPosition = new Vector3(0f, top / 2f - 0.5f, 0.05f);
         wall.transform.localScale = new Vector3(layout.Width, top + 1f, 0.1f);
         wall.GetComponent<Renderer>().sharedMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Wall.mat");
+        // The ground of the scene ends before these boards.
+        GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        ground.transform.position = new Vector3(x, -0.05f, 0f);
+        ground.transform.localScale = new Vector3(6f, 0.1f, 14f);
+        ground.GetComponent<Renderer>().sharedMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Ground.mat");
         var data = new UnityEditor.SerializedObject(board);
         for (int i = 0; i < layout.Holds.Count; i++)
         {
@@ -652,8 +741,19 @@ public static class RecordRun
         return camera;
     }
 
+    /// <summary>The side camera shows the whole body from the side.</summary>
+    static bool across;
+
     static void MoveSideCamera()
     {
+        if (across)
+        {
+            Vector3 body = climber.Board.ToWorld(climber.SmoothPose.Hips);
+            Vector3 stand = new Vector3(climber.Board.transform.position.x + 3.6f, Mathf.Max(0.7f, body.y + 0.5f), body.z - 1.4f);
+            side.targetTexture = picture;
+            side.transform.SetPositionAndRotation(stand, Quaternion.LookRotation(body - stand, Vector3.up));
+            return;
+        }
         bool feet = Group == HoldGroup.Feet;
         Vector3 middle = climber.SmoothPose.Hips + new Vector3(0f, feet ? -0.6f : 0.5f, 0f);
         middle.z = 0.15f;
@@ -719,6 +819,7 @@ public static class RecordRun
         finally
         {
             Time.captureFramerate = 0;
+            Time.timeScale = 1f;
             bars = null;
             camera.targetTexture = null;
             if (side != null) side.targetTexture = null;

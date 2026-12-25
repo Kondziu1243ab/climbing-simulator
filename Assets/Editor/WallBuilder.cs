@@ -31,7 +31,7 @@ namespace ClimbingSim.Editor
         {
             var scene = new ClimbingScene(ClimbingScene.PathOf(wall.Name));
             Board board = BoardBuilder.Build(wall, 0f, scene);
-            Box("Ground", null, new Vector3(0f, -0.05f, 0f), new Vector3(24f, 0.1f, 14f), scene.Ground).isStatic = true;
+            SolidBox("Ground", null, new Vector3(0f, -0.05f, 0f), new Vector3(24f, 0.1f, 14f), scene.Ground).isStatic = true;
 
             Climber climber = scene.AddClimber(new Object[] { board });
             ClimberCamera camera = scene.AddCamera(climber);

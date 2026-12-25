@@ -89,6 +89,8 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 |---|---|---|---|
 | Po nagłym błędzie dłoń nie łapie własnego chwytu, choć gracz zareagował od razu ([3.4](../../plans/etap-3/3.4-tempo-i-zapas-laski.md), 3.5) | ciało opadło o 2 cm i wisi na prostej ręce, więc chwyt jest 1–2 cm poza zasięgiem i dłoń oddala się razem z ciałem | bark sięga do 3 cm dalej, a potem powoli podciąga ciało (`StretchFor`) | `SuddenMistakeCanBePutRight` |
 | Kończyna podniesiona zaraz po złapaniu traci własny chwyt o ułamek milimetra (3.5) | wysunięty bark cofał się, gdy gracz już prowadził dłoń | w `Moving` nic się nie cofa | `PressingAButtonNeverPutsTheOwnHoldOutOfReach` |
+| Ciało kopie kończynami w chwili puszczenia ([3.6](../../plans/etap-3/3.6-ragdoll.md)) | mięśnie ragdolla i stawy rozciągnięte na ścianie działały z pełną siłą od pierwszego kroku | narastają przez 0,3 s (`SettleSeconds`) | `BodyFallsInOnePiece` |
+| Przy uderzeniu o ziemię stawy rozchodzą się o 7 cm (3.6) | zwykłe wykrywanie szybkich zderzeń zatrzymuje jedną część, a reszta leci dalej | tryb przewidujący (`ContinuousSpeculative`) i ciaśniejsza projekcja | `BodyFallsInOnePiece` |
 | Długa ostatnia szansa zrzuca drugą kończynę (3.5) | sędzia brał ją za odzyskany zapas łaski | powrót do trzymania liczy się od poziomu tuż po puszczeniu (`Steady`) | `HandThatDidNotHoldLetsGoFirst` |
 
 ## Skok

@@ -54,6 +54,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `play.sh RecordRun Trial 170` | ściana prób z energią na ekranie: najpierw bez odpoczynku, potem z nim |
 | `play.sh RecordRun Puzzles` | krótkie sceny bez wyjaśnień: czy człowiek rozumie sygnały. Odpowiedzi są w planie [3.2](../../plans/etap-3/3.2-drzenie.md) |
 | `play.sh RecordRun Falls` | dziesięć upadków. Powód z gry pojawia się 1,5 s po upadku, żeby najpierw dało się pomyśleć samemu. Odpowiedzi w planie [3.5](../../plans/etap-3/3.5-odpadniecie.md) |
+| `play.sh RecordRun Bodies 100` | wygląd upadku: pięć puszczeń, każde z przodu i z boku 4 razy wolniej |
 | `play.sh RecordRun Jumps 210` | sześć skoków z opisem i cała ściana prób bez skrótów i ze skrótami |
 | `play.sh RecordRun Sprint 230` | ściana Sprint łukiem, potem samo rozwidlenie skokami |
 | `run.sh Scenes Picture` | obraz całej otwartej ściany z przodu |

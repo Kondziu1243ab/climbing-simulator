@@ -196,4 +196,30 @@ namespace ClimbingSim.Core
 
         static float Wave(float time, float perSecond, float phase) => Mathf.Sin(2f * Mathf.PI * perSecond * time + phase);
     }
+
+    /// <summary>
+    /// Trembling, a sunk shoulder and a loose limb are only in the picture, so the falling body does not have them.
+    /// They fade out here, or the picture would jump when the body lets go.
+    /// </summary>
+    public sealed class FadeOut
+    {
+        const float Seconds = 0.3f;
+        readonly SkeletonPose plain = new SkeletonPose(), drawn = new SkeletonPose();
+        float since;
+
+        /// <summary>On the wall, every frame: the pose without these movements and with them.</summary>
+        public void Remember(SkeletonPose without, SkeletonPose with)
+        {
+            plain.CopyFrom(without);
+            drawn.CopyFrom(with);
+            since = 0f;
+        }
+
+        /// <summary>In a fall, every frame.</summary>
+        public void Apply(SkeletonPose pose, float dt)
+        {
+            since += dt;
+            pose.Shift(plain, drawn, 1f - Mathf.SmoothStep(0f, 1f, since / Seconds));
+        }
+    }
 }
