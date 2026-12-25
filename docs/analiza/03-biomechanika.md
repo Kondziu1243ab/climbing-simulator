@@ -66,6 +66,10 @@ Model i testy: [`modele/fatigue_model.py`](modele/fatigue_model.py). Z parametra
 To sprawdzian spójności, a nie niezależny dowód, bo CF i W′ wyznaczono z tych samych prób.
 W grze czas jest skrócony ok. czterokrotnie.
 
+**Udo.** Największy moment prostowania kolana u zdrowych mężczyzn, w Nm na kilogram masy ciała: 2,92–3,45 przy średnio zgiętym kolanie i 2,50–3,06 przy mocno zgiętym
+(95% przedziały ufności, metaanaliza 411 badań [S21]). Bierzemy ok. 3 Nm/kg na nogę, czyli 0,3 ciężaru ciała na metr. Praca nie mówi wprost, że to jedna noga, ale odrzuca pomiary obu naraz.
+Tempo męczenia uda to nasze założenie: takie samo jak dla palców.
+
 ## 4. Technika, którą model powinien nagradzać
 
 🟢 Przegląd zasad ruchu we wspinaczce [M26]:
@@ -94,6 +98,7 @@ Czasu powrotu W′ dla palców · siły na typowych chwytach z siłowni (klama, 
 [M18]: https://pmc.ncbi.nlm.nih.gov/articles/PMC5841679/
 [V26]: https://pmc.ncbi.nlm.nih.gov/articles/PMC13509331/
 [M26]: https://www.mdpi.com/2411-5142/11/1/103
+[S21]: https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2021.767941/full
 
 - [B14] Baláš i in. 2014, obciążenie stóp a nachylenie ściany
 - [E25] Eur J Appl Physiol 2025, siły i mięśnie przy trzech nachyleniach, 14 osób
@@ -102,5 +107,6 @@ Czasu powrotu W′ dla palców · siły na typowych chwytach z siłowni (klama, 
 - [M18] 2018, magnezja a podciąganie (z przeglądem badań tarcia)
 - [V26] kinematyka palców w czterech chwytach
 - [M26] Biomechanical Principles and Techniques: A Systematization for Sport Climbing
+- [S21] Šarabon, Kozinc i Perman 2021, normy siły prostowania i zginania kolana
 - Ze streszczeń: Noé, Quaine i Martin 2001 (Gait & Posture 13, 86–94), Quaine i Martin 1999, Amca i in. 2012,
   Skiba i in. 2015, [Young i in. 2024](https://doi.org/10.1242/jeb.246943)

@@ -15,11 +15,56 @@ namespace ClimbingSim.Core.Tests
 
         static VirtualPlayerReport[] easy, bold;
 
+        /// <summary>What the body does on the way. The knee is the loaded one (median), the feet count up to the gap.</summary>
+        sealed class Watched
+        {
+            const float Low = 3f, Gap = 7f;
+            readonly Queue<SkeletonPose> film = new Queue<SkeletonPose>();
+            readonly List<float> knees = new List<float>(), lowKnees = new List<float>();
+            public VirtualPlayerReport Report;
+            public float Jump, Hands = 1f, Feet = 1f;
+            public string JumpAt;
+            public float Knee => Median(knees);
+            public float LowKnee => Median(lowKnees);
+
+            static float Median(List<float> angles) => angles.OrderBy(angle => angle).ElementAt(angles.Count / 2);
+
+            public Watched Climb(BoardLayout way, PlayerStyle player)
+            {
+                Report = VirtualPlayer.Climb(way, player, watch: Look);
+                return this;
+            }
+
+            void Look(ClimberSimulation sim)
+            {
+                var now = new SkeletonPose();
+                now.CopyFrom(sim.Pose);
+                film.Enqueue(now);
+                SkeletonPose last = film.Count > 3 ? film.Dequeue() : film.Peek();
+                for (int i = 0; i < 4; i++)
+                {
+                    float carried = Mathf.Max(Vector3.Distance(now.Root[i], last.Root[i]), Vector3.Distance(now.Tip[i], last.Tip[i]));
+                    float jump = Vector3.Distance(now.Middle[i], last.Middle[i]) - carried;
+                    if (jump > Jump) (Jump, JumpAt) = (jump, $"{(Limb)i} at {sim.Hips.y:F1} m");
+                }
+                Hands = Mathf.Min(Hands, Mathf.Min(sim.Energy(Limb.LeftHand), sim.Energy(Limb.RightHand)));
+                if (sim.Hips.y > Gap) return;
+                int leg = sim.Force(Limb.LeftFoot).magnitude > sim.Force(Limb.RightFoot).magnitude ? 2 : 3;
+                float angle = Vector3.Angle(now.Root[leg] - now.Middle[leg], now.End[leg] - now.Middle[leg]);
+                knees.Add(angle);
+                if (sim.Hips.y < Low) lowKnees.Add(angle);
+                Feet = Mathf.Min(Feet, Mathf.Min(sim.Energy(Limb.LeftFoot), sim.Energy(Limb.RightFoot)));
+            }
+        }
+
+        static Watched[] watched;
+
         [OneTimeSetUp]
         public void ClimbBothWaysOnce()
         {
-            VirtualPlayerReport[] all = new[] { Easy, Bold }.SelectMany(way => Some, (way, person) => (way, person)).ToArray().AsParallel().AsOrdered()
-                .Select(climb => VirtualPlayer.Climb(climb.way, PlayerStyle.People[climb.person])).ToArray();
+            watched = new[] { Easy, Bold }.SelectMany(way => Some, (way, person) => (way, person)).ToArray().AsParallel().AsOrdered()
+                .Select(climb => new Watched().Climb(climb.way, PlayerStyle.People[climb.person])).ToArray();
+            VirtualPlayerReport[] all = watched.Select(climb => climb.Report).ToArray();
             easy = all.Take(Some.Length).ToArray();
             bold = all.Skip(Some.Length).ToArray();
         }
@@ -71,16 +116,50 @@ namespace ClimbingSim.Core.Tests
         }
 
         /// <summary>
-        /// People who mix the order of limbs take the lower one of two single holds first. The other way round the arms get much more tired or the body falls.
-        /// Some orders are simply wrong here, for example a foot above the own hand. These three are not.
+        /// A player who does not know the way moves the limbs in any order. With footholds that were too high half of these fell 3 m up.
+        /// They take the lower one of two single holds first. The other way round the arms get much more tired.
         /// </summary>
-        [TestCase(7), TestCase(8), TestCase(9)]
-        public void MixedOrderStillGoesFromHoldToHold(int seed)
+        [Test]
+        public void AnyOrderOfLimbsGetsOverTheStart()
         {
-            BoardLayout start = new BoardLayout("test", "", 0f, Easy.Holds, Easy.Moves.Take(28).ToList());
-            VirtualPlayerReport report = VirtualPlayer.Climb(start, PlayerStyle.People[0].With(style => { style.Order = MoveOrder.Mixed; style.Seed = seed; }));
-            Assert.That(report.ReachedTop, Is.True, report.ToString());
-            Assert.That(report.MinEnergy, Is.GreaterThan(0.85f), report.ToString());
+            int start = Easy.Moves.ToList().FindIndex(move => move.IsJump) + 3;
+            var board = new BoardLayout("test", "", 0f, Easy.Holds, Easy.Moves.Take(start).ToList());
+            Watched[] climbs = Enumerable.Range(1, 8).AsParallel().AsOrdered()
+                .Select(seed => new Watched().Climb(board, PlayerStyle.People[0].With(style => { style.Order = MoveOrder.Mixed; style.Seed = seed; }))).ToArray();
+            foreach (Watched climb in climbs) TestContext.WriteLine($"{climb.Report} hands {climb.Hands:F2}");
+            Assert.That(climbs.Select(climb => climb.Report.ReachedTop), Is.All.True);
+            Assert.That(climbs.Select(climb => climb.Hands), Is.All.GreaterThan(0.63f));
+        }
+
+        /// <summary>One frame of a film is three steps. A knee that flips in a tenth of a second hardly shows in a single step.</summary>
+        [Test]
+        public void KneesAndElbowsDoNotFlip()
+        {
+            foreach (Watched climb in watched)
+                Assert.That(climb.Jump, Is.LessThan(0.08f), $"joint jump in {climb.JumpAt}");
+        }
+
+        /// <summary>A wrong foothold can leave the hips next to a foot. The knee has to go around quickly then, but it must not flip (it did, by 17 cm here).</summary>
+        [Test]
+        public void KneeGoesAroundEvenAfterMistakes()
+        {
+            Watched climb = new Watched().Climb(Easy, PlayerStyle.PeopleWithMistakes[1]);
+            TestContext.WriteLine($"{climb.Report} joint jump {climb.Jump:F2} m, {climb.JumpAt}");
+            Assert.That(climb.Report.ReachedTop, Is.True, climb.Report.ToString());
+            Assert.That(climb.Jump, Is.LessThan(0.15f), climb.JumpAt);
+        }
+
+        /// <summary>With high footholds both hands were at the waist of a standing body, so it walked like a spider on bent legs.</summary>
+        [Test]
+        public void LegsStandAtTheStart()
+        {
+            foreach (Watched climb in watched)
+            {
+                TestContext.WriteLine($"loaded knee {climb.LowKnee:F0} at the start, {climb.Knee:F0} up to the gap, energy of the feet {climb.Feet:F2}");
+                Assert.That(climb.LowKnee, Is.GreaterThan(130f), "77-93 with the first layout");
+                Assert.That(climb.Knee, Is.GreaterThan(105f));
+                Assert.That(climb.Feet, Is.GreaterThan(0.87f), "a crouch tires the thighs");
+            }
         }
 
         [Test]
@@ -92,7 +171,7 @@ namespace ClimbingSim.Core.Tests
             Assert.That(climb.Report.ReachedTop, Is.True, climb.ToString());
             Assert.That(climb.Damage, Is.Null);
             Assert.That(climb.BadJoint, Is.Null, climb.ToString());
-            Assert.That(climb.JointJump, Is.LessThan(0.06f), climb.ToString());
+            Assert.That(climb.JointJump, Is.LessThan(0.05f), climb.ToString());
             Assert.That(climb.ElbowToTorso, Is.GreaterThan(0.13f), "elbow inside the torso");
             Assert.That(climb.HandsCrossed, Is.False);
         }

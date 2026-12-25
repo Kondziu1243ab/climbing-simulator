@@ -49,7 +49,14 @@ namespace ClimbingSim.Core
             ClimberTuning tuning = body.Tuning;
             foreach (LimbData limb in body.Limbs)
             {
-                if (tuning.fatigue) limb.Energy = Fatigue.Step(limb.Energy, limb.Use * Fatigue.Strength(limb.Energy, tuning), dt, tuning);
+                if (tuning.fatigue)
+                {
+                    float use = limb.Use * Fatigue.Strength(limb.Energy, tuning);
+                    int i = (int)limb.Id;
+                    // The foothold or the thigh, whichever is closer to its limit.
+                    if (!limb.Id.IsHand()) use = Mathf.Max(use, Fatigue.KneeUse(limb.Force.magnitude, Vector3.Distance(body.Pose.Root[i], body.Pose.End[i]), tuning));
+                    limb.Energy = Fatigue.Step(limb.Energy, use, dt, tuning);
+                }
                 limb.Grip = tuning.gripTime > 0f ? Mathf.MoveTowards(limb.Grip, 1f, dt * (1f - tuning.gripStart) / tuning.gripTime) : 1f;
             }
             float over = Residual / tuning.residualTolerance;

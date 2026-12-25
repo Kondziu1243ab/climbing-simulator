@@ -179,6 +179,7 @@ Tempo jest nasze, do strojenia.
 
 ```
 u  = obciążenie / siła wypoczętego chwytu
+     dla nogi: większe z tego i  siła · ramię_kolana / 0,3      ramię = odległość kolana od linii biodro–kostka
 CF = 0,35    W = 6 s    REST = 1,4
 
 u > CF:  dE/dt = −(u − CF) / W
@@ -194,6 +195,7 @@ siła_zmęczonej_kończyny = CF + (1 − CF) · E
 | spokojne wiszenie na klamach | to samo w ok. 14 s |
 
 - **Siły wracają tak szybko, jak ubywają** (decyzja właściciela, 2026-12-24). U prawdziwych wspinaczy wracają coraz wolniej, ale w grze było to zdecydowanie za wolno.
+- **Zgięta noga męczy udo** także na najlepszym stopniu (2026-12-25, [C21](../concerns/2026-12-25-pajak-na-sprincie.md#c21-zgięte-nogi-nie-męczą)). Prosta odpoczywa.
 - Zmęczona ręka jest słabsza, ale nie bezsilna. Solver sam przerzuca ciężar na wypoczęte kończyny.
 - **Odpadnięcie ma jedną przyczynę: brak równowagi.** Zmęczenie, zły chwyt i zła pozycja działają tylko przez `cap`.
   Nie dopisujemy osobnych progów puszczania.

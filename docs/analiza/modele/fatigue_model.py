@@ -12,10 +12,13 @@ E = energia konczyny, 0..1
 
   cap_eff = cap * (CF + (1 - CF) * E)             zmeczona konczyna jest slabsza, ale nie bezsilna
 
+Noga ma dwie granice: chwyt stopnia i miesien uda. Liczy sie gorsza z nich (knee_use).
+
 W solverze sil zamiast cap uzywamy cap_eff. Dzieki temu zmeczona reka sama oddaje ciezar innym,
 a odpadniecie ma JEDNA przyczyne: brakuje rownowagi (residual), bo limity sil sa za male.
 """
 from dataclasses import dataclass
+from math import cos, radians, sqrt
 
 
 @dataclass(frozen=True)
@@ -39,6 +42,21 @@ def step(e, u, dt, p):
 
 def cap_scale(e, p):
     return p.cf + (1 - p.cf) * e
+
+
+BONE = (.42 + .43) / 2     # udo i golen: srednia, w metrach
+# Moment prostownikow kolana, jedna noga: 2,8-3,2 Nm/kg (Sarabon i in. 2021, metaanaliza 411 badan) = ok. 0,3 ciezaru ciala * m.
+KNEE = .3
+
+
+def knee_use(load, hip_to_ankle):
+    """Jaka czesc sily uda zabiera obciazenie nogi [ciezar ciala]. Ramie = odleglosc kolana od linii biodro-kostka."""
+    return load * sqrt(max(0.0, BONE ** 2 - (hip_to_ankle / 2) ** 2)) / KNEE
+
+
+def hip_to_ankle(angle):
+    """angle: kat w kolanie, 180 = noga prosta."""
+    return 2 * BONE * cos(radians((180 - angle) / 2))
 
 
 def time_to_empty(u, p):
@@ -80,7 +98,18 @@ def main():
     for u, what in ((0.0, "strzepywanie"), (0.17, "wiszenie na klamach w pionie"), (0.25, "slaby odpoczynek")):
         print(f"  obciazenie {u:.0%} ({what}): odpoczynek {time_to_recover(u, GAME):5.1f} s")
 
+    print("Noga niesie pol ciezaru ciala: ile sily uda to kosztuje i po ilu sekundach zabraknie rezerwy")
+    for a in (170, 150, 130, 110, 90, 70):
+        u = knee_use(.5, hip_to_ankle(a))
+        print(f"  kolano {a:3} stopni: {u:4.0%}, {time_to_empty(u, GAME):5.1f} s")
+
+    def bent(load, angle):
+        return knee_use(load, hip_to_ankle(angle))
+
     checks = {
+        "na prawie prostych nogach mozna stac bez konca, takze na jednej": bent(.5, 150) < GAME.cf and bent(1, 170) < GAME.cf,
+        "kucanie na dwoch nogach meczy": bent(.5, 90) > GAME.cf and bent(.5, 70) > bent(.5, 90),
+        "przysiad na jednej nodze to granica sily": .9 < bent(1, 90) < 1.1,
         "model REAL miesci sie w rozrzucie pomiarow Gilesa": ok_real,
         "wieksze obciazenie = krotszy czas": time_to_slip(.9, GAME) < time_to_slip(.6, GAME) < time_to_slip(.4, GAME),
         "ponizej progu mozna wisiec bez konca": time_to_slip(.34, GAME) == float("inf"),

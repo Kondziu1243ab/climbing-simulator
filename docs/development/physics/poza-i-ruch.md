@@ -58,8 +58,9 @@ i biodro sięgającej strony, do 10°.
   bo dwa równie dobre miejsca wygrywały na zmianę.
 - **Łokieć, którego nic nie popycha, opada wolniej,** 144° na sekundę (`Unpushed`). Pełną prędkość ma tylko wtedy, gdy ucieka przed ścianą
   albo tułowiem. Szybkie opadanie wyglądało jak szarpnięcie.
-- **Omijają** ścianę (5 cm, w szybkim ruchu na chwilę 3–4 cm), a łokieć i środek przedramienia także tułów i głowę (16 cm od osi).
+- **Omijają** ścianę (5 cm, w szybkim ruchu na chwilę 3–4 cm, a kolano nawet 1–2 cm), a łokieć i środek przedramienia także tułów i głowę (16 cm od osi).
 - **Prawie prosta kończyna** zatrzymuje się na 99,5% długości i jej kości trochę ustępują. Inaczej 1 mm ruchu przesuwa staw o 2 cm.
+- **Ściana może wypchnąć staw szybciej:** łokieć 3,3 raza, kolano tylko 1,5 raza, bo to długa dźwignia. Kolano pchane przez ścianę nie dodaje do tego własnego obrotu, inaczej przeskakuje na drugą stronę.
 - **Najmocniejsze zgięcie:** łokieć 35°, kolano 30°. Gdy chwyt jest jeszcze bliżej, odwraca się nadgarstek albo pięta.
 - **Nadgarstek zgina się najwyżej o ok. 65°** (`MaxWristBend`). Gdy dłoń jest tuż przy barku, łokieć leży z boku, więc dłoń przechyla się w jego stronę.
   Przedtem sterczała prosto w górę, a nadgarstek zginał się nawet o 131°.

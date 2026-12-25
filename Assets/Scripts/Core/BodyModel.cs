@@ -60,8 +60,8 @@ namespace ClimbingSim.Core
         const float JointSpeed = 360f, JointTime = 0.1f;
         /// <summary>A hold that slopes away from the wall by 20 degrees or more is held with the whole palm. A sine.</summary>
         public const float PalmSlope = 0.34f;
-        /// <summary>An elbow pushed by the wall may turn faster. One that nothing pushes sinks slowly, or it looks like a twitch.</summary>
-        const float PushedByWall = 3.3f, Unpushed = 0.4f;
+        /// <summary>A joint pushed by the wall may turn faster, a knee less so: it is a long lever. An elbow that nothing pushes sinks slowly, or it looks like a twitch.</summary>
+        const float PushedByWall = 3.3f, KneePushedByWall = 1.5f, Unpushed = 0.4f;
         /// <summary>How fast the hand gets ready for a hold that pushes another way (per second, 2 is the way from a jug to an undercling).</summary>
         public const float GripSpeed = 6f;
 
@@ -268,7 +268,8 @@ namespace ClimbingSim.Core
                 lowest = Cost(start = Bound(now));
                 // The wall comes closer than the elbow can get out of its way. For a moment it goes into its clearance.
                 pushed = now - start;
-                pushed -= Mathf.Clamp(pushed, -PushedByWall * swing, PushedByWall * swing);
+                float push = (elbow ? PushedByWall : KneePushedByWall) * swing;
+                pushed -= Mathf.Clamp(pushed, -push, push);
             }
             else
             {
@@ -296,6 +297,8 @@ namespace ClimbingSim.Core
             float before = Cost(wanted - step), after = Cost(wanted + step), bend = before - 2f * lowest + after;
             if (bend > 1e-6f) wanted = Bound(wanted + Mathf.Clamp(0.5f * step * (before - after) / bend, -step, step));
 
+            // The wall already moves the knee. With its own turn on top of that it would flip over in a tenth of a second.
+            if (!elbow && pushed != 0f) swing = 0f;
             if (elbow && swing < Mathf.PI && ArmClearance(center + At(start) * height, end) >= BodyModel.TorsoClearance) swing *= Unpushed;
             return center + At(start + pushed + Mathf.Clamp((wanted - start) * (1f - Mathf.Exp(-dt / JointTime)), -swing, swing)) * height;
         }

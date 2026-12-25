@@ -20,11 +20,29 @@ Nikt nie odpada „przez energię". Słabszy chwyt daje mniej siły, a gdy zabra
 
 `Quality` mówi tylko o kącie chwytu i nie zależy od zmęczenia. Inaczej zmęczona ręka wyglądałaby w sygnałach jak źle ustawiona.
 
-**Liczby** są w `ClimberTuning`: `criticalLoad` 0,35, `reserve` 6 s, `recovery` 1,4. `fatigue = false` wyłącza całość i daje te same przejścia co przed zmęczeniem,
+**Liczby** są w `ClimberTuning`: `criticalLoad` 0,35, `reserve` 6 s, `recovery` 1,4, `kneeStrength` 0,3. `fatigue = false` wyłącza całość i daje te same przejścia co przed zmęczeniem,
 co do bitu.
 
 **Siły wracają tak szybko, jak ubywają** (decyzja właściciela z 2026-12-24). Dłonie na klamach (ok. 17% siły) odzyskują 0,04 energii na sekundę, czyli tyle,
 ile zabiera chwyt obciążony w 60%. Kto wspinał się trudno przez 9 s, odpoczywa ok. 8 s. Test: `JugsGiveBackAsFastAsHardHoldsTake`.
+
+## Zgięta noga
+
+Noga ma dwie granice: siłę stopnia i siłę **uda**. Do zmęczenia liczy się ta, której jest bliżej do końca (`Fatigue.KneeUse`).
+
+- **Wysiłek uda** = siła nogi × odległość kolana od linii biodro–kostka, podzielone przez `kneeStrength` (0,3 ciężaru ciała na metr). Prosta noga stoi na kościach i odpoczywa.
+- **Skąd 0,3:** największy moment w kolanie jednej nogi to 2,8–3,2 Nm na kilogram ([Šarabon i in. 2021](../../analiza/03-biomechanika.md#źródła)).
+
+| Noga niesie pół ciężaru ciała, kolano | Część siły uda | Po ilu sekundach kończy się zapas |
+|---|---|---|
+| 170° / 150° / 130° | 6% / 18% / 30% | nigdy |
+| 110° | 41% | 107 |
+| 90° | 50% | 40 |
+| 70° | 58% | 26 |
+
+- **Działa tylko na energię.** Zmęczona noga ma słabszy chwyt i oddaje ciężar rękom, jak każda kończyna. Wykorzystanie i drżenie dalej liczą się od stopnia.
+- **W przysiadzie pod niskimi klamami** nogi mają po 10 s 0,76, a po 30 s 0,48. Na prawie prostych (168°) zawsze 1,00.
+- Test: `BentLegCostsAsInPython`, `CrouchTiresTheLegs`.
 
 ## Co męczy
 

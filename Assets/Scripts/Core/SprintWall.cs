@@ -16,12 +16,12 @@ namespace ClimbingSim.Core
         {
             var route = new Route();
             // Start: almost straight, to find the rhythm.
-            Line(route, 0.5f, 0.05f, 0.05f, 0f, -0.05f, -0.1f, -0.2f, -0.25f, -0.2f, -0.1f, 0f);
+            Line(route, 0.36f, 0.05f, 0.05f, 0.05f, 0f, 0f, -0.05f, -0.1f, -0.15f, -0.2f, -0.25f, -0.2f, -0.15f, -0.1f, 0f);
             // The gap. Both hands and both feet get ready for it on a row of jugs.
             route.Row(HoldKind.Jug, 0.4f);
             route.Gap(HoldKind.Jug, 0.9f);
             // Swing: the whole body goes to the right and to the left.
-            Line(route, 0.5f, 0.1f, 0.2f, 0.3f, 0.35f, 0.3f, 0.2f, 0.1f, -0.05f, -0.15f, -0.2f, -0.15f, -0.05f);
+            Line(route, 0.375f, 0.05f, 0.1f, 0.2f, 0.25f, 0.3f, 0.35f, 0.3f, 0.25f, 0.2f, 0.1f, 0f, -0.1f, -0.15f, -0.2f, -0.15f, -0.05f);
             route.Row(HoldKind.Jug, 0.4f, 0.05f);
             // The bend costs time, the jumps cost strength and end in a fall when something goes wrong.
             route.Fork(
@@ -35,11 +35,11 @@ namespace ClimbingSim.Core
                 {
                     route.Gap(HoldKind.Jug, 0.9f, 0.35f);
                     route.Gap(HoldKind.Jug, 0.9f);
-                    Line(route, 0.6f, 0.3f, 0.3f, 0.2f, 0.15f);
+                    Line(route, 0.4f, 0.3f, 0.3f, 0.25f, 0.2f, 0.2f, 0.15f);
                 });
             route.Row(HoldKind.Jug, 0.4f);
             // Finish: a gentle line to the row under the button.
-            Line(route, 0.53f, 0.05f, 0.15f, 0.2f, 0.2f, 0.15f, 0.05f, 0f, -0.05f, -0.05f, 0f);
+            Line(route, 0.375f, 0.05f, 0.1f, 0.15f, 0.2f, 0.2f, 0.2f, 0.15f, 0.1f, 0.05f, 0f, 0f, -0.05f, -0.05f, 0f);
             route.Row(HoldKind.Jug, 0.4f);
             return route.Finish("Sprint", "Sprint", new Vector2(0f, Height));
         }

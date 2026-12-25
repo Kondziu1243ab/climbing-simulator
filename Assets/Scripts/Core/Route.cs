@@ -12,8 +12,11 @@ namespace ClimbingSim.Core
     public sealed class Route
     {
         const float FirstHands = 1.5f, HandsToFeet = 1.4f, ButtonRadius = 0.15f, FootHalfWidth = 0.2f;
-        /// <summary>Single holds: a foot steps up when it is left further than this below the next hand, always by one step (m).</summary>
-        const float FeetBelow = 1.3f, FootStep = 0.35f;
+        /// <summary>
+        /// Single holds: the foot that goes before a hand stands this far below its new hold (m). Higher feet keep the climber in a crouch,
+        /// because the hands would be at the waist of a body on straight legs. Lower ones do not reach.
+        /// </summary>
+        const float FeetBelow = 1.55f;
         /// <summary>Above a gap the feet are higher than usual. Lower ones could be reached from below, and nobody would have to jump.</summary>
         const float FeetAboveGap = 0.2f;
 
@@ -22,8 +25,8 @@ namespace ClimbingSim.Core
         readonly List<ClimbMove> moves = new List<ClimbMove>(), bold = new List<ClimbMove>();
         bool onEasy = true, onBold = true;
         /// <summary>Where the hands and the feet are now.</summary>
-        float center, leftHand, rightHand, feet;
-        bool rightFirst = true, rightFootFirst = true;
+        float center, leftHand, rightHand;
+        bool rightFirst = true;
         /// <summary>After single holds one hand is lower than the other one.</summary>
         bool uneven;
 
@@ -38,12 +41,9 @@ namespace ClimbingSim.Core
             HoldKind foot = HoldKind.Foothold)
         {
             if (shift != 0f && !uneven) rightFirst = shift > 0f;   // the side in the direction of travel goes first
-            // The body still hangs low then. With a foot next to the hip the knee would flip to the other side.
+            // The lower hand has a long way, and both feet come from far below.
             Rise(hand, foot, rise, shift, halfWidth, turn, uneven ? HandsToFeet + 0.1f : HandsToFeet);
-            // The lower hand has a long way, so it needs both feet high.
-            if (uneven && rightFirst) Climb(Limb.RightFoot, Limb.LeftFoot, Limb.RightHand, Limb.LeftHand);
-            else if (uneven) Climb(Limb.LeftFoot, Limb.RightFoot, Limb.LeftHand, Limb.RightHand);
-            else if (rightFirst) Climb(Limb.RightFoot, Limb.RightHand, Limb.LeftFoot, Limb.LeftHand);
+            if (rightFirst) Climb(Limb.RightFoot, Limb.RightHand, Limb.LeftFoot, Limb.LeftHand);
             else Climb(Limb.LeftFoot, Limb.LeftHand, Limb.RightFoot, Limb.RightHand);
             rightFirst = !rightFirst;
             uneven = false;
@@ -58,21 +58,18 @@ namespace ClimbingSim.Core
             rightFirst = !rightFirst;
         }
 
-        /// <summary>One hold for the next hand. The hands go in turns, and the feet follow on their own footholds.</summary>
+        /// <summary>
+        /// One hold for the next hand. The hands go in turns, and before each of them the foot of the same side steps up to its own foothold,
+        /// so one leg stands while the other one goes. Up to 0.38 m a hand: with more both feet have to go up first, and the climber crouches.
+        /// </summary>
         /// <param name="middle">Where the body goes, measured from the middle of the wall. The hold lies on the side of its hand, so the arms never cross.</param>
         public void One(HoldKind hand, float middle, float rise, float halfWidth = 0.2f, float turn = 0f, HoldKind foot = HoldKind.Foothold)
         {
             Hands += rise;
-            while (feet + FootStep <= Hands - FeetBelow + 1e-4f)
-            {
-                feet += FootStep;
-                // Under the body, which is already on its way to the new hold.
-                center = ((leftHand + rightHand) / 2f + middle) / 2f;
-                float side = rightFootFirst ? FootHalfWidth : -FootHalfWidth;
-                Place(foot, center + side, FreeHeight(feet, center + side));
-                Do(new ClimbMove(rightFootFirst ? Limb.RightFoot : Limb.LeftFoot, holds.Count - 1));
-                rightFootFirst = !rightFootFirst;
-            }
+            // Under the body, which is already on its way to the new hold.
+            float under = ((leftHand + rightHand) / 2f + middle) / 2f + (rightFirst ? FootHalfWidth : -FootHalfWidth);
+            Place(foot, under, FreeHeight(Hands - FeetBelow, under));
+            Do(new ClimbMove(rightFirst ? Limb.RightFoot : Limb.LeftFoot, holds.Count - 1));
             if (rightFirst) Place(hand, rightHand = middle + halfWidth, Hands, turn);
             else Place(hand, leftHand = middle - halfWidth, Hands, turn);
             Do(new ClimbMove(rightFirst ? Limb.RightHand : Limb.LeftHand, holds.Count - 1));
@@ -94,12 +91,12 @@ namespace ClimbingSim.Core
         /// <summary>Two ways from the same row to the same height, both with a single hold of the same hand at the end. Right after them belongs a row, where they meet.</summary>
         public void Fork(Action easyWay, Action boldWay)
         {
-            var (hands, middle, left, right, low, first, foot, wasUneven) = (Hands, center, leftHand, rightHand, feet, rightFirst, rightFootFirst, uneven);
+            var (hands, middle, left, right, first, wasUneven) = (Hands, center, leftHand, rightHand, rightFirst, uneven);
             onBold = false;
             easyWay();
             var end = (Mathf.Round(Hands * 100f), rightFirst, uneven);
             (onEasy, onBold) = (false, true);
-            (Hands, center, leftHand, rightHand, feet, rightFirst, rightFootFirst, uneven) = (hands, middle, left, right, low, first, foot, wasUneven);
+            (Hands, center, leftHand, rightHand, rightFirst, uneven) = (hands, middle, left, right, first, wasUneven);
             boldWay();
             onEasy = true;
             if (end != (Mathf.Round(Hands * 100f), rightFirst, uneven))
@@ -131,7 +128,7 @@ namespace ClimbingSim.Core
             float right = hand == HoldKind.Side ? 0f : -turn;
             Place(hand, leftHand = center - halfWidth, Hands, turn);
             Place(hand, rightHand = center + halfWidth, Hands, right);
-            feet = FreeHeight(Hands - handsToFeet, center - FootHalfWidth, center + FootHalfWidth);
+            float feet = FreeHeight(Hands - handsToFeet, center - FootHalfWidth, center + FootHalfWidth);
             Place(foot, center - FootHalfWidth, feet);
             Place(foot, center + FootHalfWidth, feet);
         }

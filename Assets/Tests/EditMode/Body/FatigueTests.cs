@@ -112,6 +112,25 @@ namespace ClimbingSim.Core.Tests
             Assert.That(sim.Wait(1f).Quality(Limb.LeftHand), Is.EqualTo(before).Within(0.05f));
         }
 
+        /// <summary>The same numbers as fatigue_model.py prints for half of the body on one leg.</summary>
+        [TestCase(170f, 0.06f), TestCase(150f, 0.18f), TestCase(130f, 0.30f), TestCase(90f, 0.50f), TestCase(70f, 0.58f)]
+        public void BentLegCostsAsInPython(float knee, float use)
+        {
+            float hipToAnkle = (BodyModel.Thigh + BodyModel.Shank) * Mathf.Sin(knee / 2f * Mathf.Deg2Rad);
+            Assert.That(Fatigue.KneeUse(0.5f, hipToAnkle, Game), Is.EqualTo(use).Within(0.006f));
+        }
+
+        /// <summary>Low jugs keep the body in a crouch. The footholds are the best ones, so only the thighs can get tired.</summary>
+        [Test]
+        public void CrouchTiresTheLegs()
+        {
+            ClimberSimulation sim = Create(Station(HoldKind.Jug, 0.25f, 0.8f), tuning: new ClimberTuning()).Wait(10f);
+            float knee = Vector3.Angle(sim.Pose.Root[2] - sim.Pose.Middle[2], sim.Pose.End[2] - sim.Pose.Middle[2]);
+            Assert.That(knee, Is.LessThan(110f), "not a crouch");
+            Assert.That(sim.Energy(Limb.LeftFoot), Is.LessThan(0.85f));
+            Assert.That(sim.Energy(Limb.LeftHand), Is.GreaterThan(0.99f), "the hands only keep the balance");
+        }
+
         [Test]
         public void StandingOnGoodHoldsRests()
         {

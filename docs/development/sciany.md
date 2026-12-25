@@ -39,7 +39,7 @@ Pomiary i lista rzeczy do poprawy: [wynik w planie 4.7](../plans/etap-4/4.7-dwie
 
 - **`Row`:** dwie ręce i dwie stopy. Podajesz chwyt, o ile wyżej, przesunięcie w bok, rozstaw, obrót i rodzaj stopnia.
 - **`FarRow`:** daleki sięg. Do rąk sięga się dopiero z wysokich stóp, więc najpierw idą obie.
-- **`One`:** jeden chwyt dla następnej ręki. Ręce idą na zmianę, a stopnie układają się same co 35 cm. Podajesz, gdzie ma być środek ciała, a chwyt ląduje po stronie swojej ręki.
+- **`One`:** jeden chwyt dla następnej ręki. Ręce idą na zmianę, a przed każdą wchodzi stopa tej samej strony na własny stopień. Najwyżej 38 cm na rękę. Podajesz, gdzie ma być środek ciała, a chwyt ląduje po stronie swojej ręki.
 - **`Gap`:** przerwa tylko na skok. Pod nią postaw rząd dobrych chwytów.
 - **`Fork`:** dwie drogi, łatwa i śmiała. Zaczynają się w tym samym rzędzie i kończą na tej samej wysokości, tą samą ręką. Za nimi postaw rząd, w którym się spotkają.
 - **`Finish`:** nazwa, tytuł dla gracza, przycisk i szerokość.
@@ -49,6 +49,7 @@ Stopnie same omijają niższe chwyty. Śmiałą drogę ma `BoardLayout.Bold`: ta
 
 **Pułapki przy pojedynczych chwytach:**
 
-- **Stopa najwyżej 1,3 m pod następnym chwytem** (`FeetBelow`). Przy 1,4 m ręka nie sięga i nikt nie przechodzi.
-- **Rząd po pojedynczych chwytach** zaczyna się od obu stóp, bo niższa dłoń ma daleko. Jego stopnie leżą 10 cm niżej, inaczej kolano mocniej przeskakuje obok biodra. Całkiem naprawi to dopiero [3.8](../plans/etap-3/3.8-plansze-trudne.md).
+- **Stopa staje 1,55 m pod następnym chwytem** (`FeetBelow`). Wyżej postać kuca jak pająk, bo na prostych nogach dłonie są już na wysokości pasa. Niżej (1,6 m) ręka nie sięga.
+- **Chwyty najwyżej co 38 cm** (40 na krótkim odcinku). Przy 50 cm przed każdą ręką muszą wejść obie stopy i znowu wychodzi kucak.
+- **Sprawdź kolano stojącej nogi,** nie tylko czy da się wejść. Mediana na równym odcinku powinna przekraczać 105°, a na starcie 130° (`LegsStandAtTheStart`).
 - **Drogi rozwidlenia mogą na siebie zachodzić.** Test `WallHasRoomForTheClimberAndItsButton` pokaże, które chwyty. Najprościej odsunąć jedną drogę w bok.

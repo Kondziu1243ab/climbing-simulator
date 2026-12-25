@@ -28,6 +28,8 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Biodra utykają nisko pod podchwytem ([2.3](../../plans/etap-2/2.3-p4-zegar.md)) | szukanie krokiem 12 cm nie widziało miejsca pół metra wyżej | kroki 25 i 50 cm | `BodyRisesUnderAnUpsideDownHold` |
 | Postać kuca pod dobrymi chwytami (2.7, C6) | model nie wiedział, że zgięta noga męczy | `legEffort` | `ClimberStandsOnStraightLegsUnderGoodHolds` |
 | Postać chodzi jak pająk: zgięta noga obok zgiętej ([2.13](../../plans/etap-2/2.13-nogi-wypychaja-cialo.md), C11) | z ręką w drodze zgięte nogi kosztowały 5 razy mniej, więc ciało zostawało w kucaku | ulga usunięta, `legEffort` 2, a wygoda znika już od 30% granicy | `LegsPushTheBodyUpBeforeAHandGrabs` |
+| Na Sprincie znowu pająk, choć na ścianie 25 m nie ([C20](../../concerns/2026-12-25-pajak-na-sprincie.md#c20-na-starcie-wchodzi-jak-pająk)) | układ, a nie fizyka: chwyty co 50 cm i stopnie 1,3 m pod nimi, więc dłonie na wysokości pasa | stopa 1,55 m pod chwytem, chwyty co 35–40 cm, najpierw stopa tej samej strony | `LegsStandAtTheStart` |
+| W kucaku można stać bez końca ([C21](../../concerns/2026-12-25-pajak-na-sprincie.md#c21-zgięte-nogi-nie-męczą)) | noga męczyła się tylko od słabego stopnia | liczy się też siła uda (`Fatigue.KneeUse`) | `CrouchTiresTheLegs`, `BentLegCostsAsInPython` |
 | Ręka z całym ciężarem mocno zgięta (2.7, C2) | nic to nie kosztowało | `armEffort` i przesunięcie nad pewną stopę | `BoardCanBeClimbedWithASecondInTheAir`* (P4) |
 | Dwa miejsca wygrywają na zmianę, ciało się waha (2.7) | próby startowały jedna z drugiej | każda startuje z sił planu | `HandToBlameStaysOnItsHold` |
 | Gracz bez przerw traci równowagę na bocznych (2.7, C10) | ciało szykowało się dopiero na czterech chwytach | gotowość liczy kończynę w drodze | `BodyGetsReadyWhileALimbIsOnItsWayToAHold` |
@@ -53,6 +55,7 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Dłoń tkwi w dolnej połowie szerokiego ściskacza (4.4, grupa 6) | zwisała jak z krawądki | bierze klocek od przodu, ułożona jak na oblaku | `HandClosesAroundTheBlockFromTheFront` |
 | Łokieć przeskakuje o pół metra (2.3, 2.7, C1) | kierunek szukany co krok od nowa, głowa nie była przeszkodą, ciało za blisko ściany | staw pamięta, gdzie był, omija głowę, ma miejsce | `ElbowsAndKneesDoNotJump` |
 | Łokieć wchodzi w tułów (2.3) | nic go nie omijało | 16 cm od osi tułowia | `TraverseKeepsElbowsOutOfTheTorsoAndEndsUnderTheLastHolds` |
+| Kolano przeskakuje na drugą stronę w 0,1 s ([C19](../../concerns/2026-12-25-pajak-na-sprincie.md#c19-noga-przeskakuje)) | ciało opada poniżej własnych stóp, ściana wypycha kolano, a jego własny obrót dodaje się do tego | stopnie niżej, a kolano pchane przez ścianę idzie wolniej i samo się nie obraca (`KneePushedByWall`) | `KneesAndElbowsDoNotFlip`, `KneeGoesAroundEvenAfterMistakes` |
 | Kolano podnoszonej nogi skacze (2.7) | stopa przechodziła przez biodro | omija je z boku | `LiftedFootGoesAroundTheHip` |
 | Drży ręka, która nic nie trzyma (2.7, C8) | nadgarstek prostował się w 10 skokach | płynne prostowanie, stała długość zwisu | `HangingLimbSwingsWithoutChangingItsLength`, `JointMovesSmoothlyWhenTheLimbStraightens` |
 | Tułów skręca się w złą stronę przy sięganiu (2.5) | błędny znak | obrót do sięgającej strony | `FarReachTurnsHipsAndShouldersTowardsTheWall` |
@@ -103,8 +106,9 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Suwaki i kod mówiły co innego (2.1) | scena miała własną kopię parametrów | parametry tylko w `ClimberTuning` |
 | Refaktor zmienił 5 z 52 przebiegów ([2.11](../../plans/etap-2/2.11-porzadki-w-kodzie.md)) | wynik zależał od ostatniej cyfry | wzorzec co do bitu przed każdym refaktorem |
 | Wirtualny gracz w Play Mode zaliczał same pudła ([4.6](../../plans/etap-4/4.6-lista-scian-i-wirtualny-gracz.md)) | oceniał ruch, zanim puszczenie przycisku doszło przez pad do gry | czeka, aż gra puści kończynę (`InputThatComesLateIsNotAMiss`) |
-| Wirtualny gracz mieszający kolejność spada na starcie Sprintu ([4.7](../../plans/etap-4/4.7-dwie-sciany-testowe.md#wynik-ściany-sprint-2026-12-25)) | sięgał najpierw do wyższego z dwóch chwytów | bierze najpierw niższy (`MixedOrderStillGoesFromHoldToHold`) |
-| Kolano przeskakuje o 24 cm, a test pokazuje 5 cm (4.7) | test mierzy jeden krok 10 ms i jednego gracza | **jeszcze nie naprawione,** plan 3.8. Mierz przez 3 kroki, czyli klatkę filmu, i na kilku graczach |
+| Wirtualny gracz mieszający kolejność spada na starcie Sprintu ([4.7](../../plans/etap-4/4.7-dwie-sciany-testowe.md#wynik-ściany-sprint-2026-12-25)) | sięgał najpierw do wyższego z dwóch chwytów | bierze najpierw niższy (`AnyOrderOfLimbsGetsOverTheStart`) |
+| Kolano przeskakuje o 24 cm, a test pokazuje 5 cm (4.7) | test mierzy jeden krok 10 ms i jednego gracza | mierz przez 3 kroki, czyli klatkę filmu, i na kilku graczach (`KneesAndElbowsDoNotFlip`) |
+| Test ściany prób odwracał wynik po każdej drobnej zmianie (C21) | sprawdzał jedno tempo na samej granicy upadku | dziesięć temp i łączny czas bez równowagi (`TrialWallTests`) |
 | Pomiar „kucak jest rzadki" był fałszywy (2.7, C6) | sprawdzony na sztucznej scenie | mierzymy na głównej ścianie |
 
 ## Sprawdzone i odrzucone
@@ -151,5 +155,9 @@ Nie próbuj ich ponownie bez nowego powodu:
 - **Mocniejsza kara za wygięty nadgarstek** (3.2, waga 40 albo bez marginesu 5°): stawy skaczą o 5,5 cm.
 - **Stopnie przesuwane w dół zamiast w górę,** gdy kolidują z chwytem (4.7): na start Sprintu wchodzi 1 z 12 losowych kolejności zamiast 6.
 - **Stopnie rzędu po pojedynczych chwytach niżej o 20–40 cm** (4.7): kolano dalej przeskakuje, a gracz nie sięga do następnego chwytu.
-- **Stopa 1,4 m pod następnym chwytem** (4.7): nikt nie przechodzi.
+- **Stopa 1,4 m pod następnym chwytem przy chwytach co 50 cm** (4.7): nikt nie przechodzi. Przy chwytach co 35–40 cm dobre jest 1,55 m, a 1,6 m już nie.
+- **Kara za biodra poniżej stóp** w planie bioder (C19): kolano skacze najwyżej o 9 cm zamiast 30, ale przerwę na Sprincie da się przejść bez skoku, a na stromym oblaku łokieć stoi przed klatką 11 s.
+  Włączona tylko ze stopą w powietrzu nic nie daje (skoki do 41 cm).
+- **Ściana, która pcha kolano jeszcze wolniej** (C19, `KneePushedByWall` 1 zamiast 1,5): kolano wchodzi 6–10 cm w ścianę. Przy 2 skacze o 15 cm zamiast 13.
+- **Stopa omijająca biodro także w trakcie stawiania** (C19): w kilku scenach lepiej, w siatce 60 trudnych póz prawie bez zmian.
 - **Blokowanie zbyt bliskiego chwytu** (etap 1): psuło ruch. Zamiast tego odwraca się nadgarstek.

@@ -27,7 +27,7 @@ gracz umie się mylić. **Kończyny się męczą** (3.1), a prowizoryczna ścian
 zmęczenie, granicę siły i to, że zaraz się odpadnie (3.2, poprawione po ocenie właściciela: łokcie, odpoczynek tak szybki jak męczenie, widać podniesioną rękę).
 **Postać odpada** (3.5): najpierw puszcza ta kończyna, która nie wytrzymała, chwilę później spada ciało, a gra podaje powód. Nagły błąd da się naprawić.
 **Postać skacze** (3.12): trzymasz A, celujesz, puszczasz. Pewny skok to ok. 1 m, kolor chwytów mówi przed nim, czy się uda, a cena w siłach rąk pilnuje, żeby samo skakanie nie wygrywało.
-**Pierwsza ściana testowa stoi** (4.7): [Sprint](plans/etap-4/4.7-dwie-sciany-testowe.md#wynik-ściany-sprint-2026-12-25), 25 m na dobrych chwytach, z przerwą na skok i rozwidleniem. Czeka na ocenę filmu.
+**Pierwsza ściana testowa stoi** (4.7): [Sprint](plans/etap-4/4.7-dwie-sciany-testowe.md#wynik-ściany-sprint-2026-12-25), 25 m na dobrych chwytach, z przerwą na skok i rozwidleniem. Po pierwszej ocenie właściciela ([C19–C21](concerns/2026-12-25-pajak-na-sprincie.md)) ma nowy układ: postać stoi na prostszych nogach, kolano nie przeskakuje, a zgięte nogi męczą. Czeka na ocenę nowego filmu.
 **Następne:** ragdoll przy upadku ([3.6](plans/etap-3/3.6-ragdoll.md)), potem lina i powrót na ścianę (3.7).
 
 **Ścianki:** [opisy typów i szkice trzech ścian](climbing-wall-types/propozycja-scian.md) są gotowe jako materiał do 4.7 i 4.8. Pierwsza ściana to Sprint (szybka wspinaczka).

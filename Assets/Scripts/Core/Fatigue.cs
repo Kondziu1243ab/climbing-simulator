@@ -17,6 +17,17 @@ namespace ClimbingSim.Core
             return Mathf.Clamp01(energy + rate / tuning.reserve * dt);
         }
 
+        /// <summary>
+        /// What a bent leg takes from the strength of its thigh, whatever it stands on. The further the knee is from the line between
+        /// the hip and the ankle, the longer the lever. A straight leg rests on its bones, a crouch burns.
+        /// </summary>
+        /// <param name="load">Force of the leg (BW).</param>
+        public static float KneeUse(float load, float hipToAnkle, ClimberTuning tuning)
+        {
+            const float bone = (BodyModel.Thigh + BodyModel.Shank) / 2f;
+            return load * Mathf.Sqrt(Mathf.Max(0f, bone * bone - hipToAnkle * hipToAnkle / 4f)) / tuning.kneeStrength;
+        }
+
         /// <summary>Part of the strength that is left. An empty limb still holds the critical load, so there is always a way back.</summary>
         public static float Strength(float energy, ClimberTuning tuning) =>
             tuning.fatigue ? tuning.criticalLoad + (1f - tuning.criticalLoad) * energy : 1f;

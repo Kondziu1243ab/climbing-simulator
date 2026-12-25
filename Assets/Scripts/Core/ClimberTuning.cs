@@ -65,6 +65,8 @@ namespace ClimbingSim.Core
         /// <summary>How much faster the reserve comes back than it goes away, the same distance from the critical load.
         /// With this number a hand rests on jugs as long as it got tired on slopers.</summary>
         public float recovery = 1.4f;
+        /// <summary>The largest moment of one knee (BW·m): 2.8-3.2 Nm/kg, Sarabon et al. 2021. Lower, and a crouch gets tiring sooner.</summary>
+        public float kneeStrength = 0.3f;
 
         // Jump. The formulas and the numbers come from jump_model.py.
         /// <summary>Speed (m/s) at which the muscles do not push any more. With 13 people jump as far as measured, with 10 a sure jump is one metre long.</summary>
