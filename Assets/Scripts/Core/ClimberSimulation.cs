@@ -98,6 +98,8 @@ namespace ClimbingSim.Core
         public float Quality(Limb limb) => body.Limbs[(int)limb].Quality;
         /// <summary>load / cap: how close this grip is to its limit right now.</summary>
         public float Use(Limb limb) => body.Limbs[(int)limb].Use;
+        /// <summary>How close the thigh of this leg is to its limit. The rest of Use is the foothold.</summary>
+        public float MuscleUse(Limb limb) => body.Limbs[(int)limb].MuscleUse;
         /// <summary>From 1 (rested) to 0 (empty). A tired limb is weaker, so its Use grows under the same load.</summary>
         public float Energy(Limb limb) => body.Limbs[(int)limb].Energy;
         /// <summary>For tests and films that begin with a tired climber.</summary>

@@ -9,7 +9,15 @@ namespace ClimbingSim.Core
         public Vector3 Position;
         public Vector3 Direction;   // direction in which the hold pushes back
         public float Friction;
+        /// <summary>What the hold gives. The load is shared in proportion to it.</summary>
         public float Capacity;
+        /// <summary>
+        /// What the muscles give, or 0 when they do not matter. It is only a limit and does not change the sharing: legs carry the body
+        /// also in a crouch, as long as they can. As a hint it would send the weight to the arms and make a crouch cheap.
+        /// </summary>
+        public float Muscle;
+
+        public readonly float Limit => Muscle > 0f ? Mathf.Min(Capacity, Muscle) : Capacity;
     }
 
     /// <summary>
@@ -81,7 +89,7 @@ namespace ClimbingSim.Core
                         int a = 3 * i;
                         for (int j = a; j < a + 3; j++)
                             xNext[j] = y[j] - step * (weight[i] * y[j] + grad[j]);
-                        Project(a, contacts[i].Friction, contacts[i].Capacity);
+                        Project(a, contacts[i].Friction, contacts[i].Limit);
                         for (int j = a; j < a + 3; j++)
                         {
                             y[j] = xNext[j] + momentum * (xNext[j] - x[j]);

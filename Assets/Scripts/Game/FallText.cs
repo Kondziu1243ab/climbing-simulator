@@ -17,6 +17,7 @@ namespace ClimbingSim.Game
         static string Why(FallReason reason) => reason switch
         {
             FallReason.BadAngle => "chwyt trzyma w inną stronę",
+            FallReason.Bent => "zgięte nogi i ręce nie uniosły ciała",
             FallReason.Tired => "zabrakło sił",
             FallReason.BadFeet => "stopy nie miały oparcia",
             FallReason.TooFast => "ruchy były za szybkie",

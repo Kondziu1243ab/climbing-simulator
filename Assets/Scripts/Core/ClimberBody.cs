@@ -28,6 +28,8 @@ namespace ClimbingSim.Core
         // Result of the last force solution.
         public Vector3 Force;
         public float Quality, Use;
+        /// <summary>The same for the thigh of a leg alone. Use is the larger of the two links. 0 for hands.</summary>
+        public float MuscleUse;
         /// <summary>How close the force is to the edge of friction. At 1 the limb is about to slip.</summary>
         public float Slip;
 
@@ -180,14 +182,32 @@ namespace ClimbingSim.Core
         /// <summary>What this limb, as tired as it is, would get from its hold with the shoulder or the hip joint in this place.</summary>
         public Contact ContactOf(LimbData limb, Vector3 root) => ContactOf(limb, limb.Hold, root);
 
+        /// <summary>
+        /// A leg gives as much as the weaker of its two links: the foothold, or the thigh that keeps it bent. Both get tired.
+        /// An arm has no such limit: the grip gives in first, and with the limit all holds were equally hard.
+        /// </summary>
         public Contact ContactOf(LimbData limb, int hold, Vector3 root)
+        {
+            Contact contact = GripOf(limb, hold, root);
+            float strength = Fatigue.Strength(limb.Energy, Tuning);
+            contact.Capacity *= strength;
+            if (!limb.Id.IsHand() && Tuning.fatigue) contact.Muscle = MuscleLimit(limb, contact.Position, root) * strength;
+            return contact;
+        }
+
+        /// <summary>What the hold alone gives to a rested limb.</summary>
+        public Contact GripOf(LimbData limb, int hold, Vector3 root)
         {
             HoldData h = Holds[hold];
             Vector3 point = GripPoint(limb, hold), axis = point - root;
             Vector3 direction = h.DirectionFor(limb.Id);
             float q = GripQuality.Evaluate(direction, h.Friction, limb.Id.IsHand() ? axis : -axis);
-            return new Contact { Position = point, Direction = direction, Friction = h.Friction, Capacity = h.Capacity(limb.Id) * q * Fatigue.Strength(limb.Energy, Tuning) };
+            return new Contact { Position = point, Direction = direction, Friction = h.Friction, Capacity = h.Capacity(limb.Id) * q };
         }
+
+        /// <summary>What the thigh of a rested leg gives with the foot here. The ankle keeps its place next to the tip.</summary>
+        public float MuscleLimit(LimbData leg, Vector3 tip, Vector3 root) =>
+            Fatigue.MuscleLimit(Vector3.Distance(root, tip + Pose.End[(int)leg.Id] - Pose.Tip[(int)leg.Id]), Tuning);
 
         /// <summary>Moves the hips until every planted limb reaches its hold.</summary>
         public Vector3 ClampToReach(Vector3 hips) => ClampToReach(hips, PlantedMask);

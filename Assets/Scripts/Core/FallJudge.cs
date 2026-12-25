@@ -6,11 +6,11 @@ namespace ClimbingSim.Core
     public enum ClimberPhase { Holding, Slipping, Falling }
 
     /// <summary>
-    /// What was wrong. All but the last three can be taken away one by one to see whether the body would have held.
+    /// What was wrong. Bent: the grips would do, but not the muscles of the bent limbs. All but the last three can be taken away one by one to see whether the body would have held.
     /// OffBalance: the same holds would do with the body in another place. WeakHolds: nothing would help. NoHold: no hand was on the wall.
     /// ShortJump: the hands did not get to the holds.
     /// </summary>
-    public enum FallReason { BadAngle, Tired, BadFeet, TooFast, OffBalance, WeakHolds, NoHold, ShortJump }
+    public enum FallReason { BadAngle, Bent, Tired, BadFeet, TooFast, OffBalance, WeakHolds, NoHold, ShortJump }
 
     /// <summary>Which limb did not hold, and why.</summary>
     public readonly struct FallReport
@@ -51,7 +51,7 @@ namespace ClimbingSim.Core
         const float Guilty = 0.5f;
         /// <summary>Troubles this close to each other explain the fall equally well. Then the first one in FallReason wins.</summary>
         const float Equal = 0.1f;
-        const int Troubles = 5;
+        const int Troubles = 6;
 
         readonly ClimberBody body;
         readonly LimbControl limbs;

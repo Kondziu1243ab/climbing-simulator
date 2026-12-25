@@ -57,6 +57,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `play.sh RecordRun Jumps 210` | sześć skoków z opisem i cała ściana prób bez skrótów i ze skrótami |
 | `play.sh RecordRun Sprint 230` | ściana Sprint łukiem, potem samo rozwidlenie skokami |
 | `run.sh Scenes Picture` | obraz całej otwartej ściany z przodu |
+| `play.sh RecordRun Technique 330` | ta sama ściana trzy razy: dobra technika, pająk i pająk, który się poprawia |
 | `play.sh RecordRun Shortcuts` | bieg na otwartej ścianie z graczem, który skacze z głową |
 | `play.sh RecordRun Lab` | plansze jednej grupy chwytów w Play Mode: film, arkusz klatek i zdjęcie do każdej karty. Grupę ustawia `Group` w skrypcie |
 | `python Tools/dev/hold_cards.py 2026-12-23` | wpisuje do kart wyniki prób z ostatniego `test.sh Holds`, z podaną datą |

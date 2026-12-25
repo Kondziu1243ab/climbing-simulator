@@ -56,9 +56,12 @@ namespace ClimbingSim.Core.Tests
             PlayerStyle[] hasty = new[] { 0, 3, 4, 5, 6 }.Select(person => PlayerStyle.People[person].With(style => style.Order = MoveOrder.HandsFirst)).ToArray();
             VirtualPlayerReport[] falls = Climb(WithoutRest, hasty, new ClimberTuning()).Where(report => !report.ReachedTop).ToArray();
             Assert.That(falls.Length, Is.GreaterThanOrEqualTo(3), "of five");
-            Assert.That(falls.Select(report => report.FallMove), Is.All.InRange(SmoothFrom, SmoothTo));
+            // With the hands first the feet leave the smooth part one move later.
+            Assert.That(falls.Select(report => report.FallMove), Is.All.InRange(SmoothFrom, SmoothTo + 1));
 
-            float fresh = SecondsOutOfBalance(hasty, new ClimberTuning { canFall = false }), firm = SecondsOutOfBalance(hasty, new ClimberTuning { canFall = false, gripStart = 1f });
+            // Tired thighs cost balance too, with any grip. Without them only the grip is different.
+            float fresh = SecondsOutOfBalance(hasty, new ClimberTuning { canFall = false, kneeStrength = 1000f }),
+                firm = SecondsOutOfBalance(hasty, new ClimberTuning { canFall = false, kneeStrength = 1000f, gripStart = 1f });
             TestContext.WriteLine($"{falls.Length} falls, out of balance {fresh:F1} s, with grips that are firm at once {firm:F1} s");
             Assert.That(fresh, Is.GreaterThan(firm * 1.2f));
         }

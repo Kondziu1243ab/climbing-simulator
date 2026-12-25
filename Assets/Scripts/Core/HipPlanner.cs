@@ -32,6 +32,8 @@ namespace ClimbingSim.Core
         readonly EffortSolver[] without = { new EffortSolver(), new EffortSolver(), new EffortSolver(), new EffortSolver() };
         readonly Contact[] contacts = new Contact[4], next = new Contact[4], rest = new Contact[3];
         readonly float[] bends = new float[4];
+        /// <summary>How much the thigh of each leg counts, from 0 (rested) to 1 (half of the strength is gone).</summary>
+        readonly float[] burning = new float[4];
         bool withoutIsWarm;
         int step;
 
@@ -117,6 +119,7 @@ namespace ClimbingSim.Core
                     bends[count] = strain * tuning.armEffort * Mathf.Max(0f, straight - distance * distance);
                 }
                 else bends[count] = legEffort * Mathf.Max(0f, straight - square);
+                burning[count] = Mathf.Clamp01((1f - limb.Energy) * 2f);
                 contacts[count++] = next[soon - 1];
             }
             if (count == 0) return cost;
@@ -132,6 +135,8 @@ namespace ClimbingSim.Core
             for (int c = 0; c < count; c++)
             {
                 float load = probe.Forces[c].magnitude, use = load / contacts[c].Capacity;
+                // Rested thighs do not matter here, or the body would spare them and hang on its hands. Tired ones have to get straight to rest.
+                if (contacts[c].Muscle > 0f) use = Mathf.Max(use, burning[c] * load / contacts[c].Muscle);
                 effort += use * use + load * load * bends[c];
             }
             cost += tuning.hipAssist * (effort + tuning.residualWeight * Mathf.Max(0f, residual - ProbeNoise));

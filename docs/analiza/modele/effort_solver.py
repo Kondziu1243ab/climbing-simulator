@@ -9,10 +9,13 @@ f_i to sila, ktora chwyt dziala na wspinacza.
 
 min  sum_i (|f_i| / cap_i)^2
 przy sum f_i = (0,1,0) - d,   sum (p_i - com) x f_i = 0,
-     f_i w stozku (os g_i, tarcie mu_i),   |f_i| <= cap_i
+     f_i w stozku (os g_i, tarcie mu_i),   |f_i| <= min(cap_i, miesien_i)
 
 cap_i = ile sily ten chwyt pozwala przeniesc tej konczynie. Stopnie maja wieksze cap niz
         chwyty rak, wiec solver sam woli nogi, a slaby lub zmeczony chwyt sam odciaza.
+miesien_i = ile da miesien zgietej konczyny (fatigue_model.py). To TYLKO granica i nie zmienia podzialu sil:
+        w kucaku nogi dalej niosa cialo, dopoki moga. Gdyby byl waga jak cap, cialo samo uciekloby
+        na rece i kucanie nic by nie kosztowalo (sprawdzone 2026-12-25).
 g_i   = kierunek, w ktorym chwyt "oddaje" sile
 d     = male zaburzenie (domyslnie 0)
 
@@ -44,6 +47,7 @@ class Contact:
     g: tuple
     mu: float
     cap: float
+    muscle: float = float("inf")
 
 
 def project(f, g, mu, cap):
@@ -82,7 +86,7 @@ def solve(contacts, com, push=(0, 0, 0)):
         y, t = x, 1.0
         for _ in range(INNER):
             z = y - step * (H @ y - q)
-            xn = np.concatenate([project(z[3 * i:3 * i + 3], dirs[i], c.mu, c.cap)
+            xn = np.concatenate([project(z[3 * i:3 * i + 3], dirs[i], c.mu, min(c.cap, c.muscle))
                                  for i, c in enumerate(contacts)])
             tn = (1 + np.sqrt(1 + 4 * t * t)) / 2
             y = xn + (t - 1) / tn * (xn - x)
@@ -123,7 +127,7 @@ def overhang(contacts, com, deg):
     """Pochyla sciane w strone gracza (przewieszenie) o deg stopni."""
     a = np.radians(deg)
     R = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
-    return [Contact(c.name, c.limb, tuple(R @ np.array(c.p)), tuple(R @ np.array(c.g)), c.mu, c.cap)
+    return [Contact(c.name, c.limb, tuple(R @ np.array(c.p)), tuple(R @ np.array(c.g)), c.mu, c.cap, c.muscle)
             for c in contacts], R @ com
 
 
@@ -131,6 +135,16 @@ def hand_share(deg):
     """Jaka czesc ciezaru (sily pionowej) niosa rece na krawadkach, przy dobrych stopniach."""
     f, _ = solve(*overhang(make(HOLDS["Edge"], HOLDS["Edge"]), np.array([0, 1.0, .30]), deg))
     return float(f[0, 1] + f[1, 1])
+
+
+def with_legs(muscle, hand=HOLDS["Jug"]):
+    """Dwie rece i dwie stopy, a kazda noga da najwyzej tyle. Zwraca (rece, nogi, residual)."""
+    cs = make(hand, hand)
+    for c in cs[2:]:
+        c.muscle = muscle
+    f, res = solve(cs, np.array([0, 1.0, .25]))
+    size = np.linalg.norm(f, axis=1)
+    return float(size[:2].sum()), float(size[2:].sum()), res
 
 
 def main():
@@ -172,7 +186,12 @@ if __name__ == "__main__":
     def hands(k):
         return total(k, "LH", "RH")
 
+    free, strong, tired = with_legs(float("inf")), with_legs(.75), with_legs(.2)
+    weak_hold = ((0, 1, -0.2), 0.45, 0.25)
     checks = {
+        "miesien, ktoremu nie brakuje sily, nie zmienia podzialu": np.allclose(free, strong, atol=1e-3),
+        "zmeczone uda oddaja ciezar rekom, a cialo dalej sie trzyma": tired[1] < .41 and tired[0] > free[0] + .2 and tired[2] < .01,
+        "zmeczone uda i slabe chwyty = brak rownowagi": with_legs(.2, weak_hold)[2] > .08 > with_legs(.75, weak_hold)[2],
         "nogi niosa wiecej niz rece (A)": total("A", "LF", "RF") > hands("A"),
         "odsuniete biodra mecza rece (B > A)": hands("B") > 1.2 * hands("A"),
         "biodra nad noga odciazaja rece (E < D)": hands("E") < hands("D"),

@@ -6,7 +6,8 @@ Uwagi właściciela po obejrzeniu filmu ze ściany Sprint (`sprint.mp4`, plan [4
 |---|---|---|---|
 | [C19](#c19-noga-przeskakuje) | Noga przeskakuje w ułamku sekundy | bez błędów naprawione, przy błędach dwa razy łagodniejsze. Czeka na ocenę | 3.8 |
 | [C20](#c20-na-starcie-wchodzi-jak-pająk) | Na starcie wchodzi jak pająk, na mocno zgiętych nogach | naprawione, czeka na ocenę | 4.7 |
-| [C21](#c21-zgięte-nogi-nie-męczą) | Zgięte nogi powinny męczyć, a zmęczenia nie widać | naprawione, czeka na ocenę | 3.8 |
+| [C21](#c21-zgięte-nogi-nie-męczą) | Zgięte nogi powinny męczyć, a zmęczenia nie widać | naprawione, ale za słabo: dokończone w C22 | 3.13 |
+| [C22](#c22-pająk-ma-kosztować) | Pająk jest dozwolony, ale ma kosztować siły nóg | naprawione, czeka na ocenę filmu | 3.13 |
 
 **Wspólna przyczyna C19 i C20: źle ułożone stopnie, a nie sama postać.** Chwyty były co 50 cm, więc przed każdym sięgnięciem obie stopy musiały wejść wysoko.
 Dłonie trzymały wtedy na wysokości pasa stojącej osoby i na prostych nogach nie było miejsca.
@@ -24,7 +25,7 @@ Trwa to ok. 0,1 s i przesuwa kolano nawet o 24–30 cm na klatkę filmu.
 | Największy skok stawu na klatkę filmu (30 ms) | przed | teraz |
 |---|---|---|
 | Kolano, gracze bez błędów | 24 cm | 7 cm |
-| Łokieć, gracze bez błędów | 13 cm | 6 cm |
+| Łokieć, gracze bez błędów | 13 cm | 6 cm (po [3.13](../plans/etap-3/3.13-koszt-techniki.md) 8 cm) |
 | Kolano, gracze, którzy źle stawiają stopy (nowy układ, przed drugą poprawką i po niej) | 24 cm | 13 cm |
 
 **Co zostaje:** kto sam postawi stopę na wysokości bioder i zawiśnie, temu kolano dalej obiega biodro szybko, choć już nie w jednej chwili. W najgorszych wymuszonych pozach to do 24 cm
@@ -58,3 +59,30 @@ im dalej kolano od linii biodro–kostka, tym dłuższe ramię i większy wysił
 Zmęczona noga słabnie i oddaje ciężar rękom, jak w życiu. Na starym układzie Sprintu nogi spadłyby na starcie do 0,80 i przez ok. 60% czasu byłyby zmęczone.
 Na nowym spadają tylko do 0,90, bo postać już nie kuca. Dlatego **na poprawionym filmie zmęczenia nóg prawie nie widać i tak ma być.**
 Szczegóły: [zmęczenie](../development/physics/zmeczenie.md#zgięta-noga).
+
+## C22. Pająk ma kosztować
+
+**Właściciel (2026-12-25):** wspinanie jak pająk nie jest niedopuszczalne. Zła technika jest pożądana, bo daje graczowi wybór, ale musi mieć koszt, przede wszystkim siły nóg.
+
+**Uwaga była słuszna, a poprawka z C21 za słaba.** Nogi pająka spadały nawet do 0,30, ale **nic z tego nie wynikało**. Na dobrym stopniu pusta noga dalej unosiła ciało z kucaka,
+więc pająk wchodził tak samo szybko i ani razu nie tracił równowagi.
+
+**Co zmieniliśmy** ([plan 3.13](../plans/etap-3/3.13-koszt-techniki.md), [research](../analiza/06-technika-wspinania.md)): zgięta noga niesie najwyżej tyle, ile uniesie udo, a zmęczone udo unosi mniej.
+Jej ciężar przejmują ręce, więc potem słabną i one. Gra nie rozpoznaje „pająka" i niczego nie zabrania.
+
+Ta sama ściana z krawądek, 20 m, te same chwyty dla rąk:
+
+| | Najsłabsza noga | Najsłabsza ręka | Koniec |
+|---|---|---|---|
+| Dobra technika | 0,82 | 0,99 | na górze |
+| Pająk, gdy udo nie jest granicą | 0,95 | 0,95 | na górze |
+| **Pająk teraz** | **0,17** | **0,54** | co drugi raz spada tuż przed końcem |
+| Pająk, który w połowie prostuje nogi | 0,26, potem rośnie do 0,61 | 0,82 | na górze |
+
+Na samych klamach pająk dalej jest **szybszy** (77 s zamiast 97 s) i kończy z połową siły nóg. To sprint: opłaca się na krótko i na dobrych chwytach.
+
+**Gdzie to widać:** nogi żółkną, potem drżą, a po upadku gra pisze, że zgięte nogi nie uniosły ciała. Ratunek jest taki jak w życiu: wyprostować nogi.
+
+**Klatki z filmu** co 7 s (u góry dobra technika, w środku pająk, na dole pająk, który w połowie prostuje nogi). Film to `Recordings/technika.mp4`, nagrywa go `bash Tools/dev/play.sh RecordRun Technique 330`.
+
+![Trzy techniki na tej samej ścianie](2026-12-25-pajak-na-sprincie/technika.png)

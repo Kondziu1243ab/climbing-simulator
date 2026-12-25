@@ -189,8 +189,9 @@ namespace ClimbingSim.Core
             {
                 if ((holding & 1 << (int)limb.Id) != 0)
                 {
-                    contacts[count] = body.ContactOf(limb, hips + BodyModel.Root(limb.Id));
-                    contacts[count++].Capacity *= limb.Grip * paid[(int)limb.Id] / Fatigue.Strength(limb.Energy, body.Tuning);
+                    // The muscles have their own limit in the jump: it falls with the speed of the body.
+                    contacts[count] = body.GripOf(limb, limb.Hold, hips + BodyModel.Root(limb.Id));
+                    contacts[count++].Capacity *= limb.Grip * paid[(int)limb.Id];
                 }
                 // A foot that has just left its hold still leans against the wall.
                 else if (!feet && !limb.Id.IsHand() && limb.State == LimbState.Planted) contacts[count++] = ClimberBody.WallAt(limb.Tip);

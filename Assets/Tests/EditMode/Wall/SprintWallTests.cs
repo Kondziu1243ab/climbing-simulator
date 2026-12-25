@@ -131,12 +131,12 @@ namespace ClimbingSim.Core.Tests
             Assert.That(climbs.Select(climb => climb.Hands), Is.All.GreaterThan(0.63f));
         }
 
-        /// <summary>One frame of a film is three steps. A knee that flips in a tenth of a second hardly shows in a single step.</summary>
+        /// <summary>One frame of a film is three steps. A knee that flips in a tenth of a second hardly shows in a single step. A flip was 17 cm, a quick hand makes 8.</summary>
         [Test]
         public void KneesAndElbowsDoNotFlip()
         {
             foreach (Watched climb in watched)
-                Assert.That(climb.Jump, Is.LessThan(0.08f), $"joint jump in {climb.JumpAt}");
+                Assert.That(climb.Jump, Is.LessThan(0.1f), $"joint jump in {climb.JumpAt}");
         }
 
         /// <summary>A wrong foothold can leave the hips next to a foot. The knee has to go around quickly then, but it must not flip (it did, by 17 cm here).</summary>

@@ -30,10 +30,11 @@ Winny jest ten, bez którego ciało wróciłoby co najmniej w połowie drogi do 
 | `FallReason` | Co zmieniamy w próbie | Tekst dla gracza |
 |---|---|---|
 | `BadAngle` | chwyty dłoni obrócone do ręki | chwyt trzyma w inną stronę |
+| `Bent` | uda bez granicy siły, liczy się tylko stopień | zgięte nogi nie uniosły ciała |
 | `Tired` | wszyscy wypoczęci | zabrakło sił |
 | `BadFeet` | stopy na zwykłym stopniu | stopy nie miały oparcia |
 | `TooFast` | bez szarpnięcia i świeżych chwytów | ruchy były za szybkie |
-| `OffBalance` | ciało 15 cm z boku albo 15–30 cm niżej. Liczy się tylko, gdy żaden z czterech wyżej nie tłumaczy upadku | biodra były w złym miejscu |
+| `OffBalance` | ciało 15 cm z boku albo 15–30 cm niżej. Liczy się tylko, gdy żaden z pięciu wyżej nie tłumaczy upadku | biodra były w złym miejscu |
 | `WeakHolds` | nic nie pomaga | chwyt był za słaby na ten ciężar |
 | `NoHold` | żadna ręka nie trzyma | żadna ręka nie trzymała ściany |
 | `ShortJump` | [skok](skok.md#pudło), po którym żadna dłoń nie dosięgła. Bez zapasu łaski, bo nic już nie trzyma | skok był za krótki |

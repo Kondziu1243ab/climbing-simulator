@@ -28,10 +28,11 @@ ile zabiera chwyt obciążony w 60%. Kto wspinał się trudno przez 9 s, odpoczy
 
 ## Zgięta noga
 
-Noga ma dwie granice: siłę stopnia i siłę **uda**. Do zmęczenia liczy się ta, której jest bliżej do końca (`Fatigue.KneeUse`).
+Noga ma dwa ogniwa: **stopień** i **udo**, które trzyma ją zgiętą. Niesie tyle, ile słabsze z nich, a zmęczenie osłabia oba. Skąd to się wzięło: [technika wspinania](../../analiza/06-technika-wspinania.md),
+[plan 3.13](../../plans/etap-3/3.13-koszt-techniki.md).
 
-- **Wysiłek uda** = siła nogi × odległość kolana od linii biodro–kostka, podzielone przez `kneeStrength` (0,3 ciężaru ciała na metr). Prosta noga stoi na kościach i odpoczywa.
-- **Skąd 0,3:** największy moment w kolanie jednej nogi to 2,8–3,2 Nm na kilogram ([Šarabon i in. 2021](../../analiza/03-biomechanika.md#źródła)).
+- **Siła uda** (`Fatigue.MuscleLimit`) = `kneeStrength` ÷ odległość kolana od linii biodro–kostka. Prosta noga stoi na kościach i udo jej nie ogranicza.
+- **`kneeStrength`** 0,3 ciężaru ciała na metr to 2,8–3,2 Nm na kilogram z [pomiarów](../../analiza/03-biomechanika.md#źródła).
 
 | Noga niesie pół ciężaru ciała, kolano | Część siły uda | Po ilu sekundach kończy się zapas |
 |---|---|---|
@@ -40,9 +41,15 @@ Noga ma dwie granice: siłę stopnia i siłę **uda**. Do zmęczenia liczy się 
 | 90° | 50% | 40 |
 | 70° | 58% | 26 |
 
-- **Działa tylko na energię.** Zmęczona noga ma słabszy chwyt i oddaje ciężar rękom, jak każda kończyna. Wykorzystanie i drżenie dalej liczą się od stopnia.
-- **W przysiadzie pod niskimi klamami** nogi mają po 10 s 0,76, a po 30 s 0,48. Na prawie prostych (168°) zawsze 1,00.
-- Test: `BentLegCostsAsInPython`, `CrouchTiresTheLegs`.
+`Contact.Muscle` mówi solverowi, ile najwyżej da udo, i słabnie razem z energią. Pusta noga zgięta do 90° niesie 0,35 ciężaru ciała, a prosta ponad pół.
+Resztę biorą ręce, a gdy i one nie mają sił, zaczyna brakować równowagi (powód `Bent`, [upadek](upadek.md#powód)). Ratunek: wyprostować nogi.
+
+**Zgięta ręka** nie ma osobnego kosztu. Próby i powody są w [dokumencie 06](../../analiza/06-technika-wspinania.md#5-system-kosztów).
+
+**Granica nie jest wskazówką.** Solver dzieli ciężar według `Capacity`, czyli samego chwytu, a `Muscle` tylko ucina. Gdy udo wchodziło do `Capacity`, ciało samo uciekało na ręce
+i pająk wychodził taniej niż przedtem. Plan bioder liczy się z udami dopiero, gdy są zmęczone (`HipPlanner.burning`): wtedy ciało szuka prostych nóg.
+
+**Porównanie technik:** `TechniqueWall` to jedna ściana i trzy drogi stóp, `TechniqueTests` pilnuje kosztów, a film nagrywa `bash Tools/dev/play.sh RecordRun Technique 330`.
 
 ## Co męczy
 

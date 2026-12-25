@@ -15,6 +15,7 @@ using UnityEngine.InputSystem.LowLevel;
 /// Sprint: the fast test wall by its bend, then only the fork by its jumps.
 /// Puzzles: short scenes without any explanation, to find out whether a person understands the signals.
 /// Falls: ten falls. The reason that the game gives comes a moment later, so that a person can first think of an own one.
+/// Technique: one wall climbed well, like a spider, and like a spider that straightens its legs half way up.
 /// Jumps: single jumps, then the start of the wall for fatigue without shortcuts and with them. Shortcuts: the open wall with jumps, as a run.
 /// </summary>
 public static class RecordRun
@@ -490,6 +491,65 @@ public static class RecordRun
                 Send(null, Vector2.zero);
                 if (race) for (int k = 0; k < 2 * FramesPerSecond; k++) await Frame();
                 all += $"\n  {scene.Title}{(race ? $" {label.text}" : "")}: {chance}, skoki {Sim.JumpCount}, biodra {Sim.Hips.y:F1} m, energia rąk {Sim.Energy(Limb.LeftHand):F2}/{Sim.Energy(Limb.RightHand):F2}{(Lost ? $", UPADEK {Sim.Fall}" : "")}";
+            }
+            return all;
+        });
+    }
+
+    public static async Task<string> Technique()
+    {
+        run = null;
+        climber = Object.FindAnyObjectByType<Climber>();
+        if (climber == null || climber.Boards.Count != HoldLab.Boards.Count) return "STOP: otwórz scenę HoldLab i wejdź w Play Mode";
+        const int hands = 40;
+        (string Title, BoardLayout Way)[] ways =
+        {
+            ("1. Dobra technika: noga się prostuje, potem ręka", TechniqueWall.Good(hands)),
+            ("2. Pająk: stopy tuż pod rękami, nogi ciągle zgięte", TechniqueWall.Spider(hands)),
+            ("3. Pająk, który w połowie prostuje nogi", TechniqueWall.Corrected(hands / 2, hands))
+        };
+        var boards = new Board[ways.Length];
+        for (int i = 0; i < boards.Length; i++) boards[i] = Wall(ways[i].Way, -20f - 6f * i);
+        UseBoards(boards);
+        TextMesh label = Label();
+        bars = EnergyBars();
+        shots = new int[0];
+        PlayerStyle calm = Steady.With(style => style.AirTime = 0.4f);
+        return await Record("technika", ways.Length, async () =>
+        {
+            string all = "";
+            for (int i = 0; i < ways.Length; i++)
+            {
+                climber.SelectBoard(i);
+                last = null;
+                hidden = true;
+                await Wait(1f);
+                hidden = false;
+                boardBegin = Time.time;
+                taken = i * SheetColumns;
+                float next = 4f, legs = 1f;
+                string times = "";
+                var player = new VirtualPlayer(ways[i].Way.Data(), ways[i].Way.Moves, calm);
+                while (!player.Done && !Lost && Clock < 90f)
+                {
+                    label.text = $"{ways[i].Title}   {Clock:F0} s";
+                    ClimberInput input = player.Input(Sim);
+                    Send(input.Selected, input.Move, input.Jump);
+                    wanted = Clock >= next && taken < (i + 1) * SheetColumns;
+                    if (wanted)
+                    {
+                        next += 7f;
+                        times += $" {Clock:F0}s:{Sim.Energy(Limb.LeftFoot):F2}/{Sim.Energy(Limb.RightFoot):F2}";
+                    }
+                    legs = Mathf.Min(legs, Mathf.Min(Sim.Energy(Limb.LeftFoot), Sim.Energy(Limb.RightFoot)));
+                    await Frame();
+                    if (!Lost) player.Look(Sim, Time.deltaTime);
+                }
+                Send(null, Vector2.zero);
+                string end = Lost ? FallText.Describe(Sim.Fall.Value).Replace(", a do", ",\na do") : $"Na górze po {Clock:F0} s";
+                label.text = $"{ways[i].Title}\n{end}";
+                for (int k = 0; k < 3 * FramesPerSecond; k++) await Frame();
+                all += $"\n  {ways[i].Title}: {end}, nogi najniżej {legs:F2},{times}";
             }
             return all;
         });

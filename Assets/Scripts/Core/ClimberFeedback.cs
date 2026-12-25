@@ -81,8 +81,10 @@ namespace ClimbingSim.Core
                 hangs[i] = climber.State((Limb)i) == LimbState.Free;
                 if (off == (Limb)i) slipped[i] = 1f;
                 else if (climber.Phase == ClimberPhase.Holding) slipped[i] = Mathf.Max(0f, slipped[i] - dt / SlippedSeconds);
-                tremble[i] = SmoothStep(TrembleFrom, TrembleTo, climber.Use((Limb)i));
                 tired[i] = SmoothStep(TiredFrom, TiredTo, climber.Energy((Limb)i));
+                tremble[i] = SmoothStep(TrembleFrom, TrembleTo, climber.Use((Limb)i));
+                // A rested thigh pushes the body up without shaking, however hard it works. Only a tired one shakes.
+                if (climber.MuscleUse((Limb)i) >= climber.Use((Limb)i)) tremble[i] *= tired[i];
                 bool waits = climber.State((Limb)i) == LimbState.Moving && climber.IsAtItsHold((Limb)i, AtItsHold);
                 loose[i] = Mathf.MoveTowards(loose[i], waits ? 1f : 0f, dt / (waits ? LooseSeconds : FirmSeconds));
                 fresh[i] = grabbed && climber.LastGrabbed == (Limb)i ? 1f : Mathf.Max(0f, fresh[i] - dt / FreshSeconds);

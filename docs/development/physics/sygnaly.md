@@ -26,6 +26,7 @@ Okrąg w kolorze jakości pokazuje następny chwyt, także przez ciało. Ciemny 
 
 - **Bez opóźnienia w obie strony.** Drżenie pojawia się i znika w tym samym kroku. Na to skarżyli się gracze Cairn.
 - **Drżenie rośnie do kwadratu:** na progu ledwie widoczne, przy granicy wyraźne.
+- **Udo drży dopiero zmęczone.** Wypoczęta noga wypycha ciało blisko swojej granicy i to jest zwykły ruch, a nie ostrzeżenie. Gdy granicą jest udo (`MuscleUse`), drżenie mnożymy przez `Tired`.
 - **Złe ustawienie ręki nie obwinia stóp.** Liczą się tylko od jakości chwytu 0,65, a w pełni od 0,9.
 - **Okrąg dopiero od 25% sygnału.** Blade okręgi wszędzie zasłaniałyby ten ważny.
 - **Żółty znaczy tylko zmęczenie.** Tak właściciel odczytał go sam (C5). Ramię i udo zostają niebieskie albo pomarańczowe, żeby było widać, która to strona.

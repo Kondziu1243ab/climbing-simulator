@@ -51,11 +51,8 @@ namespace ClimbingSim.Core
             {
                 if (tuning.fatigue)
                 {
-                    float use = limb.Use * Fatigue.Strength(limb.Energy, tuning);
-                    int i = (int)limb.Id;
-                    // The foothold or the thigh, whichever is closer to its limit.
-                    if (!limb.Id.IsHand()) use = Mathf.Max(use, Fatigue.KneeUse(limb.Force.magnitude, Vector3.Distance(body.Pose.Root[i], body.Pose.End[i]), tuning));
-                    limb.Energy = Fatigue.Step(limb.Energy, use, dt, tuning);
+                    // Against the rested limb, or a tired one would empty itself faster and faster.
+                    limb.Energy = Fatigue.Step(limb.Energy, limb.Use * Fatigue.Strength(limb.Energy, tuning), dt, tuning);
                 }
                 limb.Grip = tuning.gripTime > 0f ? Mathf.MoveTowards(limb.Grip, 1f, dt * (1f - tuning.gripStart) / tuning.gripTime) : 1f;
             }
@@ -69,7 +66,7 @@ namespace ClimbingSim.Core
             foreach (LimbData limb in body.Limbs)
             {
                 limb.Force = Vector3.zero;
-                limb.Use = limb.Slip = 0f;
+                limb.Use = limb.MuscleUse = limb.Slip = 0f;
             }
             SolvedMask = 0;
             Residual = StillResidual = StillStrain = Wobble = 0f;
@@ -107,7 +104,8 @@ namespace ClimbingSim.Core
                 without[count++] = new Contact
                 {
                     Position = root + axis, Direction = direction, Friction = hold.Friction,
-                    Capacity = hold.Capacity(limb.Id) * GripQuality.Evaluate(direction, hold.Friction, hand ? axis : -axis) * strength * grip
+                    Capacity = hold.Capacity(limb.Id) * GripQuality.Evaluate(direction, hold.Friction, hand ? axis : -axis) * strength * grip,
+                    Muscle = hand || trouble == FallReason.Bent || !body.Tuning.fatigue ? 0f : body.MuscleLimit(limb, root + axis, root) * strength
                 };
             }
             count = AddLeaningFeet(without, count, moved);
@@ -136,7 +134,7 @@ namespace ClimbingSim.Core
             foreach (LimbData limb in body.Limbs)
             {
                 limb.Force = Vector3.zero;
-                limb.Use = limb.Slip = 0f;
+                limb.Use = limb.MuscleUse = limb.Slip = 0f;
                 if (limb.State != LimbState.Planted) continue;
                 Vector3 root = body.Hips + body.Root(limb);
                 contacts[count] = body.ContactOf(limb, root);
@@ -158,7 +156,9 @@ namespace ClimbingSim.Core
             for (int c = 0; c < count; c++)
             {
                 holding[c].Force = moving.Forces[c];
-                holding[c].Use = moving.Forces[c].magnitude / contacts[c].Capacity;
+                float load = moving.Forces[c].magnitude;
+                holding[c].Use = load / contacts[c].Limit;
+                holding[c].MuscleUse = contacts[c].Muscle > 0f ? load / contacts[c].Muscle : 0f;
                 // A limb that carries nothing has no force to judge. It would push along itself, and on a foothold turned upside down it slips off.
                 Vector3 way = moving.Forces[c] + along[c] * UnloadedForce;
                 holding[c].Slip = Vector3.Angle(way, contacts[c].Direction) * Mathf.Deg2Rad / Mathf.Atan(contacts[c].Friction);

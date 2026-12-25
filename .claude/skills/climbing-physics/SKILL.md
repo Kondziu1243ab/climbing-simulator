@@ -11,6 +11,7 @@ Zasady wiążące dla kodu wspinaczki. Uzasadnienia i źródła:
 - `docs/analiza/04-plansze-testowe-i-szkielet.md`: wymiary szkieletu i plansze P1–P13. Przeczytaj przy budowie postaci, ścianki lub testów.
 - `docs/analiza/01-cairn-fizyka-wspinaczki.md`: co wiadomo o Cairn i New Heights, a czego nie. Przeczytaj przy pytaniu „jak to robi Cairn".
 - `docs/analiza/03-biomechanika.md`: pomiary prawdziwych wspinaczy. Przeczytaj, zanim zmienisz `cap`, zmęczenie lub rozkład sił.
+- `docs/analiza/06-technika-wspinania.md`: poprawna technika, błędy i ich koszt. Przeczytaj, zanim zmienisz siłę mięśni, ułożysz stopnie na ścianie albo zechcesz karać styl.
 - `docs/analiza/05-skok.md` i `docs/development/physics/skok.md`: skok. Przeczytaj, zanim zmienisz jego siłę, zasięg, cenę albo kolory celu.
 - `docs/analiza/modele/*.py`: działające modele z testami (`python3`, numpy), wzorzec do portu na C#. **Zmiana wzoru zaczyna się
   tutaj**, a dopiero potem trafia do Unity. Po zmianie uruchom wszystkie cztery.
@@ -50,6 +51,7 @@ chwyt jest blisko granicy. Bez nich postać kuca przy ścianie. Ciało idzie do 
 6. **Odpadnięcie ma jedną przyczynę: `residual` ponad tolerancją dłużej niż zapas łaski.** Zmęczenie, zły chwyt i zła pozycja działają tylko przez `cap`.
    Najpierw widocznie puszcza kończyna, która była na granicy, a chwilę później spada ciało. Powód liczy solver, nie zgadujemy go (`docs/development/physics/upadek.md`).
 7. **Zmęczona kończyna jest słabsza, ale nie bezsilna** (zostaje jej 35% siły). Z każdej słabej pozycji da się wrócić.
+   **Zła technika jest dozwolona, ale kosztuje:** zgięta noga szybciej się męczy i niesie najwyżej tyle, ile udo (`Contact.Muscle`). Gra nie rozpoznaje stylu i nie daje punktów karnych.
 8. **Szybkość musi kosztować.** Bezwładność, świeży chwyt łapiący siłę przez 0,3 s i wolno wracający zapas łaski. Bez nich wygrywa spam ruchów.
    Skok kosztuje dodatkowo siły rąk. Bez tej ceny kto skacze zawsze, jest o jedną trzecią szybszy od reszty (pilnuje tego `JumpBalanceTests`).
 9. **Nie dopisuj reguł, które solver już daje** (premia za nogi, kara za przewieszenie, bonus za przekątną, osobny kod komina).

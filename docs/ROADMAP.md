@@ -28,6 +28,7 @@ zmęczenie, granicę siły i to, że zaraz się odpadnie (3.2, poprawione po oce
 **Postać odpada** (3.5): najpierw puszcza ta kończyna, która nie wytrzymała, chwilę później spada ciało, a gra podaje powód. Nagły błąd da się naprawić.
 **Postać skacze** (3.12): trzymasz A, celujesz, puszczasz. Pewny skok to ok. 1 m, kolor chwytów mówi przed nim, czy się uda, a cena w siłach rąk pilnuje, żeby samo skakanie nie wygrywało.
 **Pierwsza ściana testowa stoi** (4.7): [Sprint](plans/etap-4/4.7-dwie-sciany-testowe.md#wynik-ściany-sprint-2026-12-25), 25 m na dobrych chwytach, z przerwą na skok i rozwidleniem. Po pierwszej ocenie właściciela ([C19–C21](concerns/2026-12-25-pajak-na-sprincie.md)) ma nowy układ: postać stoi na prostszych nogach, kolano nie przeskakuje, a zgięte nogi męczą. Czeka na ocenę nowego filmu.
+**Zła technika kosztuje** (3.13): pająk jest dozwolony i na dobrych chwytach nawet szybszy, ale spala nogi, a na trudnych chwytach kończy się upadkiem. Ratunek to wyprostować nogi. Czeka na ocenę filmu.
 **Następne:** ragdoll przy upadku ([3.6](plans/etap-3/3.6-ragdoll.md)), potem lina i powrót na ścianę (3.7).
 
 **Ścianki:** [opisy typów i szkice trzech ścian](climbing-wall-types/propozycja-scian.md) są gotowe jako materiał do 4.7 i 4.8. Pierwsza ściana to Sprint (szybka wspinaczka).
@@ -137,6 +138,7 @@ Czy różnicę między chwytami czuć w ręku, sprawdzi pad.
 - [x] [3.4](plans/etap-3/3.4-tempo-i-zapas-laski.md) Tempo: świeży chwyt i zapas łaski
 - [x] [3.5](plans/etap-3/3.5-odpadniecie.md) Odpadnięcie: trzyma, drży, puszcza, spada (czeka na ocenę powodów)
 - [x] [3.12](plans/etap-3/3.12-skok.md) Skok: wybicie z chwytów, lot i złapanie (czeka na ocenę filmu)
+- [x] [3.13](plans/etap-3/3.13-koszt-techniki.md) Koszt techniki: źle wolno, ale to męczy (research, siła mięśni, testy i film)
 - [ ] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku
 - [ ] [3.7](plans/etap-3/3.7-lina-i-powrot.md) Lina: zatrzymanie i powrót na ścianę
 - [ ] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze w pionie i strojenie całości
@@ -272,6 +274,7 @@ Drugi tryb, w którym liczy się pomysł, a nie szybkość. Zaczynamy po skończ
 | 2026-12-24 | Jedna ze ścian to szybka wspinaczka i od niej zaczynamy: [Sprint](climbing-wall-types/propozycja-scian.md#1-sprint). Kolejność dwóch pozostałych (Trzy fale, Zapora) to dalej propozycja. |
 | 2026-12-24 | Pierwszą ścianę testową (Sprint) robimy przed ragdollem i liną, żeby na niej sprawdzać fizykę, grywalność i strojenie. Druga czeka na 3.6–3.8. |
 | 2026-12-24 | Dochodzi skok (3.12), jeszcze przed ragdollem. Trzymasz A i celujesz, puszczasz i skaczesz, a postać łapie sama, jeśli dosięga. Zasięg ok. 1 m. Skok jest skrótem na całej ścianie, a w 1–2 miejscach jedyną drogą, ale nie może być sposobem na wygranie każdej gry. |
+| 2026-12-25 | Zła technika (na przykład pająk na zgiętych nogach) jest dozwolona i pożądana, bo daje graczowi wybór. Musi jednak kosztować, przede wszystkim siły nóg ([C22](concerns/2026-12-25-pajak-na-sprincie.md#c22-pająk-ma-kosztować)). Robimy to teraz, jako nowy punkt 3.13. |
 
 ## Jak aktualizować
 

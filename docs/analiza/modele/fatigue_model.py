@@ -12,7 +12,8 @@ E = energia konczyny, 0..1
 
   cap_eff = cap * (CF + (1 - CF) * E)             zmeczona konczyna jest slabsza, ale nie bezsilna
 
-Noga ma dwie granice: chwyt stopnia i miesien uda. Liczy sie gorsza z nich (knee_use).
+Noga ma dwa ogniwa: stopien i udo, ktore trzyma ja zgieta. Niesie tyle, ile slabsze z nich (leg_cap), a zmeczenie oslabia oba.
+Im mocniej zgieta, tym ciezej ma udo. Prosta stoi na kosciach.
 
 W solverze sil zamiast cap uzywamy cap_eff. Dzieki temu zmeczona reka sama oddaje ciezar innym,
 a odpadniecie ma JEDNA przyczyne: brakuje rownowagi (residual), bo limity sil sa za male.
@@ -59,6 +60,23 @@ def hip_to_ankle(angle):
     return 2 * BONE * cos(radians((180 - angle) / 2))
 
 
+def leg_cap(foothold, hip_to_ankle, e, p):
+    """Ile uniesie noga [ciezar ciala]: slabsze z dwoch ogniw, stopnia i uda, oslabione zmeczeniem."""
+    return min(foothold, 1 / max(knee_use(1, hip_to_ankle), 1e-6)) * cap_scale(e, p)
+
+
+def leg_lasts(load, angle, foothold, p, dt=0.02):
+    """Po ilu sekundach noga w tej pozie nie uniesie juz obciazenia. Nigdy = inf."""
+    length = hip_to_ankle(angle)
+    use = load / leg_cap(foothold, length, 1, p)
+    e, t = 1.0, 0.0
+    while leg_cap(foothold, length, e, p) >= load:
+        if use <= p.cf:
+            return float("inf")
+        e, t = step(e, use, dt, p), t + dt
+    return t
+
+
 def time_to_empty(u, p):
     """Do wyczerpania rezerwy (tak definiuja to badania)."""
     return float("inf") if u <= p.cf else p.w / (u - p.cf)
@@ -103,6 +121,11 @@ def main():
         u = knee_use(.5, hip_to_ankle(a))
         print(f"  kolano {a:3} stopni: {u:4.0%}, {time_to_empty(u, GAME):5.1f} s")
 
+    foothold = 1.6
+    print("Po ilu sekundach noga nie uniesie juz obciazenia na najlepszym stopniu")
+    for a in (170, 130, 110, 90, 70):
+        print(f"  kolano {a:3}: pol ciezaru {leg_lasts(.5, a, foothold, GAME):5.1f} s, 0,8 ciezaru {leg_lasts(.8, a, foothold, GAME):5.1f} s")
+
     def bent(load, angle):
         return knee_use(load, hip_to_ankle(angle))
 
@@ -110,6 +133,12 @@ def main():
         "na prawie prostych nogach mozna stac bez konca, takze na jednej": bent(.5, 150) < GAME.cf and bent(1, 170) < GAME.cf,
         "kucanie na dwoch nogach meczy": bent(.5, 90) > GAME.cf and bent(.5, 70) > bent(.5, 90),
         "przysiad na jednej nodze to granica sily": .9 < bent(1, 90) < 1.1,
+        "prosta noga niesie pol ciala bez konca, takze zmeczona": leg_lasts(.5, 170, foothold, GAME) == float("inf")
+            and leg_cap(foothold, hip_to_ankle(170), 0, GAME) > .5,
+        "zgieta noga po czasie nie unosi ciala, choc stopien trzyma": 2 < leg_lasts(.8, 90, foothold, GAME) < 8,
+        "im glebszy kucak, tym szybciej": leg_lasts(.8, 70, foothold, GAME) < leg_lasts(.8, 90, foothold, GAME) < leg_lasts(.8, 110, foothold, GAME),
+        "pusta noga w kucaku niesie mniej niz pol ciala": leg_cap(foothold, hip_to_ankle(90), 0, GAME) < .4,
+        "slaby stopien dalej jest granica, gdy noga jest prosta": leg_cap(.5, hip_to_ankle(170), 1, GAME) == .5,
         "model REAL miesci sie w rozrzucie pomiarow Gilesa": ok_real,
         "wieksze obciazenie = krotszy czas": time_to_slip(.9, GAME) < time_to_slip(.6, GAME) < time_to_slip(.4, GAME),
         "ponizej progu mozna wisiec bez konca": time_to_slip(.34, GAME) == float("inf"),

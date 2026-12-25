@@ -196,6 +196,7 @@ siła_zmęczonej_kończyny = CF + (1 − CF) · E
 
 - **Siły wracają tak szybko, jak ubywają** (decyzja właściciela, 2026-12-24). U prawdziwych wspinaczy wracają coraz wolniej, ale w grze było to zdecydowanie za wolno.
 - **Zgięta noga męczy udo** także na najlepszym stopniu (2026-12-25, [C21](../concerns/2026-12-25-pajak-na-sprincie.md#c21-zgięte-nogi-nie-męczą)). Prosta odpoczywa.
+- **Zgięta noga niesie najwyżej tyle, ile uniesie udo,** a zmęczone udo unosi mniej. Resztę przejmują ręce ([dokument 06](06-technika-wspinania.md)). To cały „system kar" za złą technikę: gra nie rozpoznaje stylu i niczego nie zabrania.
 - Zmęczona ręka jest słabsza, ale nie bezsilna. Solver sam przerzuca ciężar na wypoczęte kończyny.
 - **Odpadnięcie ma jedną przyczynę: brak równowagi.** Zmęczenie, zły chwyt i zła pozycja działają tylko przez `cap`.
   Nie dopisujemy osobnych progów puszczania.
