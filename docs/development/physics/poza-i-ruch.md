@@ -61,6 +61,11 @@ i biodro sięgającej strony, do 10°.
 - **Omijają** ścianę (5 cm, w szybkim ruchu na chwilę 3–4 cm, a kolano nawet 1–2 cm), a łokieć i środek przedramienia także tułów i głowę (16 cm od osi).
 - **Prawie prosta kończyna** zatrzymuje się na 99,5% długości i jej kości trochę ustępują. Inaczej 1 mm ruchu przesuwa staw o 2 cm.
 - **Ściana może wypchnąć staw szybciej:** łokieć 3,3 raza, kolano tylko 1,5 raza, bo to długa dźwignia. Kolano pchane przez ścianę nie dodaje do tego własnego obrotu, inaczej przeskakuje na drugą stronę.
+- **Udo zostaje w zakresie ludzkiego biodra** (`OverHipRange`, [3.14](../../plans/etap-3/3.14-ludzkie-nogi.md)): do przodu 130°, na bok 75°, do tyłu 17°. Kolano, które utknęło
+  ponad 10° poza zakresem, szuka miejsca w całym kole.
+- **Kolano jest wolniejsze od łokcia:** 120° na sekundę (`KneeSpeed`, `KneeTime`). W kucaku mały ruch ciała obracał całe udo.
+- **W kucaku miednica się cofa** (`SitBack`): gdy biodra są mniej niż 50 cm nad palcami stopy, idzie w stronę 40 cm od ściany, a tułów się pochyla. Barki stoją.
+- **Ciężar nie widzi ani cofniętej miednicy, ani strony, po której stoi kolano.** `Build` liczy środek ciężkości przed nimi. Fizyka czyta `ClimberBody.Hips`, a nie `Pose.Hips`.
 - **Najmocniejsze zgięcie:** łokieć 35°, kolano 30°. Gdy chwyt jest jeszcze bliżej, odwraca się nadgarstek albo pięta.
 - **Nadgarstek zgina się najwyżej o ok. 65°** (`MaxWristBend`). Gdy dłoń jest tuż przy barku, łokieć leży z boku, więc dłoń przechyla się w jego stronę.
   Przedtem sterczała prosto w górę, a nadgarstek zginał się nawet o 131°.
@@ -72,4 +77,4 @@ i biodro sięgającej strony, do 10°.
   bywał tam przypadkowy.
 - **Podnoszona stopa omija biodro, a dłoń bark, z boku** (`LimbControl.PastTheJoint`), bo kończyna nie złoży się do zera.
 
-To prawie sam wygląd. Siły zależą od chwytów i środka ciężkości, a łokcie i kolana przesuwają go tylko trochę.
+To prawie sam wygląd. Siły zależą od chwytów i środka ciężkości, a łokcie przesuwają go tylko trochę. Kolana wcale.

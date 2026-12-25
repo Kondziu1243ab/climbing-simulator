@@ -58,6 +58,8 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Łokieć przeskakuje o pół metra (2.3, 2.7, C1) | kierunek szukany co krok od nowa, głowa nie była przeszkodą, ciało za blisko ściany | staw pamięta, gdzie był, omija głowę, ma miejsce | `ElbowsAndKneesDoNotJump` |
 | Łokieć wchodzi w tułów (2.3) | nic go nie omijało | 16 cm od osi tułowia | `TraverseKeepsElbowsOutOfTheTorsoAndEndsUnderTheLastHolds` |
 | Kolano przeskakuje na drugą stronę w 0,1 s ([C19](../../concerns/2026-12-25-pajak-na-sprincie.md#c19-noga-przeskakuje)) | ciało opada poniżej własnych stóp, ściana wypycha kolano, a jego własny obrót dodaje się do tego | stopnie niżej, a kolano pchane przez ścianę idzie wolniej i samo się nie obraca (`KneePushedByWall`) | `KneesAndElbowsDoNotFlip`, `KneeGoesAroundEvenAfterMistakes` |
+| Udo pająka idzie za plecy, a nogi kręcą się same ([C23](../../concerns/2026-12-25-pajak-na-sprincie.md#c23-nogi-obracają-się-nienaturalnie)) | biodro nie miało zakresu, kolano ciągnęło od ściany, a przy ciele tuż przy ścianie nie było na nie miejsca | zakres biodra, wolniejsze kolano i miednica cofnięta w kucaku. **Tylko w pozie:** siły jej nie widzą | `SpiderHasHumanLegs`, `HipHasTheRangeOfAHuman`, `CrouchSitsBackWithoutMovingTheWeight` |
+| Trudne chwyty puszczają po zmianie wyglądu kolana (3.14) | udo waży jedną siódmą ciała, więc inna strona kolana przesuwała środek ciężkości nawet o 4 cm | ciężar liczy kolano zawsze po tej samej stronie | `KneeDoesNotMoveTheWeight` |
 | Kolano podnoszonej nogi skacze (2.7) | stopa przechodziła przez biodro | omija je z boku | `LiftedFootGoesAroundTheHip` |
 | Drży ręka, która nic nie trzyma (2.7, C8) | nadgarstek prostował się w 10 skokach | płynne prostowanie, stała długość zwisu | `HangingLimbSwingsWithoutChangingItsLength`, `JointMovesSmoothlyWhenTheLimbStraightens` |
 | Tułów skręca się w złą stronę przy sięganiu (2.5) | błędny znak | obrót do sięgającej strony | `FarReachTurnsHipsAndShouldersTowardsTheWall` |
@@ -160,6 +162,12 @@ Nie próbuj ich ponownie bez nowego powodu:
 - **Stopa 1,4 m pod następnym chwytem przy chwytach co 50 cm** (4.7): nikt nie przechodzi. Przy chwytach co 35–40 cm dobre jest 1,55 m, a 1,6 m już nie.
 - **Kara za biodra poniżej stóp** w planie bioder (C19): kolano skacze najwyżej o 9 cm zamiast 30, ale przerwę na Sprincie da się przejść bez skoku, a na stromym oblaku łokieć stoi przed klatką 11 s.
   Włączona tylko ze stopą w powietrzu nic nie daje (skoki do 41 cm).
+- **Odsuwanie całego ciała od ściany w kucaku** (3.14, w planie bioder). Miednicę cofa dziś sama poza.
+  - Dla każdego kucaka: przerwę na skok da się przejść bez skoku, a pająk jest tańszy i nie spada.
+  - Tylko dla głębokiego albo z mniejszą wagą: ciało wstaje, a dłoń w drodze wygina się o 97°.
+  - Bez premii za wstawanie: na stromym oblaku łokieć stoi przed klatką do 19 s, a jedno przejście kończy się upadkiem.
+  - Tylko na chwytach dalekich od granicy: pająkowi już nie pomaga.
+- **Kolano skierowane mocniej na bok** (3.14): bliżej ściany jest lżej, więc przerwę na skok da się przejść bez skoku. Jako sam wygląd częściej utyka poza zakresem.
 - **Ściana, która pcha kolano jeszcze wolniej** (C19, `KneePushedByWall` 1 zamiast 1,5): kolano wchodzi 6–10 cm w ścianę. Przy 2 skacze o 15 cm zamiast 13.
 - **Stopa omijająca biodro także w trakcie stawiania** (C19): w kilku scenach lepiej, w siatce 60 trudnych póz prawie bez zmian.
 - **Blokowanie zbyt bliskiego chwytu** (etap 1): psuło ruch. Zamiast tego odwraca się nadgarstek.

@@ -22,6 +22,58 @@ namespace ClimbingSim.Core.Tests
             Assert.That(climb.Report.GraceUsed, Is.Zero);
         }
 
+        /// <summary>Forwards a thigh goes past the belly, to the side a little below level, and backwards hardly at all.</summary>
+        [Test]
+        public void HipHasTheRangeOfAHuman()
+        {
+            static float Over(float around, float lifted) => BodyModel.OverHipRange(
+                Quaternion.Euler(0f, -around, 0f) * Quaternion.Euler(lifted, 0f, 0f) * Vector3.down, 1f);
+            Assert.That(Over(0f, 0f), Is.Zero);
+            Assert.That(Over(0f, 120f), Is.Zero, "a high step");
+            Assert.That(Over(45f, 110f), Is.Zero, "a frog");
+            Assert.That(Over(90f, 70f), Is.Zero);
+            Assert.That(Over(90f, 100f), Is.EqualTo(25f).Within(0.5f));
+            Assert.That(Over(135f, 50f), Is.EqualTo(20f).Within(0.5f), "out and behind the back");
+            Assert.That(Over(180f, 60f), Is.EqualTo(43f).Within(0.5f), "behind the back");
+            Assert.That(Over(-45f, 80f), Is.EqualTo(30f).Within(0.5f), "across the other leg");
+        }
+
+        /// <summary>The side on which a knee stands is only a look. Swinging it moved the centre of mass, and hard holds let go.</summary>
+        [Test]
+        public void KneeDoesNotMoveTheWeight()
+        {
+            Vector3 hips = new Vector3(0f, 1f, 0.3f);
+            Vector3[] Tips(float feet) => new[] { new Vector3(-0.25f, 1.6f, 0.05f), new Vector3(0.25f, 1.6f, 0.05f), new Vector3(-0.12f, feet, 0.05f), new Vector3(0.12f, feet, 0.05f) };
+            SkeletonPose fresh = new SkeletonPose(), moved = new SkeletonPose();
+            fresh.Build(hips, Quaternion.identity, Quaternion.identity, Tips(0.8f));
+            moved.Build(hips, Quaternion.identity, Quaternion.identity, Tips(1.25f));
+            moved.Build(hips, Quaternion.identity, Quaternion.identity, Tips(0.8f), dt: 0.01f);
+            Assert.That(Vector3.Distance(fresh.Middle[2], moved.Middle[2]), Is.GreaterThan(0.05f), "the knees have to stand elsewhere");
+            Assert.That(Vector3.Distance(fresh.CenterOfMass, moved.CenterOfMass), Is.LessThan(1e-3f));
+        }
+
+        /// <summary>The pelvis makes room for the knees, but only in the picture: the shoulders and the weight stay where the forces have put them.</summary>
+        [Test]
+        public void CrouchSitsBackWithoutMovingTheWeight()
+        {
+            static SkeletonPose Crouch(float fromWall)
+            {
+                var pose = new SkeletonPose();
+                Vector3[] tips = { new Vector3(-0.25f, 1.6f, 0.05f), new Vector3(0.25f, 1.6f, 0.05f), new Vector3(-0.12f, 0.85f, 0.05f), new Vector3(0.12f, 0.85f, 0.05f) };
+                pose.Build(new Vector3(0f, 1f, fromWall), Quaternion.identity, Quaternion.identity, tips);
+                return pose;
+            }
+            SkeletonPose near = Crouch(0.25f), far = Crouch(0.4f);
+            Assert.That(near.Hips.z, Is.EqualTo(0.38f).Within(0.02f));
+            Assert.That(near.Neck, Is.EqualTo(new Vector3(0f, 1f + BodyModel.Torso, 0.25f)));
+            Assert.That(Vector3.Distance(near.Hips, near.Neck), Is.EqualTo(BodyModel.Torso).Within(1e-3f), "the spine does not get longer");
+            Assert.That(far.Hips.z, Is.EqualTo(0.4f).Within(1e-3f), "enough room already");
+            // Four fifths of the body move with the hips. With the weight of the pelvis that sat back it would be only 7 cm of these 15.
+            float moved = far.CenterOfMass.z - near.CenterOfMass.z;
+            TestContext.WriteLine($"weight {moved:F3}");
+            Assert.That(moved, Is.GreaterThan(0.085f));
+        }
+
         /// <summary>Puzzle 1: the foot used to pass 17 cm from the hip, where no leg can fold, and the knee made a wild swing.</summary>
         [Test]
         public void LiftedFootGoesAroundTheHip()

@@ -35,6 +35,21 @@ namespace ClimbingSim.Core
         public const float JointClearance = 0.05f;
         /// <summary>Elbows and forearms stay this far from the middle line of the torso: half of the chest and half of the arm.</summary>
         public const float TorsoClearance = 0.16f;
+        // How far the thigh goes from hanging straight down, every 45 degrees around: to the wall, out, to the side, back and out, back.
+        // Norms: 128 forwards, 33-45 to the side, 17 backwards. To the side it goes further here: a climber is open there and turns the pelvis too.
+        static readonly float[] ThighOut = { 130f, 115f, 75f, 30f, 17f }, ThighIn = { 130f, 50f, 25f, 20f, 17f };
+
+        /// <summary>By how many degrees the thigh is over the range of a hip.</summary>
+        /// <param name="thigh">From the hip to the knee, turned as the pelvis is.</param>
+        public static float OverHipRange(Vector3 thigh, float side)
+        {
+            float lifted = Vector3.Angle(Vector3.down, thigh), around = Mathf.Atan2(thigh.x * side, -thigh.z) * Mathf.Rad2Deg / 45f;
+            float[] range = around >= 0f ? ThighOut : ThighIn;
+            around = Mathf.Abs(around);
+            int from = Mathf.Min(3, (int)around);
+            return Mathf.Max(0f, lifted - Mathf.Lerp(range[from], range[from + 1], around - from));
+        }
+
         /// <summary>Hips stay this far from the wall.</summary>
         public const float MinWallDistance = 0.20f, MaxWallDistance = 0.55f;
         /// <summary>Centre of mass above the hips in the simplified Python model.</summary>
@@ -56,8 +71,16 @@ namespace ClimbingSim.Core
         const float ChestWeight = 600f;
         // An elbow does not go where the wrist would bend this much over its limit.
         const float WristWeight = 10f, WristRoom = 5f;
+        /// <summary>How strongly a knee keeps the thigh in the range of the hip.</summary>
+        const float HipWeight = 10f;
         /// <summary>Elbows, knees and wrists turn at most this fast (degrees per second), and need this long to settle.</summary>
         const float JointSpeed = 360f, JointTime = 0.1f;
+        /// <summary>A knee is slower: a crouched body moves a little, and a quick knee swings the whole thigh around. Part of JointSpeed, and seconds.</summary>
+        const float KneeSpeed = 0.33f, KneeTime = 0.4f;
+        // Hips this high over the toes (m) leave the knees enough room anyway, this low they are in a full crouch and need this much of it from the wall.
+        const float CrouchFrom = 0.5f, FullCrouch = 0.2f, KneeRoom = 0.4f;
+        /// <summary>A thigh this far (degrees) over the range of the hip looks for a place all around, not only for the nearest one.</summary>
+        const float WrongSide = 10f;
         /// <summary>A hold that slopes away from the wall by 20 degrees or more is held with the whole palm. A sine.</summary>
         public const float PalmSlope = 0.34f;
         /// <summary>A joint pushed by the wall may turn faster, a knee less so: it is a long lever. An elbow that nothing pushes sinks slowly, or it looks like a twitch.</summary>
@@ -153,8 +176,52 @@ namespace ClimbingSim.Core
             Facing = body * Vector3.back;
             Neck = hips + torso * new Vector3(0f, BodyModel.Torso, 0f);
             HeadTop = Neck + Quaternion.Slerp(body, torso, 0.5f) * new Vector3(0f, BodyModel.Head, 0f);
+            Vector3 leftKnee = Middle[2] - Root[2], rightKnee = Middle[3] - Root[3];
             for (int i = 0; i < 4; i++) SolveLimb((Limb)i, hips + torso * BodyModel.Root((Limb)i), tips[i], grips != null ? grips[i] : Vector3.up, body, dt);
+            // The weight comes first. A thigh is a seventh of the body: with the knee of the picture every swing of it moved the centre of mass
+            // by up to 4 cm, and the balance on hard holds with it.
             CenterOfMass = ComputeCenterOfMass();
+            SitBack();
+            SolveKnee(Limb.LeftFoot, leftKnee, body, dt);
+            SolveKnee(Limb.RightFoot, rightKnee, body, dt);
+        }
+
+        /// <summary>
+        /// In a crouch a person sits back: the pelvis goes away from the wall and the chest leans forwards, so the knees fit in front of the body.
+        /// Only the picture does it. The shoulders, the feet and the weight stay: moving the whole body away changed the balance on every hard hold.
+        /// </summary>
+        void SitBack()
+        {
+            const float leg = (BodyModel.Thigh + BodyModel.Shank) * BodyModel.Straight;
+            float back = 0f;
+            for (int i = 2; i < 4; i++) back = Mathf.Max(back, Mathf.InverseLerp(CrouchFrom, FullCrouch, Root[i].y - Tip[i].y) * (KneeRoom - Hips.z));
+            if (back <= 0f) return;
+
+            Vector3 spine = Hips - Neck;
+            Vector3 Sits(float far) => (spine + Vector3.forward * far).normalized * spine.magnitude - spine;
+            // The other leg may be straight already, and a pelvis that sits back also rises.
+            bool Fits(float far) => (Root[2] + Sits(far) - End[2]).magnitude <= leg && (Root[3] + Sits(far) - End[3]).magnitude <= leg;
+            if (!Fits(back))
+            {
+                float tooFar = back;
+                back = 0f;
+                for (int step = 0; step < 8; step++)
+                {
+                    float half = (back + tooFar) / 2f;
+                    if (Fits(half)) back = half;
+                    else tooFar = half;
+                }
+            }
+            Vector3 sits = Sits(back);
+            Hips += sits;
+            Root[2] += sits;
+            Root[3] += sits;
+        }
+
+        void SolveKnee(Limb foot, Vector3 lastBend, Quaternion body, float dt)
+        {
+            int i = (int)foot;
+            Middle[i] = SolveJoint(Root[i], End[i], BodyModel.Thigh, BodyModel.Shank, (body * KneeWay(foot.Side())).normalized, lastBend, dt, false, Vector3.zero, body, foot.Side());
         }
 
         void SolveLimb(Limb limb, Vector3 root, Vector3 tip, Vector3 grip, Quaternion body, float dt)
@@ -212,51 +279,82 @@ namespace ClimbingSim.Core
             Root[i] = root;
             Tip[i] = tip;
             End[i] = tip + along * tipLength;
-            // Down and outwards. An elbow above a low hand points back as well, a knee points away from the wall.
+            if (!hand)
+            {
+                // The picture of the knee comes later. For the weight it is always out and away from the wall.
+                var knees = new JointCircle(root, End[i], upper, lower);
+                Middle[i] = knees.At(knees.Bound(knees.AngleOf(body * KneeWay(limb.Side()))));
+                return;
+            }
+            // Down and outwards. An elbow above a low hand points back as well.
             // A hold that pushes towards the middle of the body needs the elbow out and high.
             float gaston = Mathf.Max(0f, -grip.x * limb.Side());
-            Vector3 hint = body * (hand
-                ? new Vector3(limb.Side() * (0.6f + 0.6f * gaston), -0.8f + gaston, 0.5f * Mathf.Clamp01(toRoot.y) + 0.3f * gaston)
-                : new Vector3(limb.Side() * 0.8f, 0.3f, 1f));
-            Middle[i] = SolveJoint(root, End[i], upper, lower, hint.normalized, lastBend, dt, hand, -along);
+            Vector3 hint = body * new Vector3(limb.Side() * (0.6f + 0.6f * gaston), -0.8f + gaston, 0.5f * Mathf.Clamp01(toRoot.y) + 0.3f * gaston);
+            Middle[i] = SolveJoint(root, End[i], upper, lower, hint.normalized, lastBend, dt, true, -along, body, limb.Side());
         }
+
+        /// <summary>All places of an elbow or a knee between two ends of a limb.</summary>
+        readonly struct JointCircle
+        {
+            public readonly Vector3 Axis;
+            /// <summary>Angles are counted from the side turned away from the wall. Up to the limit the joint stays in front of the wall.</summary>
+            public readonly float Limit;
+            readonly Vector3 center, off, side;
+            readonly float height;
+
+            public JointCircle(Vector3 root, Vector3 end, float upper, float lower)
+            {
+                Vector3 line = end - root;
+                // Close to full length 1 mm of the limb moves the joint by 2 cm. A straight limb therefore keeps its last bend and its bones give a little.
+                float length = line.magnitude;
+                float distance = Mathf.Clamp(length, Mathf.Abs(upper - lower) + 1e-3f, (upper + lower) * BodyModel.Straight);
+                Axis = line / Mathf.Max(length, 1e-5f);
+                float part = (upper * upper - lower * lower + distance * distance) / (2f * distance);
+                height = Mathf.Sqrt(Mathf.Max(0f, upper * upper - part * part));
+                // Both bones share what a fully straight limb is longer.
+                center = root + Axis * (part * Mathf.Max(1f, length / distance));
+                off = Vector3.ProjectOnPlane(Vector3.forward, Axis);
+                float slope = off.magnitude;
+                off = slope > 1e-3f ? off / slope : Vector3.ProjectOnPlane(Vector3.up, Axis).normalized;
+                side = Vector3.Cross(Axis, off);
+                Limit = Mathf.Acos(Mathf.Clamp((BodyModel.JointClearance - center.z) / Mathf.Max(height * slope, 1e-5f), -1f, 1f));
+            }
+
+            public Vector3 Way(float angle) => off * Mathf.Cos(angle) + side * Mathf.Sin(angle);
+            public Vector3 At(float angle) => center + Way(angle) * height;
+            public float Bound(float angle) => Limit > Mathf.PI - 1e-3f ? angle : Mathf.Clamp(angle, -Limit, Limit);
+            public float AngleOf(Vector3 way) => Mathf.Atan2(Vector3.Dot(way, side), Vector3.Dot(way, off));
+        }
+
+        static Vector3 KneeWay(float side) => new Vector3(side * 0.8f, 0.3f, 1f);
 
         static float Swing(float dt) => Mathf.Min(JointSpeed * Mathf.Deg2Rad * dt, 2f * Mathf.PI);
 
         /// <summary>
         /// Position of the elbow or the knee. It can turn around the line of the limb: it sinks towards the hint, it never enters
-        /// the wall and an elbow keeps out of the chest and the head. It goes on from its last place to the nearest good one,
+        /// the wall, an elbow keeps out of the chest and the head, and a knee stays where a hip can take it. It goes on from its last place to the nearest good one,
         /// so a better place on the other side does not make it jump.
         /// </summary>
-        Vector3 SolveJoint(Vector3 root, Vector3 end, float upper, float lower, Vector3 hint, Vector3 last, float dt, bool elbow, Vector3 palm)
+        Vector3 SolveJoint(Vector3 root, Vector3 end, float upper, float lower, Vector3 hint, Vector3 last, float dt, bool elbow, Vector3 palm, Quaternion body, float outside)
         {
-            Vector3 line = end - root;
-            // Close to full length 1 mm of the limb moves the joint by 2 cm. A straight limb therefore keeps its last bend and its bones give a little.
-            float length = line.magnitude;
-            float distance = Mathf.Clamp(length, Mathf.Abs(upper - lower) + 1e-3f, (upper + lower) * BodyModel.Straight);
-            Vector3 axis = line / Mathf.Max(length, 1e-5f);
-            float part = (upper * upper - lower * lower + distance * distance) / (2f * distance);
-            float height = Mathf.Sqrt(Mathf.Max(0f, upper * upper - part * part));
-            // Both bones share what a fully straight limb is longer.
-            Vector3 center = root + axis * (part * Mathf.Max(1f, length / distance));
-
-            // Angles are counted from the side turned away from the wall. Up to the limit the joint stays in front of the wall.
-            Vector3 off = Vector3.ProjectOnPlane(Vector3.forward, axis);
-            float slope = off.magnitude;
-            off = slope > 1e-3f ? off / slope : Vector3.ProjectOnPlane(Vector3.up, axis).normalized;
-            Vector3 side = Vector3.Cross(axis, off);
-            float limit = Mathf.Acos(Mathf.Clamp((BodyModel.JointClearance - center.z) / Mathf.Max(height * slope, 1e-5f), -1f, 1f));
-            bool open = limit > Mathf.PI - 1e-3f;
-            float AngleOf(Vector3 way) => Mathf.Atan2(Vector3.Dot(way, side), Vector3.Dot(way, off));
-            Vector3 At(float angle) => off * Mathf.Cos(angle) + side * Mathf.Sin(angle);
-            float Bound(float angle) => open ? angle : Mathf.Clamp(angle, -limit, limit);
+            var circle = new JointCircle(root, end, upper, lower);
+            Vector3 axis = circle.Axis;
+            float limit = circle.Limit;
+            float Bound(float angle) => circle.Bound(angle);
+            Vector3 At(float angle) => circle.At(angle);
+            Quaternion pelvis = Quaternion.Inverse(body);
+            float Over(float angle) => BodyModel.OverHipRange(pelvis * (At(angle) - root), outside);
             float Cost(float angle)
             {
-                Vector3 way = At(angle);
-                float cost = -Vector3.Dot(way, hint);
-                if (!elbow) return cost;
-                float inside = Mathf.Max(0f, BodyModel.TorsoClearance - ArmClearance(center + way * height, end));
-                float twisted = Mathf.Max(0f, Vector3.Angle(end - center - way * height, palm) - BodyModel.MaxWristBend - WristRoom) * Mathf.Deg2Rad;
+                Vector3 joint = At(angle);
+                float cost = -Vector3.Dot(circle.Way(angle), hint);
+                if (!elbow)
+                {
+                    float over = Over(angle) * Mathf.Deg2Rad;
+                    return cost + HipWeight * over * over;
+                }
+                float inside = Mathf.Max(0f, BodyModel.TorsoClearance - ArmClearance(joint, end));
+                float twisted = Mathf.Max(0f, Vector3.Angle(end - joint, palm) - BodyModel.MaxWristBend - WristRoom) * Mathf.Deg2Rad;
                 return cost + ChestWeight * inside * inside + WristWeight * twisted * twisted;
             }
 
@@ -264,7 +362,7 @@ namespace ClimbingSim.Core
             float swing = Swing(dt), start, lowest, pushed = 0f;
             if (swing < Mathf.PI && Vector3.ProjectOnPlane(last, axis).sqrMagnitude > 1e-8f)
             {
-                float now = AngleOf(last);
+                float now = circle.AngleOf(last);
                 lowest = Cost(start = Bound(now));
                 // The wall comes closer than the elbow can get out of its way. For a moment it goes into its clearance.
                 pushed = now - start;
@@ -294,13 +392,23 @@ namespace ClimbingSim.Core
                 lowest = cost;
                 wanted = next;
             }
+            // A knee on the wrong side of the hip does not get back by itself: the way there first gets worse.
+            if (!elbow && Over(wanted) > WrongSide)
+                for (float angle = -limit; angle <= limit; angle += step)
+                {
+                    float cost = Cost(angle);
+                    if (cost >= lowest) continue;
+                    lowest = cost;
+                    wanted = angle;
+                }
             float before = Cost(wanted - step), after = Cost(wanted + step), bend = before - 2f * lowest + after;
             if (bend > 1e-6f) wanted = Bound(wanted + Mathf.Clamp(0.5f * step * (before - after) / bend, -step, step));
 
             // The wall already moves the knee. With its own turn on top of that it would flip over in a tenth of a second.
             if (!elbow && pushed != 0f) swing = 0f;
-            if (elbow && swing < Mathf.PI && ArmClearance(center + At(start) * height, end) >= BodyModel.TorsoClearance) swing *= Unpushed;
-            return center + At(start + pushed + Mathf.Clamp((wanted - start) * (1f - Mathf.Exp(-dt / JointTime)), -swing, swing)) * height;
+            if (elbow && swing < Mathf.PI && ArmClearance(At(start), end) >= BodyModel.TorsoClearance) swing *= Unpushed;
+            if (!elbow && swing < Mathf.PI) swing *= KneeSpeed;
+            return At(start + pushed + Mathf.Clamp((wanted - start) * (1f - Mathf.Exp(-dt / (elbow ? JointTime : KneeTime))), -swing, swing));
         }
 
         /// <summary>Distance from the elbow and the upper half of the forearm to the middle line of the torso.</summary>

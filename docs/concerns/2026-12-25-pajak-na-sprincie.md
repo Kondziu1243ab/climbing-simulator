@@ -8,6 +8,7 @@ Uwagi właściciela po obejrzeniu filmu ze ściany Sprint (`sprint.mp4`, plan [4
 | [C20](#c20-na-starcie-wchodzi-jak-pająk) | Na starcie wchodzi jak pająk, na mocno zgiętych nogach | naprawione, czeka na ocenę | 4.7 |
 | [C21](#c21-zgięte-nogi-nie-męczą) | Zgięte nogi powinny męczyć, a zmęczenia nie widać | naprawione, ale za słabo: dokończone w C22 | 3.13 |
 | [C22](#c22-pająk-ma-kosztować) | Pająk jest dozwolony, ale ma kosztować siły nóg | naprawione, czeka na ocenę filmu | 3.13 |
+| [C23](#c23-nogi-obracają-się-nienaturalnie) | Pająk wygląda nierealnie, a nogi nienaturalnie się obracają | naprawione, czeka na ocenę filmu | 3.14 |
 
 **Wspólna przyczyna C19 i C20: źle ułożone stopnie, a nie sama postać.** Chwyty były co 50 cm, więc przed każdym sięgnięciem obie stopy musiały wejść wysoko.
 Dłonie trzymały wtedy na wysokości pasa stojącej osoby i na prostych nogach nie było miejsca.
@@ -76,7 +77,7 @@ Ta sama ściana z krawądek, 20 m, te same chwyty dla rąk:
 |---|---|---|---|
 | Dobra technika | 0,82 | 0,99 | na górze |
 | Pająk, gdy udo nie jest granicą | 0,95 | 0,95 | na górze |
-| **Pająk teraz** | **0,17** | **0,54** | co drugi raz spada tuż przed końcem |
+| **Pająk teraz** | **0,17** | **0,54** | co drugi raz spada tuż przed końcem (od C23 rzadziej: 1 z 8, na 28 m 4 z 8) |
 | Pająk, który w połowie prostuje nogi | 0,26, potem rośnie do 0,61 | 0,82 | na górze |
 
 Na samych klamach pająk dalej jest **szybszy** (77 s zamiast 97 s) i kończy z połową siły nóg. To sprint: opłaca się na krótko i na dobrych chwytach.
@@ -86,3 +87,22 @@ Na samych klamach pająk dalej jest **szybszy** (77 s zamiast 97 s) i kończy z 
 **Klatki z filmu** co 7 s (u góry dobra technika, w środku pająk, na dole pająk, który w połowie prostuje nogi). Film to `Recordings/technika.mp4`, nagrywa go `bash Tools/dev/play.sh RecordRun Technique 330`.
 
 ![Trzy techniki na tej samej ścianie](2026-12-25-pajak-na-sprincie/technika.png)
+
+## C23. Nogi obracają się nienaturalnie
+
+**Właściciel (2026-12-25):** na filmie pająk nadal wygląda nierealnie jak na prawdziwą wspinaczkę, a nogi nienaturalnie się obracają. Nie da się nic z tym zrobić?
+
+**Uwaga była słuszna.** Gra pilnowała tylko zgięcia kolana i ściany. Biodro nie miało żadnych granic, więc przez 65% czasu udo pająka było tam, gdzie nie sięgnie nawet gibki człowiek,
+czasem za plecami. Do tego ciało było tuż przy ścianie, więc ściana wypychała kolana i te latały do 2,7 m/s.
+
+**Co zmieniliśmy** ([plan 3.14](../plans/etap-3/3.14-ludzkie-nogi.md)): biodro ma zakres jak u człowieka, kolano porusza się spokojniej, a w kucaku miednica cofa się od ściany i tułów się pochyla.
+To zmiana samej pozy. Nogi pająka męczą się tak samo. Spada on trochę rzadziej (8 zamiast 13 upadków na 24 długie przejścia),
+bo machnięcia kolana nie ruszają już równowagą. Cenę dostroimy w 3.8.
+
+| | Przedtem | Teraz |
+|---|---|---|
+| Udo pająka wyraźnie poza zakresem | 65% czasu | 0% |
+| Najszybszy ruch kolana na bok | 2,7 m/s | 0,8 m/s |
+| Udo na Sprincie wyraźnie poza zakresem | 10% | 1% |
+
+**Co zostaje:** biodra pająka dalej bywają niżej niż stopy, bo ściana z filmu ma stopnie ustawione celowo za wysoko.

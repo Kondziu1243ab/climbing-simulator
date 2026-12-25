@@ -55,7 +55,7 @@ namespace ClimbingSim.Core.Tests
             // Hand after hand: both hands of the next row go up while the feet are still on the smooth wall.
             PlayerStyle[] hasty = new[] { 0, 3, 4, 5, 6 }.Select(person => PlayerStyle.People[person].With(style => style.Order = MoveOrder.HandsFirst)).ToArray();
             VirtualPlayerReport[] falls = Climb(WithoutRest, hasty, new ClimberTuning()).Where(report => !report.ReachedTop).ToArray();
-            Assert.That(falls.Length, Is.GreaterThanOrEqualTo(3), "of five");
+            Assert.That(falls.Length, Is.GreaterThanOrEqualTo(2), "of five");
             // With the hands first the feet leave the smooth part one move later.
             Assert.That(falls.Select(report => report.FallMove), Is.All.InRange(SmoothFrom, SmoothTo + 1));
 

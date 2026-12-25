@@ -96,7 +96,7 @@ Ta sama ściana, 20 m, te same chwyty dla rąk, różnią się tylko stopnie. En
 | | Najsłabsza noga | Najsłabsza ręka | Czas | Koniec |
 |---|---|---|---|---|
 | **Krawądki, dobra technika** | 0,82 | 0,99 | 97 s | na górze |
-| **Krawądki, pająk** | **0,17** | **0,54** | ok. 95–120 s | w 3 z 6 temp spada ok. 2 m przed końcem |
+| **Krawądki, pająk** | **0,17** | **0,54** | ok. 95–120 s | w 1 z 8 temp spada ok. 2 m przed końcem, na 28 m w 4 z 8 |
 | **Krawądki, pająk prostuje nogi w połowie** | 0,26, na końcu już 0,61 | 0,82 | 101 s | na górze |
 | **Klamy, dobra technika** | 0,93 | 1,00 | 97 s | na górze |
 | **Klamy, pająk** | 0,52 | 0,97 | **77 s** | na górze |
@@ -104,7 +104,7 @@ Ta sama ściana, 20 m, te same chwyty dla rąk, różnią się tylko stopnie. En
 **Wnioski:**
 
 1. **Pająk jest sprintem, a nie błędem, za który się przegrywa.** Na dobrych chwytach jest o 20% szybszy. Płaci połową siły nóg.
-2. **Na trudnych chwytach przestaje się opłacać.** Nie jest szybszy, po około 5 metrach nogi mają już tylko połowę sił, a na 18 metrach co drugi raz spada.
+2. **Na trudnych chwytach przestaje się opłacać.** Nie jest szybszy, po około 5 metrach nogi mają już tylko połowę sił, a na dłuższej ścianie co drugi raz spada (po 3.14, przedtem już na 18 metrach).
 3. **Z błędu da się wrócić.** Po wyprostowaniu nogi odzyskują jedną trzecią sił w 50 sekund, bez zatrzymywania się.
 4. **Dobra technika kosztuje tyle co przedtem,** więc nikt nie płaci za to, że ściana go do czegoś zmusza. Na Sprincie najsłabsza noga ma 0,90.
 
