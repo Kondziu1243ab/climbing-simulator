@@ -50,8 +50,8 @@ namespace ClimbingSim.Game
         {
             if (attempt != climber.Attempt) graph.Clear();
             attempt = climber.Attempt;
-            // After a fall the graph stays: the last seconds show what has happened.
-            if (climber.Simulation.Phase != ClimberPhase.Falling) graph.Add(climber.Simulation);
+            // In a fall the graph waits: the last seconds show what has happened.
+            if (!climber.Simulation.Fall.HasValue) graph.Add(climber.Simulation);
         }
 
         static Keyframe Flat(float time, float value) => new Keyframe(time, value, 0f, 0f, 0f, 0f);

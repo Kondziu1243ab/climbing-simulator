@@ -7857,6 +7857,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8034136650657646586, guid: e561075505f85c24886f9e59b3e624d2, type: 3}
   m_PrefabInstance: {fileID: 998011773}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1024444563
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1024444565}
+  - component: {fileID: 1024444564}
+  m_Layer: 0
+  m_Name: Rope
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1024444564
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024444563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af8504d6d6c9b0c4d93e30b362a624c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ClimbingSim.Game::ClimbingSim.Game.ClimberRope
+  climber: {fileID: 382828986}
+  material: {fileID: 2100000, guid: 97c178bbf840f644ba0bafcd0488149b, type: 2}
+--- !u!4 &1024444565
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024444563}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1045766650
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10989,6 +11035,7 @@ MonoBehaviour:
   offset: {x: 0.9, y: 0.5, z: 4.6}
   lookHeight: 0.85
   smoothTime: 0.25
+  smoothTimeInAFall: 0.08
   towardsJump: 0.35
   lookRange: {x: 0.8, y: 1.8}
   overhangTilt: 0.4
@@ -18191,3 +18238,4 @@ SceneRoots:
   - {fileID: 988573151}
   - {fileID: 8955458}
   - {fileID: 873767964}
+  - {fileID: 1024444565}

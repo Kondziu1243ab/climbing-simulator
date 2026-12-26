@@ -39,6 +39,8 @@ namespace ClimbingSim.Core
         public Limb? Selected;
         /// <summary>The button of the jump is held: the body crouches. It jumps when the button goes up.</summary>
         public bool Jump;
+        /// <summary>Lets go with everything at once, for tests of the fall.</summary>
+        public bool LetGo;
     }
 
     /// <summary>Free: holds nothing and hangs from the body.</summary>
@@ -48,6 +50,7 @@ namespace ClimbingSim.Core
     /// The climber on the wall, without MonoBehaviour. This class only sets the order of a step and shows the result:
     /// LimbControl (input, hold choice), HipPlanner and BodyMotion (pose), Balance (forces), JumpControl (a jump). They share a ClimberBody.
     /// Limbs get tired (Fatigue). An unbalanced body sags and swings, and when its grace is gone it falls (FallJudge).
+    /// A rope catches it, and it goes back to its last good holds (Comeback).
     /// </summary>
     public sealed class ClimberSimulation
     {
@@ -58,6 +61,7 @@ namespace ClimbingSim.Core
         readonly BodyMotion motion;
         readonly FallJudge falls;
         readonly JumpControl jump;
+        readonly Comeback comeback;
 
         public ClimberTuning Tuning => body.Tuning;
         /// <summary>Direction opposite to gravity in wall space. Tilts for overhangs.</summary>
@@ -112,8 +116,13 @@ namespace ClimbingSim.Core
         /// <summary>The last limb that let go on its own and why, or null. SlipCount increases every time.</summary>
         public FallReport? LastSlip => falls.LastSlip;
         public int SlipCount => falls.SlipCount;
-        /// <summary>Why the climber fell, or null.</summary>
+        /// <summary>Why the climber fell, or null. Only until the climber holds on again. FallCount increases every time.</summary>
         public FallReport? Fall => falls.Fall;
+        public int FallCount => falls.Count;
+        /// <summary>Height over the ground at which the rope stops the hips in this fall.</summary>
+        public float RopeStop => comeback.Stop;
+        /// <summary>How far the way back to the wall is, from 0 to 1. The limbs are on their holds from the start of it: the picture comes after them.</summary>
+        public float WayBack => Phase == ClimberPhase.Returning ? comeback.Part(Tuning.returnSeconds) : 1f;
         public JumpPhase JumpPhase => jump.Phase;
         /// <summary>Where the stick points during the crouch.</summary>
         public Vector3 JumpAim => jump.Aim;
@@ -144,6 +153,7 @@ namespace ClimbingSim.Core
                 for (int i = 0; i < 40; i++) planner.Search();
             motion.Settle();
             balance.Solve(Vector3.zero, false);
+            comeback = new Comeback(body, balance);
         }
 
         /// <summary>Puts the limbs on their holds and the hips in the middle, below the hands and above the feet.</summary>
@@ -151,12 +161,10 @@ namespace ClimbingSim.Core
         {
             Vector3 middle = Vector3.zero;
             int held = 0;
-            foreach (LimbData limb in body.Limbs) limb.Hold = startHolds[(int)limb.Id];
+            body.StandOn(startHolds);
             foreach (LimbData limb in body.Limbs)
             {
-                if (limb.Hold < 0) { limb.State = LimbState.Free; continue; }
-                limb.Aside = body.IsShared(limb, limb.Hold) ? 1f : 0f;
-                limb.Tip = body.GripPoint(limb, limb.Hold);
+                if (limb.Hold < 0) continue;
                 bool hand = limb.Id.IsHand();
                 middle += limb.Tip + new Vector3((hand ? -0.25f : -0.2f) * limb.Id.Side(), hand ? -0.86f : 0.54f, 0f);
                 held++;
@@ -168,19 +176,56 @@ namespace ClimbingSim.Core
 
         public void Step(in ClimberInput input, float dt)
         {
+            switch (Phase)
+            {
+                case ClimberPhase.Falling:
+                    HangOnTheRope(dt);
+                    return;
+                case ClimberPhase.Returning:
+                    // The body finds its balance on the holds before the player gets it back. A button pressed early works right after that.
+                    jump.Listen(new ClimberInput { Jump = input.Jump }, dt);
+                    Climb(default, dt);
+                    if (comeback.IsOver(Tuning.returnSeconds, dt)) falls.HoldOn();
+                    return;
+            }
+            if (input.LetGo) falls.LetGo();
+            else
+            {
+                jump.Listen(input, dt);
+                if (jump.Moves) jump.Move(dt);
+                else
+                {
+                    Climb(input, dt);
+                    balance.Spend(dt);
+                    falls.Step();
+                }
+            }
             if (Phase == ClimberPhase.Falling)
             {
-                motion.Fall(dt);
-                limbs.Trail(dt);
-                motion.BuildPose(dt);
-                return;
+                jump.Stop();
+                comeback.Begin();
             }
-            jump.Listen(input, dt);
-            if (jump.Moves)
-            {
-                jump.Move(dt);
-                return;
-            }
+            else comeback.Remember();
+        }
+
+        void HangOnTheRope(float dt)
+        {
+            motion.Fall(dt, Tuning.rope ? RopeStop : float.NegativeInfinity);
+            limbs.Trail(dt);
+            motion.BuildPose(dt);
+            if (!Tuning.rope || !comeback.IsOver(Tuning.fallSeconds, dt)) return;
+            comeback.StandThere();
+            planner.StartFrom(body.Hips);
+            motion.Settle();
+            balance.InTheAir();         // nothing of the time before the fall counts any more
+            balance.LeaveGrace(Tuning.grace);
+            balance.Solve(Vector3.zero, false);
+            falls.GetBack();
+        }
+
+        /// <summary>One step on the wall: limbs, body, forces.</summary>
+        void Climb(in ClimberInput input, float dt)
+        {
             bool crouching = jump.Phase == JumpPhase.Crouch;
             limbs.Select(input.Selected);
             limbs.Move(input.Move, dt);
@@ -194,8 +239,6 @@ namespace ClimbingSim.Core
             }
             motion.BuildPose(dt);
             balance.Solve(motion.Push, true);
-            balance.Spend(dt);
-            falls.Step();
         }
     }
 }

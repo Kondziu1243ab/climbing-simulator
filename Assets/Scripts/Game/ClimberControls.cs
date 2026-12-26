@@ -13,7 +13,7 @@ namespace ClimbingSim.Game
         readonly InputActionMap map = new InputActionMap("Climber");
         readonly InputAction[] limbs = new InputAction[4];
         readonly bool[] held = new bool[4];
-        readonly InputAction move, look, jump, confirm, restart, nextBoard, previousBoard, panel;
+        readonly InputAction move, look, jump, confirm, letGo, restart, nextBoard, previousBoard, panel;
         Limb? selected;
         Gamepad rumbling;
         float rumbleEnd;
@@ -28,6 +28,7 @@ namespace ClimbingSim.Game
             look = Stick("Look", "<Gamepad>/rightStick", "upArrow", "downArrow", "leftArrow", "rightArrow");
             jump = Button("Jump", "<Gamepad>/buttonSouth", "<Keyboard>/space");
             confirm = Button("Confirm", "<Gamepad>/buttonSouth", "<Keyboard>/enter", "<Keyboard>/numpadEnter", "<Keyboard>/space");
+            letGo = Button("LetGo", "<Keyboard>/backspace");      // only for tests of the fall
             restart = Button("Restart", "<Gamepad>/start", "<Keyboard>/r");
             nextBoard = Button("NextBoard", "<Gamepad>/dpad/right", "<Keyboard>/n");
             previousBoard = Button("PreviousBoard", "<Gamepad>/dpad/left", "<Keyboard>/b");
@@ -57,7 +58,8 @@ namespace ClimbingSim.Game
 
         public ClimberInput Read() => new ClimberInput
         {
-            Move = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f), Selected = selected, Jump = jump.ReadValue<float>() > PressPoint
+            Move = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f), Selected = selected, Jump = jump.ReadValue<float>() > PressPoint,
+            LetGo = letGo.ReadValue<float>() > PressPoint
         };
 
         public void Rumble(float seconds)

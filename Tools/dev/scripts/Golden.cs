@@ -9,7 +9,7 @@ using UnityEngine;
 /// Fingerprint of every step on all boards and on the main wall. Before a refactoring: Golden Save. After it: Golden Compare.
 /// Everything the simulation shows is mixed in, so any change of behaviour, down to the last bit, gives another number.
 /// CompareRested climbs without fatigue: against a reference of rested climbs it shows that fatigue changes nothing else.
-/// CompareWithoutFalls does the same for falls: whoever loses the balance climbs on.
+/// CompareWithoutFalls does the same for falls: whoever loses the balance climbs on. CompareWithoutRope: a fall ends on the ground, as before the rope.
 /// </summary>
 public static class Golden
 {
@@ -32,7 +32,7 @@ public static class Golden
             : $"RÓŻNE {different.Length} z {now.Length} (wzorzec miał {before.Length}):\n" + string.Join("\n", different);
     }
 
-    static bool rested, falls = true;
+    static bool rested, falls = true, rope = true;
 
     public static string CompareRested()
     {
@@ -46,6 +46,13 @@ public static class Golden
         falls = false;
         try { return Compare(); }
         finally { falls = true; }
+    }
+
+    public static string CompareWithoutRope()
+    {
+        rope = false;
+        try { return Compare(); }
+        finally { rope = true; }
     }
 
     static string[] Climbs()
@@ -66,10 +73,10 @@ public static class Golden
         return climbs.AsParallel().AsOrdered().Select(climb => climb()).ToArray();
     }
 
-    static ClimberTuning Tuning() => new ClimberTuning { fatigue = !rested, canFall = falls };
+    static ClimberTuning Tuning() => new ClimberTuning { fatigue = !rested, canFall = falls, rope = rope };
 
     /// <summary>Settings that the game does not use, so their code is compared too.</summary>
-    static ClimberTuning OddTuning() => new ClimberTuning { fatigue = !rested, canFall = falls, hipStick = false, hipAssist = 0.5f, limbSpeed = 2.2f, torsoSwing = 2f, heightWeight = 0.4f };
+    static ClimberTuning OddTuning() => new ClimberTuning { fatigue = !rested, canFall = falls, rope = rope, hipStick = false, hipAssist = 0.5f, limbSpeed = 2.2f, torsoSwing = 2f, heightWeight = 0.4f };
 
     static string Automatic(BoardLayout board, float pace, float air, int limit)
     {

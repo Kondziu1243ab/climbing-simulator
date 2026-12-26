@@ -209,7 +209,7 @@ namespace ClimbingSim.Core.Tests
         {
             List<HoldData> holds = new[] { (HoldKind.Edge, 9.5f), (HoldKind.Edge, 9.5f), (HoldKind.Smear, 8.1f), (HoldKind.Smear, 8.1f) }
                 .Select((hold, i) => new HoldPlacement(hold.Item1, i % 2 == 0 ? -0.22f : 0.22f, hold.Item2).ToData()).ToList();
-            ClimberSimulation sim = InGame(holds).Wait(1f);
+            ClimberSimulation sim = InGame(holds, tuning: new ClimberTuning { rope = false }).Wait(1f);
             Vector3[] last = null;
             Vector3 before = default;
             float speed = 0f, lost = 0f;
@@ -238,11 +238,11 @@ namespace ClimbingSim.Core.Tests
         }
 
         [Test]
-        public void FallEndsOnTheGround()
+        public void FallWithoutARopeEndsOnTheGround()
         {
             foreach (float overhang in new[] { 0f, 30f })
             {
-                ClimberSimulation sim = InGame(Station(HoldKind.SmallEdge, 0.25f, 1.5f, HoldKind.Smear), overhang);
+                ClimberSimulation sim = InGame(Station(HoldKind.SmallEdge, 0.25f, 1.5f, HoldKind.Smear), overhang, new ClimberTuning { rope = false });
                 Assert.That(Until(ClimberPhase.Falling, sim, LiftRightHand, 5f), Is.Not.EqualTo(Never));
                 sim.Hold(LiftRightHand, 200);
                 Assert.That(Vector3.Dot(sim.Hips, sim.Up), Is.InRange(0.2f, 0.4f));

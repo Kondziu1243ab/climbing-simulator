@@ -76,6 +76,14 @@ namespace ClimbingSim.Core
             leap = new Leap(body);
         }
 
+        /// <summary>The body has fallen off, and nothing of this jump is left.</summary>
+        public void Stop()
+        {
+            Phase = JumpPhase.None;
+            wanted = false;
+            debt = 0f;
+        }
+
         /// <summary>The button and the stick. Call at the beginning of every step.</summary>
         public void Listen(in ClimberInput input, float dt)
         {

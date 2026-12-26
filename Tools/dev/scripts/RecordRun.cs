@@ -61,6 +61,8 @@ public static class RecordRun
     static Camera side;
     static Transform[] bars;
     static bool stopWhenLost;
+    /// <summary>The other films show a wall or a fall to its end, without the rope.</summary>
+    static bool rope;
 
     static ClimberSimulation Sim => climber.Simulation;
     static bool Lost => Sim.Phase == ClimberPhase.Falling;
@@ -120,6 +122,52 @@ public static class RecordRun
             });
         }
         finally { hud.renderMode = RenderMode.ScreenSpaceOverlay; }
+    }
+
+    /// <summary>A whole run on the trial wall with somebody who falls and climbs on: the clock and the texts of the main mode.</summary>
+    public static async Task<string> Rescue()
+    {
+        run = Object.FindAnyObjectByType<SpeedRun>();
+        shots = null;
+        if (run == null || run.Climber.Board.name != TrialWall.Layout.Name) return "STOP: otwórz scenę TrialWall i wejdź w Play Mode";
+        climber = run.Climber;
+        PlayerStyle player = PlayerStyle.PeopleWithMistakes[7].With(style => { style.DeadZone = false; style.Falls = 6; });
+        var falls = new System.Collections.Generic.List<float>();
+        float clock = 0f;
+        VirtualPlayer.Climb(TrialWall.Layout, player, new ClimberTuning(), watch: sim =>
+        {
+            clock += 0.01f;
+            if (sim.FallCount > falls.Count) falls.Add(clock);
+        });
+        // The pad and the frames of the game change the time a little, so the first pictures come a while before a fall.
+        pictures = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.SelectMany(System.Linq.Enumerable.Take(falls, 3),
+            fall => System.Linq.Enumerable.Range(0, SheetColumns), (fall, column) => fall - 1.5f + 0.5f * column));
+        parts = new[] { (0f, 999f) };
+        rope = true;
+        var hud = GameObject.Find("Hud").GetComponent<Canvas>();
+        try
+        {
+            string result = await Record("rescue", Mathf.Max(1, pictures.Length / SheetColumns), async () =>
+            {
+                hud.renderMode = RenderMode.ScreenSpaceCamera;
+                hud.worldCamera = Camera.main;
+                hud.planeDistance = 0.1f;
+                await StartRun();
+                _ = PhotoOfTheFall();
+                string climbed = await Climb(TrialWall.Layout, player);
+                return $"upadki {Sim.FallCount} (bez sceny {falls.Count}), {climbed}";
+            });
+            return $"{run.Run.State} {ClimbingSim.Core.Run.Format(run.Run.Seconds)}, {result}";
+        }
+        finally { hud.renderMode = RenderMode.ScreenSpaceOverlay; }
+    }
+
+    /// <summary>The whole picture with its texts, a second after the first fall.</summary>
+    static async Task PhotoOfTheFall()
+    {
+        while (!Lost && Running) await Task.Yield();
+        for (float fell = Clock; Clock < fell + 1f && Running;) await Task.Yield();
+        snapshot = "Recordings/rescue.jpg";
     }
 
     static async Task<string> Wall(PlayerStyle player, (float From, float To)[] film)
@@ -486,6 +534,124 @@ public static class RecordRun
         });
     }
 
+    /// <summary>A climb that falls several times, seen from one side.</summary>
+    struct Catch
+    {
+        public string Title;
+        public BoardLayout Where;
+        /// <summary>Climbs this many moves before the first fall and between the falls, or gets tired and lifts a hand.</summary>
+        public int Moves;
+        public PlayerStyle Climbs;
+        public int Falls;
+        public bool FromTheSide;
+        public float Speed;
+    }
+
+    static readonly Catch[] Catches =
+    {
+        new Catch { Title = "Upadek w połowie ściany", Where = WithoutButton(TrialWall.Layout), Climbs = Steady, Moves = 26, Falls = 1, Speed = 1f },
+        new Catch { Title = "To samo z boku, 2 razy wolniej", Where = WithoutButton(TrialWall.Layout), Climbs = Steady, Moves = 26, Falls = 1, FromTheSide = true, Speed = 0.5f },
+        new Catch { Title = "Trzy upadki pod rząd, przewieszenie 45° (P6)", Where = BoardLayouts.Get("P6"), Falls = 3, Speed = 1f },
+        new Catch { Title = "P6 z boku", Where = BoardLayouts.Get("P6"), Falls = 1, FromTheSide = true, Speed = 0.5f },
+        new Catch { Title = "Za krótki skok", Where = BoardLayouts.Get("P12d"), Climbs = Impatient, Moves = 99, Falls = 1, Speed = 1f },
+        new Catch { Title = "Za krótki skok z boku", Where = BoardLayouts.Get("P12d"), Climbs = Impatient, Moves = 99, Falls = 1, FromTheSide = true, Speed = 0.5f }
+    };
+
+    /// <summary>The rope and the way back to the wall. Measures what the player waits for and how the picture moves.</summary>
+    public static async Task<string> Ropes()
+    {
+        run = null;
+        climber = Object.FindAnyObjectByType<Climber>();
+        if (climber == null || climber.Boards.Count != HoldLab.Boards.Count) return "STOP: otwórz scenę HoldLab i wejdź w Play Mode";
+        climber.Tuning.rope = true;
+        var boards = new Board[Catches.Length];
+        for (int i = 0; i < boards.Length; i++) boards[i] = Wall(Catches[i].Where, -20f - 6f * i, Catches[i].Where.Overhang > 0f ? 1f : 0f);
+        UseBoards(boards);
+        TextMesh label = Label();
+        shots = new int[0];
+        side = SideCamera();
+        side.rect = new Rect(0f, 0f, 1f, 1f);
+        across = true;
+        rope = true;
+        Keyboard keys = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+        return await Record("ropes", Catches.Length, async () =>
+        {
+            string all = "";
+            for (int i = 0; i < Catches.Length; i++)
+            {
+                Catch scene = Catches[i];
+                side.enabled = scene.FromTheSide;
+                label.transform.SetParent(scene.FromTheSide ? side.transform : Camera.main.transform, false);
+                label.text = scene.Title;
+                climber.SelectBoard(i);
+                last = null;
+                hidden = true;
+                await Wait(0.7f);
+                boardBegin = Time.time;
+                taken = i * SheetColumns;
+                var player = scene.Climbs != null ? new VirtualPlayer(scene.Where.Data(), scene.Where.Moves, scene.Climbs.With(style => style.Falls = 9)) : null;
+                for (int fall = 0; fall < scene.Falls; fall++)
+                {
+                    int falls = Sim.FallCount;
+                    float give = Clock + 40f;
+                    if (player == null)
+                        for (int limb = 0; limb < 4; limb++) Sim.SetEnergy((Limb)limb, 0.05f);
+                    while (Sim.FallCount == falls && Clock < give)
+                    {
+                        // The long way up is not worth watching.
+                        hidden = scene.FromTheSide || player != null && player.Index < scene.Moves - 3 && scene.Moves < 99;
+                        Time.timeScale = hidden && scene.Moves < 99 ? 2f : scene.Speed;
+                        ClimberInput input = player?.Input(Sim) ?? new ClimberInput { Selected = Limb.RightHand };
+                        Send(input.Selected, input.Move, input.Jump);
+                        if (player != null && player.Index >= scene.Moves) InputSystem.QueueStateEvent(keys, new UnityEngine.InputSystem.LowLevel.KeyboardState(Key.Backspace));
+                        await Frame();
+                        player?.Look(Sim, Time.deltaTime);
+                    }
+                    InputSystem.QueueStateEvent(keys, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                    Send(null, Vector2.zero);
+                    hidden = false;
+                    Time.timeScale = scene.Speed;
+                    string why = FallText.Describe(Sim.Fall.Value);
+                    float begins = Clock, next = 0f, from = climber.Board.ToWorld(climber.SmoothPose.Hips).y, pull = 0f, lowest = 99f, quickest = 0f, inWall = 9f, hip = 0f;
+                    var before = new SkeletonPose();
+                    while (Sim.Phase != ClimberPhase.Holding)
+                    {
+                        wanted = Clock - begins >= next && taken < (i + 1) * SheetColumns;
+                        if (wanted) next += 0.34f;
+                        bool returns = Sim.Phase == ClimberPhase.Returning;
+                        before.CopyFrom(climber.SmoothPose);
+                        await Frame();
+                        SkeletonPose now = climber.SmoothPose;
+                        pull = Mathf.Max(pull, climber.RopePull);
+                        lowest = Mathf.Min(lowest, climber.Board.ToWorld(now.Hips).y);
+                        Quaternion turned = Quaternion.Inverse(Quaternion.LookRotation(-now.Facing, now.Neck - now.Hips));
+                        for (int k = 0; k < 4; k++)
+                        {
+                            inWall = Mathf.Min(inWall, now.Tip[k].z, Mathf.Min(now.Middle[k].z, now.End[k].z));
+                            if (returns) quickest = Mathf.Max(quickest, Vector3.Distance(before.Tip[k], now.Tip[k]) / Time.deltaTime);
+                            if (k > 1) hip = Mathf.Max(hip, BodyModel.OverHipRange(turned * (now.Middle[k] - now.Root[k]), k == 2 ? -1f : 1f));
+                        }
+                    }
+                    all += $"\n  {scene.Title}, {fall + 1}: {why} Bez sterowania {Clock - begins:F2} s, lina {pull:F1} BW, najniżej {from - lowest:F2} m, wraca {from - climber.Board.ToWorld(climber.SmoothPose.Hips).y:F2} m niżej, " +
+                        $"najszybsza dłoń lub stopa {quickest:F1} m/s, najbliżej ściany {inWall * 100f:F0} cm, udo poza zakresem {hip:F0} st";
+                }
+                // The climb goes on.
+                float end = Clock + 2.5f;
+                while (Clock < end)
+                {
+                    ClimberInput input = player?.Input(Sim) ?? default;
+                    Send(input.Selected, input.Move, input.Jump);
+                    await Frame();
+                    player?.Look(Sim, Time.deltaTime);
+                }
+                Send(null, Vector2.zero);
+                Time.timeScale = 1f;
+            }
+            across = false;
+            return all;
+        });
+    }
+
     /// <summary>One jump, or a climb with a clock when there is no text about it.</summary>
     struct Leap
     {
@@ -789,6 +955,7 @@ public static class RecordRun
     static async Task<string> Record(string name, int rows, System.Func<Task<string>> climb)
     {
         climber = Object.FindAnyObjectByType<Climber>();
+        climber.Tuning.rope = rope;
         last = null;
         frames = filmed = jumps = taken = 0;
         hidden = false;

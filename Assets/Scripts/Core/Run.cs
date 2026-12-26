@@ -71,7 +71,7 @@ namespace ClimbingSim.Core
             else if (State == RunState.Running)
             {
                 Seconds = ++steps * dt;
-                if (climber.Phase == ClimberPhase.Falling) return;      // a body that falls past the button has not climbed there
+                if (climber.Fall.HasValue) return;      // a body that falls past the button has not climbed there
                 for (Limb hand = Limb.LeftHand; hand <= Limb.RightHand; hand++)
                 {
                     if (!finish.IsTouchedBy(climber.Tip(hand))) continue;

@@ -186,10 +186,25 @@ namespace ClimbingSim.Core.Tests
                 Assert.That(holds[move.Hold].IsFor(move.Limb), $"hold {move.Hold}");
         }
 
+        /// <summary>The rope catches the climber, the clock goes on, and the player climbs the same metres again.</summary>
+        [Test]
+        public void FallCostsTimeButDoesNotEndTheRun()
+        {
+            PlayerStyle person = PlayerStyle.PeopleWithMistakes[7];
+            VirtualPlayerReport once = VirtualPlayer.Climb(TrialWall.Layout, person), again = VirtualPlayer.Climb(TrialWall.Layout, person.With(style => style.Falls = 5));
+            TestContext.WriteLine($"{once}\n{again}");
+            Assert.That(once.RunSeconds, Is.LessThan(0f));
+            Assert.That(again.RunSeconds, Is.GreaterThan(0f), "touches the button");
+            Assert.That(again.Falls, Is.InRange(1, 5));
+            Assert.That(again.Done, Is.EqualTo(again.Moves), "moves made twice count once");
+            Assert.That(again.RunSeconds, Is.GreaterThan(once.Seconds + 2.5f));
+            Assert.That(again.ReachedTop, Is.False, "that is only for a climb without a fall");
+        }
+
         [Test]
         public void HandThatFallsPastTheButtonDoesNotStopTheClock()
         {
-            Player Falling(Vector2 button) => new Player(button, Create(Station(HoldKind.Edge, 0.25f, 1.5f, HoldKind.Smear), tuning: new ClimberTuning()));
+            Player Falling(Vector2 button) => new Player(button, Create(Station(HoldKind.Edge, 0.25f, 1.5f, HoldKind.Smear), tuning: new ClimberTuning { rope = false }));
             var hanging = new ClimberInput { Selected = Limb.RightHand };
             var first = Falling(new Vector2(5f, 0f));
             first.Start();

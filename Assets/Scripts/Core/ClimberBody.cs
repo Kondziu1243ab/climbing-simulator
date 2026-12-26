@@ -84,6 +84,28 @@ namespace ClimbingSim.Core
             for (int i = 0; i < 4; i++) Limbs[i] = new LimbData((Limb)i);
         }
 
+        /// <summary>Puts every limb firmly on its hold. -1 for one that holds nothing. The hips have to be there already.</summary>
+        public void StandOn(int[] holds)
+        {
+            ActiveLimb = -1;
+            Velocity = MissingForce = Vector3.zero;
+            // All holds first, because two hands may share one.
+            foreach (LimbData limb in Limbs)
+            {
+                limb.Hold = holds[(int)limb.Id];
+                limb.State = limb.Hold < 0 ? LimbState.Free : LimbState.Planted;
+                limb.HangVelocity = Vector3.zero;
+                limb.Stretch = 0f;
+                limb.Grip = 1f;
+            }
+            foreach (LimbData limb in Limbs)
+            {
+                if (limb.Hold < 0) continue;
+                limb.Aside = IsShared(limb, limb.Hold) ? 1f : 0f;
+                limb.Tip = GripPoint(limb, limb.Hold);
+            }
+        }
+
         /// <summary>One bit for every limb that holds on.</summary>
         public int PlantedMask
         {

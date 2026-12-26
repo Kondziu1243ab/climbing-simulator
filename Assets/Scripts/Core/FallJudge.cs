@@ -2,15 +2,18 @@ using UnityEngine;
 
 namespace ClimbingSim.Core
 {
-    /// <summary>Slipping: the limb that did not hold is off, and a moment is left to catch something. Falling: nothing holds any more.</summary>
-    public enum ClimberPhase { Holding, Slipping, Falling }
+    /// <summary>
+    /// Slipping: the limb that did not hold is off, and a moment is left to catch something. Falling: nothing holds any more, until the rope does.
+    /// Returning: back to the last good holds. The player has no influence yet.
+    /// </summary>
+    public enum ClimberPhase { Holding, Slipping, Falling, Returning }
 
     /// <summary>
-    /// What was wrong. Bent: the grips would do, but not the muscles of the bent limbs. All but the last three can be taken away one by one to see whether the body would have held.
+    /// What was wrong. Bent: the grips would do, but not the muscles of the bent limbs. All but the last four can be taken away one by one to see whether the body would have held.
     /// OffBalance: the same holds would do with the body in another place. WeakHolds: nothing would help. NoHold: no hand was on the wall.
-    /// ShortJump: the hands did not get to the holds.
+    /// ShortJump: the hands did not get to the holds. OnPurpose: the player let go.
     /// </summary>
-    public enum FallReason { BadAngle, Bent, Tired, BadFeet, TooFast, OffBalance, WeakHolds, NoHold, ShortJump }
+    public enum FallReason { BadAngle, Bent, Tired, BadFeet, TooFast, OffBalance, WeakHolds, NoHold, ShortJump, OnPurpose }
 
     /// <summary>Which limb did not hold, and why.</summary>
     public readonly struct FallReport
@@ -63,8 +66,9 @@ namespace ClimbingSim.Core
         /// <summary>The last limb that let go on its own, or null.</summary>
         public FallReport? LastSlip { get; private set; }
         public int SlipCount { get; private set; }
-        /// <summary>Why the climber fell, or null.</summary>
+        /// <summary>Why the climber fell, or null. Only until the climber holds on again.</summary>
         public FallReport? Fall { get; private set; }
+        public int Count { get; private set; }
 
         public FallJudge(ClimberBody body, LimbControl limbs, Balance balance)
         {
@@ -102,10 +106,22 @@ namespace ClimbingSim.Core
         /// <summary>A jump that did not reach its hold. Nothing holds the body any more, so it falls also when the grace is not counted.</summary>
         public void Miss(int hold) => Drop(new FallReport(null, hold, FallReason.ShortJump));
 
+        public void LetGo() => Drop(new FallReport(null, -1, FallReason.OnPurpose));
+
+        /// <summary>The rope has stopped the body, and it goes back to the wall.</summary>
+        public void GetBack() => Phase = ClimberPhase.Returning;
+
+        public void HoldOn()
+        {
+            Phase = ClimberPhase.Holding;
+            Fall = null;
+        }
+
         void Drop(in FallReport report)
         {
             Phase = ClimberPhase.Falling;
             Fall = report;
+            Count++;
             foreach (LimbData limb in body.Limbs)
                 if (limb.State != LimbState.Free) limbs.LetGo(limb);
         }

@@ -189,6 +189,53 @@ namespace ClimbingSim.Core.Tests
             Assert.That(least, Is.LessThan(60f));
         }
 
+        /// <summary>The rope catches the body in the middle of any move and any speed. At the end of the fall it hangs with the head up where the simulation wants it.</summary>
+        [Test]
+        public void RopeCatchesTheBody([Values("P1", "P2", "P3", "P4", "P6")] string name, [Values(1f, 2f)] float drop, [Values(0f, 3f)] float speed)
+        {
+            LetGo(name);
+            // As after a jump that was too short.
+            for (int i = 0; i < before.Tip.Length; i++)
+            {
+                before.Root[i] -= Vector3.up * (speed * Dt);
+                before.Middle[i] -= Vector3.up * (speed * Dt);
+                before.End[i] -= Vector3.up * (speed * Dt);
+                before.Tip[i] -= Vector3.up * (speed * Dt);
+            }
+            before.Hips -= Vector3.up * (speed * Dt);
+            before.Neck -= Vector3.up * (speed * Dt);
+            before.HeadTop -= Vector3.up * (speed * Dt);
+            ragdoll.Stop();
+            ragdoll.Begin(board, before, start, Dt);
+
+            Vector3 top = board.ToWorld(ClimberRope.Top(start.Hips, board.Up, start.Hips.y + 6f));
+            const float lowest = 0.65f;
+            float stop = board.ToWorld(start.Hips).y - drop, length = ClimberRagdoll.RopeLength(top, board.ToWorld(start.Hips), drop, lowest), hardest = 0f, stretch = 0f, inWall = 0f;
+            Vector3 old = start.Hips;
+            float last = 0f;
+            void Check()
+            {
+                hardest = Mathf.Max(hardest, ragdoll.HangOn(top, length));
+                stretch = Mathf.Max(stretch, Stretch(pose));
+                foreach (Vector3 point in Points(pose)) inWall = Mathf.Min(inWall, point.z);
+                last = Vector3.Distance(old, pose.Hips) / Dt;
+                old = pose.Hips;
+            }
+            Fall(2f, Check);
+            float height = board.ToWorld(pose.Hips).y, upright = Vector3.Dot((pose.Neck - pose.Hips).normalized, board.Up);
+            TestContext.WriteLine($"pull {hardest:F1} BW, hangs {height - stop:F2} m from the stop at {last:F2} m/s, upright {upright:F2}, joints {stretch * 100f:F1} cm, wall {inWall * 100f:F1} cm");
+            Assert.That(hardest, Is.InRange(1.2f, 4f));
+            if (BoardLayouts.Get(name).Overhang > 5f) Assert.That(height, Is.InRange(lowest - 0.2f, stop + 0.2f), "swings out from under the overhang");
+            else
+            {
+                Assert.That(height, Is.EqualTo(stop).Within(0.2f));
+                Assert.That(last, Is.LessThan(0.8f), "still flying about");
+            }
+            Assert.That(upright, Is.GreaterThan(0.6f));
+            Assert.That(stretch, Is.LessThan(0.03f));
+            Assert.That(inWall, Is.GreaterThan(-0.01f));
+        }
+
         [Test]
         public void SecondFallIsLikeTheFirst()
         {

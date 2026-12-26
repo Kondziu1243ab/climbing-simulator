@@ -99,6 +99,14 @@ namespace ClimbingSim.Core
         /// <summary>Grace that is left after this limb has slipped.</summary>
         public float lastChance = 0.45f;
 
+        // After a fall. Together always the same time, or the race would not be fair.
+        /// <summary>A rope catches the climber, who then goes on from the last good holds. Without it the fall ends the climb.</summary>
+        public bool rope = true;
+        /// <summary>Seconds from letting go until the climber reaches for the wall, and until all limbs are there.</summary>
+        public float fallSeconds = 2f, returnSeconds = 0.5f;
+        /// <summary>Every limb has at least this much energy then. More, and letting go would be a quicker rest than a rest on good holds.</summary>
+        public float energyAfterFall = 0.2f;
+
         /// <summary>Missing balance (BW) that still counts as holding on.</summary>
         public float residualTolerance = 0.08f;
     }

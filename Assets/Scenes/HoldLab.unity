@@ -34945,6 +34945,7 @@ MonoBehaviour:
   offset: {x: 1, y: 0.7, z: 3.4}
   lookHeight: 0.45
   smoothTime: 0.25
+  smoothTimeInAFall: 0.08
   towardsJump: 0.35
   lookRange: {x: 0.8, y: 1.8}
   overhangTilt: 0.4
@@ -42033,6 +42034,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1349356027665194935, guid: a55cad65101e71743ac49f5ae67c43d8, type: 3}
   m_PrefabInstance: {fileID: 1923343097}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1928107953
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1928107955}
+  - component: {fileID: 1928107954}
+  m_Layer: 0
+  m_Name: Rope
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1928107954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1928107953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af8504d6d6c9b0c4d93e30b362a624c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ClimbingSim.Game::ClimbingSim.Game.ClimberRope
+  climber: {fileID: 1122085223}
+  material: {fileID: 2100000, guid: 97c178bbf840f644ba0bafcd0488149b, type: 2}
+--- !u!4 &1928107955
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1928107953}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1929243783
 GameObject:
   m_ObjectHideFlags: 0
@@ -46167,3 +46214,4 @@ SceneRoots:
   - {fileID: 690907890}
   - {fileID: 1278253043}
   - {fileID: 312548141}
+  - {fileID: 1928107955}

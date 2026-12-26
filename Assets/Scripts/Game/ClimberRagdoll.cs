@@ -27,6 +27,9 @@ namespace ClimbingSim.Game
         /// <summary>Tiny hands would shake. Smallest moment of inertia in kg m2.</summary>
         const float LeastInertia = 0.004f;
 
+        /// <summary>Part of the pull of the rope that the hands take, so it gets to the chest.</summary>
+        const float ChestPart = 0.75f;
+
         sealed class Part
         {
             public Rigidbody Body, Above;
@@ -43,7 +46,7 @@ namespace ClimbingSim.Game
         /// <summary>Turn of a part against its parent in the middle of the range of its joint.</summary>
         readonly Quaternion[] rest = new Quaternion[Limbs + 12];
         readonly PhysicsMaterial skin;
-        float settled;
+        float settled, mass;
 
         /// <summary>Whether the body falls now.</summary>
         public bool Active { get; private set; }
@@ -131,6 +134,31 @@ namespace ClimbingSim.Game
         {
             if (settled < 1f) Settle(Mathf.Min(1f, settled + dt / SettleSeconds));
             Read(board, pose);
+        }
+
+        /// <summary>
+        /// Length of the rope, without a load, that stops the hips so much lower. Off an overhang the body then swings out under the top of the wall
+        /// and gets lower still, but not down to the ground.
+        /// </summary>
+        public static float RopeLength(Vector3 top, Vector3 hips, float drop, float lowest) =>
+            Mathf.Min(Vector3.Distance(top, hips + Vector3.down * drop), top.y - lowest) - Rope.Give;
+
+        /// <summary>The rope pulls at the harness. Call after Step.</summary>
+        /// <param name="top">Where the rope hangs, in the world.</param>
+        /// <param name="length">Its length without a load.</param>
+        /// <returns>The pull in body weights.</returns>
+        public float HangOn(Vector3 top, float length)
+        {
+            Rigidbody pelvis = parts[Pelvis].Body;
+            Vector3 way = top - pelvis.position;
+            float distance = way.magnitude;
+            way /= distance;
+            float tension = Rope.Tension(distance - length, -Vector3.Dot(pelvis.linearVelocity, way));
+            Vector3 force = way * (tension * mass * -Physics.gravity.y);
+            // A person holds on to the rope and stays upright. Pulled at the hips alone, this body would hang with its head down.
+            pelvis.AddForce(force * (1f - ChestPart));
+            parts[Chest].Body.AddForceAtPosition(force * ChestPart, parts[Chest].End);
+            return tension;
         }
 
         void Settle(float amount)
@@ -239,6 +267,7 @@ namespace ClimbingSim.Game
 
             var body = part.AddComponent<Rigidbody>();
             body.mass = mass;
+            this.mass += mass;
             body.excludeLayers = 1 << Layer;
             body.centerOfMass = new Vector3(0f, centre * length, 0f);
             float across = mass * (length * length / 12f + radius * radius / 4f), around = mass * radius * radius / 2f;

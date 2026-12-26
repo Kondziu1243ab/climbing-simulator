@@ -32,9 +32,13 @@ namespace ClimbingSim.Core
             this.balance = balance;
         }
 
-        /// <summary>Puts a new body straight into the planned place.</summary>
+        /// <summary>Puts a new body, or one that comes back after a fall, straight into the planned place.</summary>
         public void Settle()
         {
+            SetTurn(0f);
+            turnVelocity = 0f;
+            pushStrength = 1f;
+            jolt = torsoAngles = torsoVelocity = Push = Vector3.zero;
             body.Hips = HipsTarget = planner.Plan;
             foreach (LimbData limb in body.Limbs)
                 if (limb.State == LimbState.Free)
@@ -127,12 +131,17 @@ namespace ClimbingSim.Core
             return now;
         }
 
-        /// <summary>Nothing holds the body. A simple fall down to the ground, for tests and tools without a scene. In the game ClimberRagdoll moves the body from here on.</summary>
-        public void Fall(float dt)
+        /// <summary>
+        /// Nothing but the rope holds the body. A simple fall down to the ground, for tests and tools without a scene. In the game ClimberRagdoll moves the body from here on.
+        /// </summary>
+        /// <param name="stop">Height at which the hips hang on the rope.</param>
+        public void Fall(float dt, float stop)
         {
-            body.Velocity -= body.Up * (Gravity * dt);
+            float pull = Rope.Tension(stop + Rope.Give - Vector3.Dot(body.Hips, body.Up), -Vector3.Dot(body.Velocity, body.Up));
+            body.Velocity += body.Up * ((pull - 1f) * Gravity * dt);
             body.Hips += body.Velocity * dt;
-            body.Hips.z = Mathf.Max(body.Hips.z, BodyModel.MinWallDistance);
+            // The rope keeps it in front of the wall. Nothing else would stop a body that drifts away.
+            body.Hips.z = Mathf.Clamp(body.Hips.z, BodyModel.MinWallDistance, BodyModel.MaxWallDistance);
             float under = Lying - Vector3.Dot(body.Hips, body.Up);
             if (under <= 0f) return;
             body.Hips += body.Up * under;

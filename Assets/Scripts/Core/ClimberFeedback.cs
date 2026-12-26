@@ -80,7 +80,7 @@ namespace ClimbingSim.Core
             {
                 hangs[i] = climber.State((Limb)i) == LimbState.Free;
                 if (off == (Limb)i) slipped[i] = 1f;
-                else if (climber.Phase == ClimberPhase.Holding) slipped[i] = Mathf.Max(0f, slipped[i] - dt / SlippedSeconds);
+                else if (climber.Phase == ClimberPhase.Holding || climber.Phase == ClimberPhase.Returning) slipped[i] = Mathf.Max(0f, slipped[i] - dt / SlippedSeconds);
                 tired[i] = SmoothStep(TiredFrom, TiredTo, climber.Energy((Limb)i));
                 tremble[i] = SmoothStep(TrembleFrom, TrembleTo, climber.Use((Limb)i));
                 // A rested thigh pushes the body up without shaking, however hard it works. Only a tired one shakes.
@@ -94,7 +94,7 @@ namespace ClimbingSim.Core
             for (int i = 0; i < 2; i++) slip[i] = Mathf.Max(0f, tremble[i] - Mathf.Max(slip[2], slip[3]));
             for (int i = 0; i < 4; i++) SlideLimb(i, climber.Force((Limb)i), dt);
             Sway = Mathf.Lerp(Sway, SmoothStep(SwayFrom, SwayTo, climber.Wobble), 1f - Mathf.Exp(-dt / SwayTime));
-            Losing = climber.Phase == ClimberPhase.Holding ? Mathf.Clamp01(climber.GraceUsed / climber.Tuning.grace) : 1f;
+            Losing = climber.Phase == ClimberPhase.Slipping || climber.Phase == ClimberPhase.Falling ? 1f : Mathf.Clamp01(climber.GraceUsed / climber.Tuning.grace);
             Shaking = climber.Phase != ClimberPhase.Falling && climber.Residual > climber.Tuning.residualTolerance ? Losing : 0f;
             Opening = Mathf.Clamp01(Mathf.Abs(climber.Turn) / BodyMotion.MaxTurn);
         }

@@ -265,7 +265,7 @@ Niezależnie od trybu: przypisanie do **części ciała**, nigdy do położenia 
 
 ## 8. Upadek (lina i ragdoll)
 
-Gracza zatrzymuje lina. Wartości startowe, do strojenia: zatrzymanie 1–2 m niżej i powrót na ścianę po ok. 2 s.
+Gracza zatrzymuje lina 1–2 m niżej, a po 2,5 s postać wraca na ostatnie dobre chwyty. Jak to działa: [upadek](../development/physics/upadek.md#lina).
 
 Zalecenia z [dokumentacji Unity 6.6](https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/ragdoll/ragdoll-stability):
 wyłączyć *Enable Preprocessing*, włączyć projekcję na jointach, dać 10–20 iteracji solvera przy drganiach,

@@ -23,14 +23,15 @@ namespace ClimbingSim.Game
             best.text = game.Best > 0f ? "Rekord " + Run.Format(game.Best) : "Jeszcze bez rekordu";
 
             ClimberSimulation climber = game.Climber.Simulation;
-            float height = Mathf.Max(climber.Tip(Limb.LeftHand).y, climber.Tip(Limb.RightHand).y), top = game.Finish.Position.y;
+            SkeletonPose body = game.Climber.SmoothPose;        // in a fall only the picture knows where the body is
+            float height = Mathf.Max(body.Tip[0].y, body.Tip[1].y), top = game.Finish.Position.y;
             progress.anchorMax = new Vector2(1f, Mathf.Clamp01(height / top));
             distance.text = $"do mety\n{Mathf.Max(0f, top - height):0} m";
 
-            // Until there is a rope (plan 3.7), a fall is the end of the attempt. After the finish it does not matter any more.
+            // The clock goes on. The reason stays while the climber hangs on the rope. After the finish it does not matter any more.
             FallReport? fall = run.State == RunState.Finished ? null : climber.Fall;
             title.text = fall.HasValue ? "Upadek" : Title(run);
-            detail.text = fall.HasValue ? FallText.Describe(fall.Value) + "\nA / Enter: od nowa" : Detail(run);
+            detail.text = fall.HasValue ? FallText.Describe(fall.Value) : Detail(run);
             hint.text = fall.HasValue || run.State == RunState.Finished || climber.GrabCount >= GrabsWithHint ? "" : Controls;
         }
 

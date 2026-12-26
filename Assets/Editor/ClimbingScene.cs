@@ -16,7 +16,7 @@ namespace ClimbingSim.Editor
     {
         public static readonly string TestBoardsPath = PathOf("TestBoards"), HoldLabPath = PathOf("HoldLab");
 
-        public readonly Material Body, Wall, Ground, Finish, Line, Point, Aim, Outline;
+        public readonly Material Body, Wall, Ground, Finish, Line, Rope, Point, Aim, Outline;
         public readonly Dictionary<HoldKind, GameObject> Holds;
         readonly string path;
         readonly Scene scene;
@@ -36,6 +36,7 @@ namespace ClimbingSim.Editor
             Ground = MaterialAsset("Ground", lit, new Color(0.22f, 0.23f, 0.25f));
             Finish = MaterialAsset("Finish", unlit, Color.white);
             Line = MaterialAsset("Line", "Universal Render Pipeline/Particles/Unlit", Color.white);
+            Rope = MaterialAsset("Rope", lit, new Color(0.85f, 0.75f, 0.45f));
             Point = MaterialAsset("Point", unlit, Color.magenta);
             Aim = MaterialAsset("Aim", "Climbing/Always Visible", Color.magenta);
             Outline = MaterialAsset("Outline", "Climbing/Always Visible", Color.white);
@@ -62,6 +63,9 @@ namespace ClimbingSim.Editor
             var view = GetOrAdd<ClimberView>(climber.gameObject);
             Set(view, "climber", climber);
             Set(view, "material", Body);
+            var rope = GetOrAdd<ClimberRope>(Node("Rope", null));
+            Set(rope, "climber", climber);
+            Set(rope, "material", Rope);
             var highlight = GetOrAdd<HoldHighlight>(Node("HoldHighlight", null));
             Set(highlight, "climber", climber);
             Set(highlight, "aimMaterial", Aim);

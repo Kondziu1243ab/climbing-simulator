@@ -21,7 +21,8 @@ Kolejność ustala `ClimberSimulation.Step`:
 | 7 | Ile ten krok kosztował: energia kończyn, świeże chwyty i zapas łaski | `Balance.Spend`, `Fatigue` | [zmęczenie](zmeczenie.md), [pośpiech](sily-i-rownowaga.md#pośpiech) |
 | 8 | Zapas łaski się skończył? Puszcza kończyna, potem spada ciało | `FallJudge` | [upadek](upadek.md) |
 
-Podczas upadku liczy się już tylko lot ciała (`BodyMotion.Fall`) i zwisające kończyny. Kroki 0–8 wracają na nowej próbie.
+Podczas upadku liczy się już tylko lot ciała na linie (`BodyMotion.Fall`) i zwisające kończyny. Po 2 s `Comeback` stawia postać na ostatnich dobrych chwytach,
+a po kolejnym 0,5 s wracają kroki 0–8.
 
 Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Obraz, dźwięk i wibracje tylko je czytają i nigdy nie wpływają na symulację.
 
@@ -36,6 +37,7 @@ Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Ob
 | `GripQuality` | jak dobrze ustawienie ciała pasuje do chwytu |
 | `Fatigue` | [zmęczenie](zmeczenie.md): sam wzór, port `fatigue_model.py` |
 | `FallJudge` | [upadek](upadek.md): kto puszcza, kiedy spada ciało i dlaczego |
+| `Comeback`, `Rope` | [powrót](upadek.md#powrót): dokąd i po jakim czasie postać wraca, jak ciągnie lina |
 | `JumpControl`, `Leap` | [skok](skok.md): kolejność i wybór chwytów, fizyka wybicia i przewidywanie, port `jump_model.py` |
 | `HoldCatalog`, `BoardLayouts` | chwyty i plansze testowe |
 | `Walls`, `Route`, `SpeedWall`, `SprintWall`, `TrialWall` | [ściany głównego trybu](../sciany.md): lista, układanie, ściana 25 m, Sprint i ściana prób |

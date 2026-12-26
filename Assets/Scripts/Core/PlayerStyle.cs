@@ -44,6 +44,11 @@ namespace ClimbingSim.Core
         /// </summary>
         public int Attempts = 1;
 
+        /// <summary>How many falls this player accepts. After one more the climb is over. With 0 a climb measures the wall and not the rope.</summary>
+        public int Falls;
+        /// <summary>After a fall this player rests until both hands have this much energy.</summary>
+        public float EnergyAfterFall = 0.5f;
+
         public JumpHabit Jumps;
         /// <summary>A wise player jumps only with this much energy in both hands.</summary>
         public float JumpEnergy = 0.85f;

@@ -19,6 +19,8 @@ namespace ClimbingSim.Core
         /// <summary>What a wise player calls a good hold (BW), and how many good rows he wants above a jump to get the strength back.</summary>
         const float GoodHold = 0.6f, GoodFoothold = 1f;
         const int EasyRows = 3;
+        /// <summary>Nobody waits longer than this for the strength after a fall (s).</summary>
+        const float LongestRest = 20f;
 
         enum Mistake { None, WrongHold, EarlyRelease, Hesitation }
 
@@ -32,16 +34,20 @@ namespace ClimbingSim.Core
             public Mistake Mistake;
             /// <summary>How serious the mistake is, from 0 to 1.</summary>
             public float Size;
-            /// <summary>A jump that the player makes instead of climbing the rows below it.</summary>
-            public bool IsShortcut;
+            /// <summary>For a jump that the player makes instead of climbing the rows below it: the plan without this jump.</summary>
+            public List<Planned> OnFoot;
+            public readonly bool IsShortcut => OnFoot != null;
+            /// <summary>Counted in the report. After a fall some moves are made again.</summary>
+            public bool Counted;
         }
 
         readonly IReadOnlyList<HoldData> holds;
         readonly PlayerStyle style;
-        List<Planned> plan, withoutJump;
-        int index, looks, failures, sinceDecision, onFoot = -1;
-        float moveTime, settleTime, pause, way;
-        bool steering, newRow;
+        readonly int[] firstHolds = new int[4];
+        List<Planned> plan;
+        int index, looks, failures, sinceDecision, onFoot = -1, falls = -1;
+        float moveTime, settleTime, pause, resting, way;
+        bool steering, newRow, fallen;
         int aimed;
         Vector2 target;
         ClimberInput held;
@@ -166,7 +172,12 @@ namespace ClimbingSim.Core
         /// <summary>What the hands do with the pad now. With a pad in Play Mode: call this, let the game run, then call Look.</summary>
         public ClimberInput Input(ClimberSimulation sim)
         {
-            if (Done || pause > 0f || !steering) return default;
+            if (falls < 0)
+            {
+                falls = sim.FallCount;
+                for (int i = 0; i < 4; i++) firstHolds[i] = sim.HoldOf((Limb)i);
+            }
+            if (Done || fallen || pause > 0f || !steering) return default;
             if (newRow) LookForAShortcut(sim);
             newRow = false;
             Planned step = plan[index];
@@ -199,8 +210,13 @@ namespace ClimbingSim.Core
         /// <summary>Sees what came out of the input in this time and decides what is next.</summary>
         public void Look(ClimberSimulation sim, float seconds)
         {
-            Done |= sim.Phase == ClimberPhase.Falling;
+            if (sim.FallCount > falls) Fall(sim);
             if (Done) return;
+            if (fallen)
+            {
+                if (sim.Phase == ClimberPhase.Holding && IsRested(sim, seconds)) GoOn(sim);
+                return;
+            }
             if (pause > 0f)
             {
                 pause -= seconds;
@@ -230,6 +246,63 @@ namespace ClimbingSim.Core
             Judge(step, sim);
             pause = style.Rest;
             Begin();
+        }
+
+        /// <summary>Nobody makes the same mistake again right after the rope has caught them.</summary>
+        void Fall(ClimberSimulation sim)
+        {
+            falls = sim.FallCount;
+            fallen = true;
+            resting = 0f;
+            Done |= falls > style.Falls;
+            if (Done) return;
+            Planned step = plan[index];
+            step.Mistake = Mistake.None;
+            plan[index] = step;
+            if (step.IsShortcut) StayOnTheWall();
+        }
+
+        /// <summary>After a fall everybody sees the tired arms and shakes them out first.</summary>
+        bool IsRested(ClimberSimulation sim, float seconds)
+        {
+            resting += seconds;
+            return resting >= LongestRest || Mathf.Min(sim.Energy(Limb.LeftHand), sim.Energy(Limb.RightHand)) >= style.EnergyAfterFall;
+        }
+
+        /// <summary>Back on lower holds: goes on with the move that follows them.</summary>
+        void GoOn(ClimberSimulation sim)
+        {
+            fallen = false;
+            int[] holds = (int[])firstHolds.Clone();
+            int from = 0, most = -1;
+            for (int i = 0; i <= index; i++)
+            {
+                int same = 0;
+                for (int limb = 0; limb < 4; limb++)
+                    if (holds[limb] == sim.HoldOf((Limb)limb)) same++;
+                if (same >= most)
+                {
+                    most = same;
+                    from = i;
+                }
+                ClimbMove move = plan[i].Move;
+                if (move.Hold < 0) continue;
+                holds[(int)move.Limb] = move.Hold;
+                if (move.IsJump) holds[(int)Limb.RightHand] = move.Right;
+            }
+            for (int i = from; i < index; i++) Count(i, false);
+            index = from;
+            failures = 0;
+            pause = 0f;
+            Begin();
+        }
+
+        void Count(int move, bool done)
+        {
+            Planned step = plan[move];
+            if (step.Counted != done) Report.Done += done ? 1 : -1;
+            step.Counted = done;
+            plan[move] = step;
         }
 
         void Begin()
@@ -290,12 +363,12 @@ namespace ClimbingSim.Core
             }
             if (end < 0) return;
 
-            withoutJump = new List<Planned>(plan);
+            var onFootPlan = new List<Planned>(plan);
             int above = plan[end - 1].Row;
             List<Planned> feet = plan.GetRange(index, end - index).FindAll(step => step.Row == above && !step.Move.Limb.IsHand());
             Planned instead = plan[index];
             instead.Move = jump;
-            instead.IsShortcut = true;
+            instead.OnFoot = onFootPlan;
             if (instead.Mistake == Mistake.WrongHold) instead.Mistake = Mistake.None;
             Report.Moves -= end - index - 1 - feet.Count;
             plan.RemoveRange(index, end - index);
@@ -324,6 +397,7 @@ namespace ClimbingSim.Core
         /// <summary>The jump looks too long after all. The first limb of the row ends the crouch.</summary>
         void StayOnTheWall()
         {
+            List<Planned> withoutJump = plan[index].OnFoot;
             Report.Moves += withoutJump.Count - plan.Count;
             plan = withoutJump;
             onFoot = plan[index].Row;
@@ -338,7 +412,7 @@ namespace ClimbingSim.Core
             bool there = Holds(sim, move.Limb, move.Hold) && (!move.IsJump || Holds(sim, Limb.RightHand, move.Right));
             if (move.Hold < 0 && !move.Touched.HasValue || move.Hold >= 0 && there)
             {
-                if (move.Hold >= 0) Report.Done++;
+                if (move.Hold >= 0) Count(index, true);
                 if (step.Mistake == Mistake.Hesitation) Report.Mistakes++;  // the other ones happened to end well
                 Next();
                 return;
@@ -415,7 +489,8 @@ namespace ClimbingSim.Core
             Report.GraceUsed = Mathf.Max(Report.GraceUsed, sim.GraceUsed);
             Report.Slips = sim.SlipCount;
             Report.Jumps = sim.JumpCount;
-            Report.Fall = sim.Fall;
+            Report.Fall ??= sim.Fall;
+            Report.Falls = sim.FallCount;
             bool lost = sim.Fall.HasValue || !sim.Tuning.canFall && sim.GraceUsed > sim.Tuning.grace;
             if (Report.FallMove < 0 && lost) Report.FallMove = index < plan.Count ? plan[index].Number : plan.Count;
         }
@@ -429,7 +504,9 @@ namespace ClimbingSim.Core
         public int FirstMiss = -1;
         /// <summary>Move in which the climber fell, or would have fallen if the tuning allowed it. -1: none.</summary>
         public int FallMove = -1;
+        /// <summary>Why the climber fell the first time.</summary>
         public FallReport? Fall;
+        public int Falls;
         /// <summary>How many times a limb let go on its own.</summary>
         public int Slips;
         public int Jumps;
@@ -443,10 +520,11 @@ namespace ClimbingSim.Core
         /// <summary>Official time from the start to the touch, or -1.</summary>
         public float RunSeconds = -1f;
 
+        /// <summary>Without a fall.</summary>
         public bool ReachedTop => Done == Moves && FallMove < 0;
 
         public override string ToString() =>
-            $"{(ReachedTop ? "góra " : FallMove >= 0 ? $"spada w {FallMove + 1}." : $"nie sięga w {FirstMiss + 1}.")}".PadRight(16) +
+            $"{(ReachedTop ? "góra " : Done == Moves ? $"góra, spada {Falls}x" : FallMove >= 0 ? $"spada w {FallMove + 1}." : $"nie sięga w {FirstMiss + 1}.")}".PadRight(16) +
             $"ruch {Done,2}/{Moves,-2} {Seconds,5:F1} s   wykorzystanie {MaxUse:F2}   brak równowagi {MaxResidual:F2}   zapas łaski {GraceUsed:F2} s   energia {MinEnergy:F2}{(Jumps > 0 ? $"   skoki {Jumps}" : "")}" +
             (Fall.HasValue ? $"   {Fall}" : "");
     }

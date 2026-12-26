@@ -8,7 +8,7 @@ namespace ClimbingSim.Game
     public sealed class SpeedRun : MonoBehaviour
     {
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-        /// <summary>The button that starts again is also the one for a jump, and a jump may end a run (s).</summary>
+        /// <summary>The button that starts again is also the one for a jump, and somebody may still press it at the finish (s).</summary>
         const float PauseAfterRun = 0.5f;
         static readonly Color Waiting = new Color(0.85f, 0.12f, 0.10f), Touched = new Color(0.2f, 0.85f, 0.35f);
 
@@ -39,7 +39,7 @@ namespace ClimbingSim.Game
 
         void Update()
         {
-            over = Run.State == RunState.Finished || climber.Simulation.Fall.HasValue ? over + Time.deltaTime : 0f;
+            over = Run.State == RunState.Finished ? over + Time.deltaTime : 0f;
             bool waiting = Run.State == RunState.Ready || over > PauseAfterRun;
             if (climber.Controls.RestartPressed || waiting && climber.Controls.ConfirmPressed) Begin();
         }

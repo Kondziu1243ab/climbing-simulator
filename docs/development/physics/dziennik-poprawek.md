@@ -91,6 +91,10 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Kończyna podniesiona zaraz po złapaniu traci własny chwyt o ułamek milimetra (3.5) | wysunięty bark cofał się, gdy gracz już prowadził dłoń | w `Moving` nic się nie cofa | `PressingAButtonNeverPutsTheOwnHoldOutOfReach` |
 | Ciało kopie kończynami w chwili puszczenia ([3.6](../../plans/etap-3/3.6-ragdoll.md)) | mięśnie ragdolla i stawy rozciągnięte na ścianie działały z pełną siłą od pierwszego kroku | narastają przez 0,3 s (`SettleSeconds`) | `BodyFallsInOnePiece` |
 | Przy uderzeniu o ziemię stawy rozchodzą się o 7 cm (3.6) | zwykłe wykrywanie szybkich zderzeń zatrzymuje jedną część, a reszta leci dalej | tryb przewidujący (`ContinuousSpeculative`) i ciaśniejsza projekcja | `BodyFallsInOnePiece` |
+| Ciało wisi na linie głową w dół ([3.7](../../plans/etap-3/3.7-lina-i-powrot.md)) | lina ciągnęła za biodra, a cięższa góra przeważała | trzy czwarte siły idzie na klatkę (`ChestPart`) | `RopeCatchesTheBody` |
+| Umyślny upadek daje siły szybciej niż odpoczynek (3.7) | po powrocie każda kończyna miała co najmniej 0,5 energii | 0,2 (`energyAfterFall`) | `FallOnPurposeIsNoShortcut` |
+| Dłonie wracają z liny przez ścianę, do 20 cm w głąb (3.7) | kości obracały się najkrótszą drogą | całe ciało odsuwa się na ten czas (`SkeletonPose.Blend`) | `BodyGoesBackInFrontOfTheWall` |
+| Po powrocie na przewieszeniu ciało leci jak rzucone (3.7) | lina wisiała ze szczytu, kilka metrów przed ścianą pod nim | biegnie przez punkt najwyżej 1 m od postaci (`ClimberRope.Top`) | `RopeCatchesTheBody` (P6) |
 | Długa ostatnia szansa zrzuca drugą kończynę (3.5) | sędzia brał ją za odzyskany zapas łaski | powrót do trzymania liczy się od poziomu tuż po puszczeniu (`Steady`) | `HandThatDidNotHoldLetsGoFirst` |
 
 ## Skok

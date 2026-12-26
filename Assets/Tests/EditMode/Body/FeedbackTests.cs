@@ -247,7 +247,7 @@ namespace ClimbingSim.Core.Tests
         {
             foreach (bool saved in new[] { true, false })
             {
-                var climber = new Player(Create(Station(HoldKind.Jug, 0.25f, 1.5f, HoldKind.Smear), tuning: new ClimberTuning())).Step(default, 100);
+                var climber = new Player(Create(Station(HoldKind.Jug, 0.25f, 1.5f, HoldKind.Smear), tuning: new ClimberTuning { rope = false })).Step(default, 100);
                 for (int i = 0; i < 2000 && climber.Simulation.Phase == ClimberPhase.Holding; i++)
                 {
                     Assert.That(climber.Feedback.Slipped(Limb.LeftHand), Is.Zero);

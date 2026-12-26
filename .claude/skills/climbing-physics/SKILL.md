@@ -50,6 +50,7 @@ chwyt jest blisko granicy. Bez nich postać kuca przy ścianie. Ciało idzie do 
 5. **Nie mieszaj miar.** `load/cap` = drżenie i zużycie energii. `residual` = brak równowagi teraz. `wobble` = brak zapasu.
 6. **Odpadnięcie ma jedną przyczynę: `residual` ponad tolerancją dłużej niż zapas łaski.** Zmęczenie, zły chwyt i zła pozycja działają tylko przez `cap`.
    Najpierw widocznie puszcza kończyna, która była na granicy, a chwilę później spada ciało. Powód liczy solver, nie zgadujemy go (`docs/development/physics/upadek.md`).
+   Potem łapie lina, a postać wraca na ostatnie dobre chwyty. Miejsce i czas powrotu liczy symulacja, a ragdoll jest tylko obrazem. Upadek nie może być szybszym odpoczynkiem niż odpoczynek.
 7. **Zmęczona kończyna jest słabsza, ale nie bezsilna** (zostaje jej 35% siły). Z każdej słabej pozycji da się wrócić.
    **Zła technika jest dozwolona, ale kosztuje:** zgięta noga szybciej się męczy i niesie najwyżej tyle, ile udo (`Contact.Muscle`). Gra nie rozpoznaje stylu i nie daje punktów karnych.
 8. **Szybkość musi kosztować.** Bezwładność, świeży chwyt łapiący siłę przez 0,3 s i wolno wracający zapas łaski. Bez nich wygrywa spam ruchów.

@@ -34,6 +34,9 @@ Każda klasa testów ma dokładnie jedną grupę, pilnuje tego `GroupTests`. Gru
 - **Testy idą bez zmęczenia i bez odpadania, chyba że mówią inaczej.** `TestClimb.Create` i `Ascents.Get` je wyłączają (`fatigue`, `canFall`), bo mierzą jedną rzecz naraz:
   test pozy nie może zależeć od tego, czy ktoś właśnie spadł. Jedno i drugie włącza `new ClimberTuning()` albo `Ascents.Tired`. Więcej: [zmęczenie](zmeczenie.md#w-testach).
 
+- **Wirtualny gracz domyślnie kończy na pierwszym upadku** (`PlayerStyle.Falls` 0). Z `Falls` większym od zera wspina się po nim dalej, a najpierw odpoczywa do połowy sił (`EnergyAfterFall`).
+- **Skrypt pomiarowy musi mieć własny limit czasu.** Pętla, która przekroczy limit komendy, dalej liczy się w edytorze i blokuje wszystko następne.
+
 ## Narzędzia
 
 W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
@@ -44,6 +47,7 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `run.sh Golden Save`, potem `Compare` | skrót każdego kroku na wszystkich planszach. Przed refaktorem i po nim ma być identyczny co do bitu |
 | `run.sh Golden CompareRested` | to samo co `Compare`, ale bez zmęczenia. Wzorzec musi być też zapisany bez niego |
 | `run.sh Golden CompareWithoutFalls` | to samo co `Compare`, ale kto straci równowagę, wspina się dalej. Pokazuje, czy zmieniło się coś poza upadkiem |
+| `run.sh Golden CompareWithoutRope` | to samo co `Compare`, ale upadek kończy się na ziemi, jak przed liną |
 | `run.sh Players`, `Players Mistakes` | ośmiu różnych ludzi z padem na ścianach głównego trybu, bez błędów i z błędami, bez grafiki |
 | `run.sh Legs`, `Legs Costs` | praca nóg na głównej ścianie: kąt kolan, kucak, każdy koszt bioder osobno |
 | `run.sh Robustness` | najtrudniejsze plansze z lekko zmienionymi parametrami |
@@ -55,6 +59,8 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `play.sh RecordRun Puzzles` | krótkie sceny bez wyjaśnień: czy człowiek rozumie sygnały. Odpowiedzi są w planie [3.2](../../plans/etap-3/3.2-drzenie.md) |
 | `play.sh RecordRun Falls` | dziesięć upadków. Powód z gry pojawia się 1,5 s po upadku, żeby najpierw dało się pomyśleć samemu. Odpowiedzi w planie [3.5](../../plans/etap-3/3.5-odpadniecie.md) |
 | `play.sh RecordRun Bodies 100` | wygląd upadku: pięć puszczeń, każde z przodu i z boku 4 razy wolniej |
+| `play.sh RecordRun Ropes 100` | lina i powrót: połowa ściany, trzy upadki pod rząd na P6 i za krótki skok. Pisze czas bez sterowania, siłę liny i czy ciało nie weszło w ścianę |
+| `play.sh RecordRun Rescue 105` | bieg głównego trybu na ścianie prób z graczem, który odpada i wspina się dalej: zegar, napisy, meta |
 | `play.sh RecordRun Jumps 210` | sześć skoków z opisem i cała ściana prób bez skrótów i ze skrótami |
 | `play.sh RecordRun Sprint 230` | ściana Sprint łukiem, potem samo rozwidlenie skokami |
 | `run.sh Scenes Picture` | obraz całej otwartej ściany z przodu |
