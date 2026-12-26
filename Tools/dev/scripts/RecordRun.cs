@@ -612,12 +612,13 @@ public static class RecordRun
                     hidden = false;
                     Time.timeScale = scene.Speed;
                     string why = FallText.Describe(Sim.Fall.Value);
-                    float begins = Clock, next = 0f, from = climber.Board.ToWorld(climber.SmoothPose.Hips).y, pull = 0f, lowest = 99f, quickest = 0f, inWall = 9f, hip = 0f;
+                    // Two pictures of the fall, the rest of the way back.
+                    float begins = Clock, next = 0.4f, from = climber.Board.ToWorld(climber.SmoothPose.Hips).y, pull = 0f, lowest = 99f, quickest = 0f, inWall = 9f, hip = 0f;
                     var before = new SkeletonPose();
                     while (Sim.Phase != ClimberPhase.Holding)
                     {
                         wanted = Clock - begins >= next && taken < (i + 1) * SheetColumns;
-                        if (wanted) next += 0.34f;
+                        if (wanted) next += next < 1f ? 0.8f : 0.2f;
                         bool returns = Sim.Phase == ClimberPhase.Returning;
                         before.CopyFrom(climber.SmoothPose);
                         await Frame();

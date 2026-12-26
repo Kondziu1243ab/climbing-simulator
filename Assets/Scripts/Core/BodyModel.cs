@@ -125,9 +125,10 @@ namespace ClimbingSim.Core
         }
 
         /// <summary>
-        /// For the picture only: the way from one pose to a very different one. Every bone turns, so it keeps its length. SetLerp would shorten it on the way.
+        /// For the picture only: the body on the way from one pose to a very different one, down to the shoulders and the hip joints.
+        /// Every bone turns, so it keeps its length. SetLerp would shorten it on the way.
         /// </summary>
-        public void Blend(SkeletonPose a, SkeletonPose b, float t)
+        public void BlendBody(SkeletonPose a, SkeletonPose b, float t)
         {
             Hips = Vector3.Lerp(a.Hips, b.Hips, t);
             Vector3 waist = Hips + Turned(a.WaistPoint - a.Hips, b.WaistPoint - b.Hips, t), ribs = waist + Turned(a.RibsPoint - a.WaistPoint, b.RibsPoint - b.WaistPoint, t);
@@ -138,30 +139,14 @@ namespace ClimbingSim.Core
             Facing = Vector3.Slerp(a.Facing, b.Facing, t).normalized;
             CenterOfMass = Vector3.Lerp(a.CenterOfMass, b.CenterOfMass, t);
             for (int i = 0; i < 4; i++)
-            {
-                Vector3 from = i < 2 ? a.Neck : a.Hips, to = i < 2 ? b.Neck : b.Hips;
-                Root[i] = (i < 2 ? Neck : Hips) + Turned(a.Root[i] - from, b.Root[i] - to, t);
-                Middle[i] = Root[i] + Turned(a.Middle[i] - a.Root[i], b.Middle[i] - b.Root[i], t);
-                End[i] = Middle[i] + Turned(a.End[i] - a.Middle[i], b.End[i] - b.Middle[i], t);
-                Tip[i] = End[i] + Turned(a.Tip[i] - a.End[i], b.Tip[i] - b.End[i], t);
-            }
-            // A bone that turns can go through the wall on the way. The whole body then keeps further away.
-            float inWall = Mathf.Min(0f, a.Closest, b.Closest) - Closest;
-            if (inWall <= 0f) return;
-            Vector3 away = Vector3.forward * inWall;
-            Hips += away; Neck += away; HeadTop += away; CenterOfMass += away;
-            for (int i = 0; i < 4; i++) { Root[i] += away; Middle[i] += away; End[i] += away; Tip[i] += away; }
+                Root[i] = i < 2 ? Neck + Turned(a.Root[i] - a.Neck, b.Root[i] - b.Neck, t) : Hips + Turned(a.Root[i] - a.Hips, b.Root[i] - b.Hips, t);
         }
 
-        /// <summary>How far from the wall the closest joint is. Below zero it is in the wall.</summary>
-        float Closest
+        /// <summary>For the picture only: moves everything.</summary>
+        public void MoveAll(Vector3 way)
         {
-            get
-            {
-                float closest = Mathf.Min(Hips.z, Neck.z, HeadTop.z);
-                for (int i = 0; i < 4; i++) closest = Mathf.Min(closest, Mathf.Min(Root[i].z, Middle[i].z), Mathf.Min(End[i].z, Tip[i].z));
-                return closest;
-            }
+            Hips += way; Neck += way; HeadTop += way; CenterOfMass += way;
+            for (int i = 0; i < 4; i++) { Root[i] += way; Middle[i] += way; End[i] += way; Tip[i] += way; }
         }
 
         static Vector3 Turned(Vector3 from, Vector3 to, float t) => Vector3.Slerp(from, to, t);

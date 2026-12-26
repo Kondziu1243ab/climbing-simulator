@@ -103,7 +103,7 @@ namespace ClimbingSim.Core
         /// <summary>A rope catches the climber, who then goes on from the last good holds. Without it the fall ends the climb.</summary>
         public bool rope = true;
         /// <summary>Seconds from letting go until the climber reaches for the wall, and until all limbs are there.</summary>
-        public float fallSeconds = 2f, returnSeconds = 0.5f;
+        public float fallSeconds = 1.3f, returnSeconds = 1.2f;
         /// <summary>Every limb has at least this much energy then. More, and letting go would be a quicker rest than a rest on good holds.</summary>
         public float energyAfterFall = 0.2f;
 

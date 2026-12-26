@@ -17,7 +17,8 @@ namespace ClimbingSim.Game
         // Not saved in the scene: old values there would silently override the ones in code.
         readonly ClimberTuning tuning = new ClimberTuning();
 
-        readonly SkeletonPose previous = new SkeletonPose(), current = new SkeletonPose(), hanging = new SkeletonPose();
+        readonly SkeletonPose previous = new SkeletonPose(), current = new SkeletonPose();
+        readonly Regrab regrab = new Regrab();
         int boardIndex, seenGrabs;
         float ropeLength, highest;
         ClimberRagdoll ragdoll;
@@ -119,11 +120,11 @@ namespace ClimbingSim.Game
         {
             if (ragdoll.Active)
             {
-                hanging.CopyFrom(current);
+                regrab.Begin(current, Board.DirectionToWall(ragdoll.Velocity), Simulation.Pose, tuning.returnSeconds);
                 ragdoll.Stop();
                 RopePull = 0f;
             }
-            if (Simulation.Phase == ClimberPhase.Returning) current.Blend(hanging, Simulation.Pose, Mathf.SmoothStep(0f, 1f, Simulation.WayBack));
+            if (Simulation.Phase == ClimberPhase.Returning) regrab.Show(current, Simulation.Pose, Simulation.WayBack);
             else current.CopyFrom(Simulation.Pose);
             RopeTop = Vector3.MoveTowards(RopeTop, ClimberRope.Top(Simulation.Hips, Board.Up, highest), BelaySpeed * Time.fixedDeltaTime);
         }

@@ -93,7 +93,9 @@ po cofnięciu każdej z tych poprawek podany test nie przechodzi. W nawiasie jes
 | Przy uderzeniu o ziemię stawy rozchodzą się o 7 cm (3.6) | zwykłe wykrywanie szybkich zderzeń zatrzymuje jedną część, a reszta leci dalej | tryb przewidujący (`ContinuousSpeculative`) i ciaśniejsza projekcja | `BodyFallsInOnePiece` |
 | Ciało wisi na linie głową w dół ([3.7](../../plans/etap-3/3.7-lina-i-powrot.md)) | lina ciągnęła za biodra, a cięższa góra przeważała | trzy czwarte siły idzie na klatkę (`ChestPart`) | `RopeCatchesTheBody` |
 | Umyślny upadek daje siły szybciej niż odpoczynek (3.7) | po powrocie każda kończyna miała co najmniej 0,5 energii | 0,2 (`energyAfterFall`) | `FallOnPurposeIsNoShortcut` |
-| Dłonie wracają z liny przez ścianę, do 20 cm w głąb (3.7) | kości obracały się najkrótszą drogą | całe ciało odsuwa się na ten czas (`SkeletonPose.Blend`) | `BodyGoesBackInFrontOfTheWall` |
+| Dłonie wracają z liny przez ścianę, do 20 cm w głąb (3.7) | kości obracały się najkrótszą drogą | dłonie idą łukiem przed ciałem, a łokcie i kolana omijają ścianę (`Regrab`) | `ClimberCatchesTheHoldsOneByOne` |
+| Postać „magicznie" wraca z liny na chwyty (ocena właściciela, 3.7) | całe ciało płynęło na miejsce naraz przez 0,5 s, bez łapania | wraca 1,2 s i łapie kończyna po kończynie, z rozpędem z liny (`Regrab`). Bez sterowania dalej 2,5 s | `ClimberCatchesTheHoldsOneByOne` |
+| Łokieć przeskakuje w czasie łapania (3.7) | kierunek zgięcia liczony co krok od nowa odwraca się, gdy dłoń mija bark, a prosta ręka zgina się o centymetry po ruchu o milimetr | staw obraca się razem z kończyną, z ograniczoną szybkością | `ClimberCatchesTheHoldsOneByOne` |
 | Po powrocie na przewieszeniu ciało leci jak rzucone (3.7) | lina wisiała ze szczytu, kilka metrów przed ścianą pod nim | biegnie przez punkt najwyżej 1 m od postaci (`ClimberRope.Top`) | `RopeCatchesTheBody` (P6) |
 | Długa ostatnia szansa zrzuca drugą kończynę (3.5) | sędzia brał ją za odzyskany zapas łaski | powrót do trzymania liczy się od poziomu tuż po puszczeniu (`Steady`) | `HandThatDidNotHoldLetsGoFirst` |
 

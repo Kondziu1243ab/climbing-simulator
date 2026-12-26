@@ -31,7 +31,7 @@ zmęczenie, granicę siły i to, że zaraz się odpadnie (3.2, poprawione po oce
 **Zła technika kosztuje** (3.13): pająk jest dozwolony i na dobrych chwytach nawet szybszy, ale spala nogi, a na trudnych chwytach kończy się upadkiem. Ratunek to wyprostować nogi. Czeka na ocenę filmu.
 **Nogi są ludzkie** (3.14): biodro ma zakres jak u człowieka, kolana są spokojniejsze, a w kucaku miednica się cofa. Nogi pająka męczą się jak przedtem. Czeka na ocenę filmu.
 **Ciało spada jak ciało** (3.6): po odpadnięciu przejmuje je fizyka Unity, z rozpędem i zginaniem stawów, bez przeskoku. Czeka na ocenę filmu.
-**Lina łapie** (3.7): upadek nie kończy już biegu. Postać zawisa 1–2 m niżej i po 2,5 s sama wraca na ostatnie dobre chwyty. Zegar biegnie dalej. Czeka na ocenę filmu.
+**Lina łapie** (3.7): upadek nie kończy już biegu. Postać zawisa 1–2 m niżej i sama łapie ostatnie dobre chwyty, kończyna po kończynie. Gracz odzyskuje ją po 2,5 s, a zegar biegnie dalej. Czeka na ocenę nowego filmu.
 **Następne:** strojenie całości ([3.8](plans/etap-3/3.8-plansze-trudne.md)), potem druga ściana testowa (4.7).
 
 **Ścianki:** [opisy typów i szkice trzech ścian](climbing-wall-types/propozycja-scian.md) są gotowe jako materiał do 4.7 i 4.8. Pierwsza ściana to Sprint (szybka wspinaczka).

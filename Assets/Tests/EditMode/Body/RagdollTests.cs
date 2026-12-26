@@ -221,6 +221,7 @@ namespace ClimbingSim.Core.Tests
                 last = Vector3.Distance(old, pose.Hips) / Dt;
                 old = pose.Hips;
             }
+            // The climber reaches for the wall before that, but the rope alone has to calm the body down as well.
             Fall(2f, Check);
             float height = board.ToWorld(pose.Hips).y, upright = Vector3.Dot((pose.Neck - pose.Hips).normalized, board.Up);
             TestContext.WriteLine($"pull {hardest:F1} BW, hangs {height - stop:F2} m from the stop at {last:F2} m/s, upright {upright:F2}, joints {stretch * 100f:F1} cm, wall {inWall * 100f:F1} cm");
@@ -234,6 +235,77 @@ namespace ClimbingSim.Core.Tests
             Assert.That(upright, Is.GreaterThan(0.6f));
             Assert.That(stretch, Is.LessThan(0.03f));
             Assert.That(inWall, Is.GreaterThan(-0.01f));
+        }
+
+        /// <summary>
+        /// From the rope back to the holds: one hand, the other hand, one foot, the other foot. What holds stays on its hold, nothing jumps,
+        /// no bone changes its length and nothing goes through the wall.
+        /// </summary>
+        [Test]
+        public void ClimberCatchesTheHoldsOneByOne([Values("P1", "P2", "P3", "P4", "P6")] string name, [Values(1.2f, 1.9f)] float drop, [Values(-1f, 0f, 1f)] float aside)
+        {
+            LetGo(name);
+            var wall = new SkeletonPose();
+            wall.CopyFrom(start);
+            var tuning = new ClimberTuning();
+            var lower = new Vector3(0f, -drop, 0f);
+            // Falls from higher holds than those that it comes back to.
+            float speed = drop > 1.5f ? 3f : 0f;        // as after a jump that was too short
+            before.MoveAll(-lower + Vector3.right * (0.3f * aside - aside * Dt) + Vector3.up * (speed * Dt));
+            start.MoveAll(-lower + Vector3.right * (0.3f * aside));
+            ragdoll.Stop();
+            ragdoll.Begin(board, before, start, Dt);
+            Vector3 top = board.ToWorld(ClimberRope.Top(start.Hips, board.Up, start.Hips.y + 6f)), hips = board.ToWorld(start.Hips);
+            float length = ClimberRagdoll.RopeLength(top, hips, hips.y - board.ToWorld(wall.Hips).y, 0.65f);
+            Fall(tuning.fallSeconds, () => ragdoll.HangOn(top, length));
+
+            var regrab = new Regrab();
+            var shown = new SkeletonPose();
+            regrab.Begin(pose, board.DirectionToWall(ragdoll.Velocity), wall, tuning.returnSeconds);
+            Vector3[] last = Points(pose), was = null;
+            float slowed = 0f, fastest = 0f, jump = 0f, stretch = 0f, inWall = 0f;
+            var caught = new int[4];
+            string where = "";
+            int steps = Mathf.RoundToInt(tuning.returnSeconds / Dt);
+            for (int step = 0; step <= steps; step++)
+            {
+                regrab.Show(shown, wall, step / (float)steps);
+                Vector3[] now = Points(shown);
+                if (step == 0) Assert.That(now.Zip(last, Vector3.Distance).Max(), Is.LessThan(0.04f), "the way starts where the body hangs");
+                else
+                {
+                    if (step == 1) slowed = Vector3.Distance((shown.Hips - pose.Hips) / Dt, Vector3.ClampMagnitude(board.DirectionToWall(ragdoll.Velocity), 2.5f));
+                    fastest = Mathf.Max(fastest, now.Zip(last, Vector3.Distance).Max() / Dt);
+                }
+                // In a picture of a film: how much further an elbow or a knee goes than the ends of its limb.
+                if (step % 3 == 0)
+                {
+                    for (int i = 0; was != null && i < 4; i++)
+                    {
+                        float ends = Mathf.Max(Vector3.Distance(now[i], was[i]), Vector3.Distance(now[12 + i], was[12 + i]));
+                        if (Vector3.Distance(now[4 + i], was[4 + i]) - ends is var further && further > jump) (jump, where) = (further, $"{(Limb)i} at {step / (float)steps:F2}");
+                    }
+                    was = now;
+                }
+                stretch = Mathf.Max(stretch, Stretch(shown));
+                inWall = Mathf.Min(inWall, now.Min(point => point.z));
+                for (int i = 0; i < 4; i++)
+                {
+                    if (Vector3.Distance(shown.Tip[i], wall.Tip[i]) > 0.005f) caught[i] = step + 1;
+                }
+                last = now;
+            }
+            string story = $"{name} drop {drop} aside {aside}: holds after {string.Join(", ", caught)}, fastest {fastest:F1} m/s, a joint jumps {jump * 100f:F1} cm {where}, joints {stretch * 100f:F1} cm, wall {inWall * 100f:F1} cm";
+            TestContext.WriteLine(story);
+            Assert.That(Points(shown).Zip(Points(wall), Vector3.Distance).Max(), Is.LessThan(0.001f), "ends on the wall");
+            Assert.That(Mathf.Max(caught[0], caught[1]), Is.LessThan(Mathf.Min(caught[2], caught[3])), "hands first: " + story);
+            // When both hands have to wait for the body, they may catch together.
+            Assert.That(caught.Distinct().Count(), Is.GreaterThan(2), "one after another: " + story);
+            Assert.That(slowed, Is.LessThan(0.3f), "the body goes on swinging: " + story);
+            Assert.That(inWall, Is.GreaterThan(-0.01f), story);
+            Assert.That(stretch, Is.LessThan(0.03f), story);
+            Assert.That(fastest, Is.LessThan(11f), story);
+            Assert.That(jump, Is.LessThan(0.08f), story);
         }
 
         [Test]

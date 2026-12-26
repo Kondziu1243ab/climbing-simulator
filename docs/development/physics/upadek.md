@@ -12,8 +12,8 @@ Decyzje i pomiary: plany [3.5](../../plans/etap-3/3.5-odpadniecie.md), [3.6](../
 |---|---|---|
 | `Holding` | postać trzyma się albo traci zapas łaski. Ciało czerwienieje i się trzęsie | ostrzeżenie trwa zwykle 0,5–1,3 s, i to jest prawdziwy czas na ratunek |
 | `Slipping` | puściła kończyna, która nie wytrzymała. Reszta jeszcze próbuje | 0,3 s (`lastChance` 0,45 zapasu, który ubywa 1,5 raza szybciej) |
-| `Falling` | puszcza wszystko, ciało leci i zawisa na linie. Wejście gracza już nic nie robi | zawsze 2 s (`fallSeconds`) |
-| `Returning` | kończyny są już na swoich chwytach, a obraz płynie do nich z liny. Gracz jeszcze nie steruje | zawsze 0,5 s (`returnSeconds`) |
+| `Falling` | puszcza wszystko, ciało leci i zawisa na linie. Wejście gracza już nic nie robi | zawsze 1,3 s (`fallSeconds`) |
+| `Returning` | postać sama łapie chwyty: dłoń, druga dłoń, stopa, druga stopa. Dla symulacji stoi na nich od początku tej fazy. Gracz jeszcze nie steruje | zawsze 1,2 s (`returnSeconds`) |
 
 - **Puszcza najbardziej obciążona kończyna, ale tylko gdy jest na granicy** (`Use` od 0,9). Stopa z połową siły stoi pewnie. Gdyby to ona zjechała, gracz szukałby błędu
   w złym miejscu ([C17](../../concerns/2026-12-24-zagadki-zmeczenia.md#c17-zmęczyła-się-prawa-a-odpadła-lewa)). Gdy nikt nie jest na granicy, odpada od razu całe ciało.
@@ -80,7 +80,9 @@ Na ścianie jest samym rysunkiem i nic nie pomaga.
   Gdy takiego nie ma, wraca na start. Wysokość pudła w skoku się nie liczy, tylko chwyty, z których postać skoczyła.
 - **Wyższe komplety zapomina,** więc drugi upadek pod rząd znowu kosztuje wysokość.
 - **Każda kończyna ma potem co najmniej 0,2 energii** (`energyAfterFall`), a zapas łaski jest pełny. Reszta zmęczenia zostaje.
-- **Obraz** idzie z liny na ścianę przez `SkeletonPose.Blend`: każda kość się obraca, więc żadna się nie skraca, a całe ciało trzyma się przed ścianą.
+- **Postać łapie chwyty sama** (`Regrab`). Ciało buja się dalej z prędkością, którą miało na linie, i podciąga się do ściany. Pierwsza sięga dłoń, która ma bliżej,
+  potem druga, na końcu stopy. Na pionie dłonie trzymają po 0,4–0,7 s, stopy po ok. 1 i 1,1 s, a na przewieszeniu dłonie muszą poczekać na ciało (ok. 0,8 s).
+- **To tylko obraz.** `Regrab` nic nie rozstrzyga i nie zmienia czasu ani miejsca powrotu. Kończyna, która już trzyma, zostaje na chwycie, kości się nie skracają, a łokcie i kolana omijają ścianę.
 - **Bieg trwa dalej.** Zegar nie staje, a meta nie liczy się, dopóki postać nie trzyma się ściany.
 
 ## Pułapki

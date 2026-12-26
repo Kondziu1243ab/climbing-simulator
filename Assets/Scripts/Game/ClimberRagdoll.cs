@@ -115,6 +115,9 @@ namespace ClimbingSim.Game
             }
         }
 
+        /// <summary>Of the hips, in the world.</summary>
+        public Vector3 Velocity => parts[Pelvis].Body.linearVelocity;
+
         /// <summary>Back on the wall: the parts wait for the next fall.</summary>
         public void Stop()
         {

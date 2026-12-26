@@ -21,8 +21,8 @@ Kolejność ustala `ClimberSimulation.Step`:
 | 7 | Ile ten krok kosztował: energia kończyn, świeże chwyty i zapas łaski | `Balance.Spend`, `Fatigue` | [zmęczenie](zmeczenie.md), [pośpiech](sily-i-rownowaga.md#pośpiech) |
 | 8 | Zapas łaski się skończył? Puszcza kończyna, potem spada ciało | `FallJudge` | [upadek](upadek.md) |
 
-Podczas upadku liczy się już tylko lot ciała na linie (`BodyMotion.Fall`) i zwisające kończyny. Po 2 s `Comeback` stawia postać na ostatnich dobrych chwytach,
-a po kolejnym 0,5 s wracają kroki 0–8.
+Podczas upadku liczy się już tylko lot ciała na linie (`BodyMotion.Fall`) i zwisające kończyny. Po 1,3 s `Comeback` stawia postać na ostatnich dobrych chwytach,
+a po kolejnych 1,2 s wracają kroki 0–8. W tym czasie `Regrab` pokazuje, jak postać łapie te chwyty jeden po drugim.
 
 Po kroku `ClimberFeedback` zamienia stan w [sygnały dla gracza](sygnaly.md). Obraz, dźwięk i wibracje tylko je czytają i nigdy nie wpływają na symulację.
 
