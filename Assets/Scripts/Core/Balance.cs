@@ -32,6 +32,8 @@ namespace ClimbingSim.Core
         public float StillResidual { get; private set; }
         /// <summary>The highest load / cap at rest.</summary>
         public float StillStrain { get; private set; }
+        /// <summary>The same against rested limbs. Below the critical load of the tuning all of them get their strength back.</summary>
+        public float StillLoad { get; private set; }
         public float Residual { get; private set; }
         public float Wobble { get; private set; }
         /// <summary>Seconds of grace that are gone. What happens over the limit in the tuning is up to FallJudge.</summary>
@@ -69,7 +71,7 @@ namespace ClimbingSim.Core
                 limb.Use = limb.MuscleUse = limb.Slip = 0f;
             }
             SolvedMask = 0;
-            Residual = StillResidual = StillStrain = Wobble = 0f;
+            Residual = StillResidual = StillStrain = StillLoad = Wobble = 0f;
             System.Array.Clear(wobbleSamples, 0, wobbleSamples.Length);
         }
 
@@ -165,9 +167,12 @@ namespace ClimbingSim.Core
             }
 
             StillResidual = Still.Solve(contacts, all, com, body.Up, outer, inner, warm);
-            StillStrain = 0f;
+            StillStrain = StillLoad = 0f;
             for (int c = 0; c < count; c++)
+            {
                 StillStrain = Mathf.Max(StillStrain, Still.Forces[c].magnitude / contacts[c].Capacity);
+                StillLoad = Mathf.Max(StillLoad, Still.Forces[c].magnitude / contacts[c].Limit * Fatigue.Strength(holding[c].Energy, body.Tuning));
+            }
 
             // One push per step: all four directions are fresh after four steps.
             probe.CopyStateFrom(Still);

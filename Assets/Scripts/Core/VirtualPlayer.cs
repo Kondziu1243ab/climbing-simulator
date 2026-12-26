@@ -19,8 +19,8 @@ namespace ClimbingSim.Core
         /// <summary>What a wise player calls a good hold (BW), and how many good rows he wants above a jump to get the strength back.</summary>
         const float GoodHold = 0.6f, GoodFoothold = 1f;
         const int EasyRows = 3;
-        /// <summary>Nobody waits longer than this for the strength after a fall (s).</summary>
-        const float LongestRest = 20f;
+        /// <summary>Nobody waits longer than this for the strength after a fall, or this long when it does not come back (s).</summary>
+        const float LongestRest = 20f, UselessRest = 3f;
 
         enum Mistake { None, WrongHold, EarlyRelease, Hesitation }
 
@@ -46,7 +46,7 @@ namespace ClimbingSim.Core
         readonly int[] firstHolds = new int[4];
         List<Planned> plan;
         int index, looks, failures, sinceDecision, onFoot = -1, falls = -1;
-        float moveTime, settleTime, pause, resting, way;
+        float moveTime, settleTime, pause, resting, way, energyBefore;
         bool steering, newRow, fallen;
         int aimed;
         Vector2 target;
@@ -240,6 +240,8 @@ namespace ClimbingSim.Core
             }
             settleTime += seconds;
             if (settleTime + Rounding < style.Settle || moveTime + Rounding < Mathf.Max(style.Pace, step.Move.RestSeconds)) return;
+            // Whoever has fallen already takes the time to rest where the wall allows it.
+            if (step.Move.RestSeconds > 0f && Report.Falls > 0 && moveTime < LongestRest && !HasStrength(sim, style.EnergyAfterFalls)) return;
             // Nobody lets go of the next hold before this one holds. The simulation gives up a hold that stays out of reach.
             // Through a real pad the released button itself needs a frame or two to get here.
             if (sim.ActiveLimb.HasValue || sim.State(step.Move.Limb) == LimbState.Placing || sim.JumpPhase != JumpPhase.None) return;
@@ -253,7 +255,7 @@ namespace ClimbingSim.Core
         {
             falls = sim.FallCount;
             fallen = true;
-            resting = 0f;
+            resting = energyBefore = 0f;
             Done |= falls > style.Falls;
             if (Done) return;
             Planned step = plan[index];
@@ -265,8 +267,27 @@ namespace ClimbingSim.Core
         /// <summary>After a fall everybody sees the tired arms and shakes them out first.</summary>
         bool IsRested(ClimberSimulation sim, float seconds)
         {
+            float before = resting;
             resting += seconds;
-            return resting >= LongestRest || Mathf.Min(sim.Energy(Limb.LeftHand), sim.Energy(Limb.RightHand)) >= style.EnergyAfterFall;
+            if (resting >= LongestRest || HasStrength(sim, Report.Falls > 1 ? style.EnergyAfterFalls : style.EnergyAfterFall)) return true;
+            if ((int)(before / UselessRest) == (int)(resting / UselessRest)) return false;
+            // Everybody sees when waiting does not help.
+            float energy = Mathf.Min(sim.Energy(Limb.LeftHand), sim.Energy(Limb.RightHand));
+            bool useless = energy < energyBefore + 0.02f;
+            energyBefore = energy;
+            return useless;
+        }
+
+        static bool HasStrength(ClimberSimulation sim, float energy) => Mathf.Min(sim.Energy(Limb.LeftHand), sim.Energy(Limb.RightHand)) >= energy;
+
+        /// <summary>Whoever fell in a row tries it the way it was meant, and not in the own order once more.</summary>
+        void ClimbAsPlanned(int from, int to)
+        {
+            for (int first = from, next; first <= to && first < plan.Count; first = next)
+            {
+                for (next = first + 1; next < plan.Count && plan[next].Row == plan[first].Row;) next++;
+                plan.Sort(first, next - first, Comparer<Planned>.Create((one, other) => one.Number.CompareTo(other.Number)));
+            }
         }
 
         /// <summary>Back on lower holds: goes on with the move that follows them.</summary>
@@ -291,6 +312,9 @@ namespace ClimbingSim.Core
                 if (move.IsJump) holds[(int)Limb.RightHand] = move.Right;
             }
             for (int i = from; i < index; i++) Count(i, false);
+            int row = from;
+            while (row < index && row > 0 && plan[row].Row == plan[row - 1].Row) row++;
+            ClimbAsPlanned(row, index);
             index = from;
             failures = 0;
             pause = 0f;

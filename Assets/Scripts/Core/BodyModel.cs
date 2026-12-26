@@ -84,7 +84,7 @@ namespace ClimbingSim.Core
         /// <summary>A hold that slopes away from the wall by 20 degrees or more is held with the whole palm. A sine.</summary>
         public const float PalmSlope = 0.34f;
         /// <summary>A joint pushed by the wall may turn faster, a knee less so: it is a long lever. An elbow that nothing pushes sinks slowly, or it looks like a twitch.</summary>
-        const float PushedByWall = 3.3f, KneePushedByWall = 1.5f, Unpushed = 0.4f;
+        const float PushedByWall = 1.6f, KneePushedByWall = 1.5f, Unpushed = 0.4f;
         /// <summary>How fast the hand gets ready for a hold that pushes another way (per second, 2 is the way from a jug to an undercling).</summary>
         public const float GripSpeed = 6f;
 

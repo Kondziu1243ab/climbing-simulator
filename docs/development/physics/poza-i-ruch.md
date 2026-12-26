@@ -60,7 +60,7 @@ i biodro sięgającej strony, do 10°.
   albo tułowiem. Szybkie opadanie wyglądało jak szarpnięcie.
 - **Omijają** ścianę (5 cm, w szybkim ruchu na chwilę 3–4 cm, a kolano nawet 1–2 cm), a łokieć i środek przedramienia także tułów i głowę (16 cm od osi).
 - **Prawie prosta kończyna** zatrzymuje się na 99,5% długości i jej kości trochę ustępują. Inaczej 1 mm ruchu przesuwa staw o 2 cm.
-- **Ściana może wypchnąć staw szybciej:** łokieć 3,3 raza, kolano tylko 1,5 raza, bo to długa dźwignia. Kolano pchane przez ścianę nie dodaje do tego własnego obrotu, inaczej przeskakuje na drugą stronę.
+- **Ściana może wypchnąć staw szybciej:** łokieć 1,6 raza, kolano 1,5 raza. Przy 3,3 łokieć po błędzie skakał o 14 cm na klatkę filmu ([3.8](../../plans/etap-3/3.8-plansze-trudne.md)). Kolano pchane przez ścianę nie dodaje do tego własnego obrotu, inaczej przeskakuje na drugą stronę.
 - **Udo zostaje w zakresie ludzkiego biodra** (`OverHipRange`, [3.14](../../plans/etap-3/3.14-ludzkie-nogi.md)): do przodu 130°, na bok 75°, do tyłu 17°. Kolano, które utknęło
   ponad 10° poza zakresem, szuka miejsca w całym kole.
 - **Kolano jest wolniejsze od łokcia:** 120° na sekundę (`KneeSpeed`, `KneeTime`). W kucaku mały ruch ciała obracał całe udo.

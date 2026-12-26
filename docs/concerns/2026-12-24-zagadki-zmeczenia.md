@@ -6,7 +6,7 @@ Filmy po poprawkach: [zagadki](2026-12-24-zagadki/zagadki-2.mp4) i [ściana pró
 | Nr | Wątpliwość | Stan (2026-12-24) | Gdzie wraca |
 |---|---|---|---|
 | [C14](#c14-łokieć-zawija-się-do-środka) | Łokieć zawija się do środka, ręce ułożone nienaturalnie na prostej drodze | naprawione, czeka na ocenę | 5.3, na realistycznej ręce |
-| [C15](#c15-scena-1-nic-nie-widać) | Scena 1: nic nie widać | widać, ale znaczenie niejasne. Przyjęte na teraz | 3.8, z upadkami |
+| [C15](#c15-scena-1-nic-nie-widać) | Scena 1: nic nie widać | widać, ale znaczenie niejasne. Przyjęte na teraz, film z prawdziwym upadkiem czeka na ocenę | 3.8, z upadkami |
 | [C16](#c16-sceny-4-i-5-co-było-złym-ruchem) | Sceny 4 i 5: co było złym ruchem i czy trzęsienie ustąpiło? | wyjaśnione, obraz poprawiony, czeka na ocenę | 3.2 |
 | [C17](#c17-zmęczyła-się-prawa-a-odpadła-lewa) | Zmęczyła się prawa ręka, a odpadła lewa | naprawione w 3.5, czeka na ocenę | 3.5 |
 | [C18](#c18-siły-wracają-za-wolno) | Siły wracają zdecydowanie za wolno | naprawione, czeka na ocenę | 3.8, 4.7 |
@@ -36,6 +36,8 @@ Prawa ręka była zmęczona, ale stała bezpiecznie. Pokazywał to stały żół
 
 **Druga ocena (2026-12-24):** „Nie rozumiem tego pulsowania ręki, ale okej, przejdźmy dalej". Sygnał widać, ale sam nie tłumaczy, co znaczy: ta ręka jest zmęczona,
 choć teraz nic jej nie grozi. Zostaje bez zmian. Oceniamy go jeszcze raz w 3.8, gdy zmęczona ręka naprawdę puszcza. Jeśli dalej będzie niejasny, szukamy innego znaku.
+
+**2026-12-26 ([3.8](../plans/etap-3/3.8-plansze-trudne.md)):** jest film, na którym zmęczona ręka naprawdę puszcza (`play.sh RecordRun TiredHand 105`). Czeka na ocenę.
 
 ## C16. Sceny 4 i 5: co było złym ruchem
 

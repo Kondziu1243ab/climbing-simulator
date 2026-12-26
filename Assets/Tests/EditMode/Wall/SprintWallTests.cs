@@ -146,7 +146,7 @@ namespace ClimbingSim.Core.Tests
             Watched climb = new Watched().Climb(Easy, PlayerStyle.PeopleWithMistakes[1]);
             TestContext.WriteLine($"{climb.Report} joint jump {climb.Jump:F2} m, {climb.JumpAt}");
             Assert.That(climb.Report.ReachedTop, Is.True, climb.Report.ToString());
-            Assert.That(climb.Jump, Is.LessThan(0.15f), climb.JumpAt);
+            Assert.That(climb.Jump, Is.LessThan(0.11f), climb.JumpAt);
         }
 
         /// <summary>With high footholds both hands were at the waist of a standing body, so it walked like a spider on bent legs.</summary>

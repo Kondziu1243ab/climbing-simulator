@@ -78,6 +78,8 @@ Na ścianie jest samym rysunkiem i nic nie pomaga.
 
 - **Bierze ostatni, który leży co najmniej 1,2 m niżej** od miejsca upadku i od ostatniego kompletu. Biodra znajdują potem lepsze miejsce do 0,2 m wyżej, więc zostaje strata co najmniej metra.
   Gdy takiego nie ma, wraca na start. Wysokość pudła w skoku się nie liczy, tylko chwyty, z których postać skoczyła.
+- **Na tych chwytach da się odpocząć** ([3.8](../../plans/etap-3/3.8-plansze-trudne.md)): żadna kończyna nie niesie więcej niż 0,9 progu, od którego siły ubywają (`RestingLoad`, liczone jak dla wypoczętych rąk).
+  Jeśli ostatni komplet męczy, `Comeback` szuka niżej, najwyżej 2 m pod miejscem upadku. Gdy odpocząć nie da się nigdzie, bierze komplet najlżejszy dla kończyn.
 - **Wyższe komplety zapomina,** więc drugi upadek pod rząd znowu kosztuje wysokość.
 - **Każda kończyna ma potem co najmniej 0,2 energii** (`energyAfterFall`), a zapas łaski jest pełny. Reszta zmęczenia zostaje.
 - **Postać łapie chwyty sama** (`Regrab`). Ciało buja się dalej z prędkością, którą miało na linie, i podciąga się do ściany. Pierwsza sięga dłoń, która ma bliżej,

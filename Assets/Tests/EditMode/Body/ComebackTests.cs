@@ -151,6 +151,27 @@ namespace ClimbingSim.Core.Tests
             Assert.That(sim.GraceUsed, Is.Zero);
         }
 
+        /// <summary>
+        /// On the steep slopers of the trial wall waiting costs strength. The rope used to bring tired climbers back there, and they fell off again and again.
+        /// </summary>
+        [Test]
+        public void TiredClimberComesBackToRest()
+        {
+            var results = new List<string>();
+            for (int moves = 8; moves <= 32; moves += 4)
+            {
+                ClimberSimulation sim = Climbed(TrialWall.Layout, moves);
+                for (int i = 0; i < 2; i++) sim.SetEnergy((Limb)i, 0.3f);
+                Fall(sim);
+                float left = sim.Energy(Limb.LeftHand), right = sim.Energy(Limb.RightHand);
+                sim.Wait(4f);
+                float gained = Mathf.Min(sim.Energy(Limb.LeftHand) - left, sim.Energy(Limb.RightHand) - right);
+                results.Add($"after {moves} moves, at {Height(sim):F1} m: {gained:F2}{(gained < 0.05f ? " WRONG" : "")}");
+            }
+            TestContext.WriteLine(string.Join("\n", results));
+            Assert.That(results.Where(result => result.Contains("WRONG")), Is.Empty);
+        }
+
         /// <summary>Letting go must not be the quick way to rest: the climber loses the time of the fall and has to climb the same metre again.</summary>
         [Test]
         public void FallOnPurposeIsNoShortcut()

@@ -32,7 +32,8 @@ zmęczenie, granicę siły i to, że zaraz się odpadnie (3.2, poprawione po oce
 **Nogi są ludzkie** (3.14): biodro ma zakres jak u człowieka, kolana są spokojniejsze, a w kucaku miednica się cofa. Nogi pająka męczą się jak przedtem. Czeka na ocenę filmu.
 **Ciało spada jak ciało** (3.6): po odpadnięciu przejmuje je fizyka Unity, z rozpędem i zginaniem stawów, bez przeskoku. Czeka na ocenę filmu.
 **Lina łapie** (3.7): upadek nie kończy już biegu. Postać zawisa 1–2 m niżej i sama łapie ostatnie dobre chwyty, kończyna po kończynie. Gracz odzyskuje ją po 2,5 s, a zegar biegnie dalej. Czeka na ocenę nowego filmu.
-**Następne:** strojenie całości ([3.8](plans/etap-3/3.8-plansze-trudne.md)), potem druga ściana testowa (4.7).
+**Całość jest dostrojona** (3.8): lina odkłada postać na chwyty, na których da się odpocząć, więc wszystkich ośmiu wirtualnych graczy z błędami dochodzi na ścianie prób do mety (przedtem pięciu). Skok i pośpiech nie wymagały zmian. Czeka na ocenę, czy upadki są sprawiedliwe.
+**Następne:** druga ściana testowa, siła (4.7).
 
 **Ścianki:** [opisy typów i szkice trzech ścian](climbing-wall-types/propozycja-scian.md) są gotowe jako materiał do 4.7 i 4.8. Pierwsza ściana to Sprint (szybka wspinaczka).
 
@@ -145,7 +146,7 @@ Czy różnicę między chwytami czuć w ręku, sprawdzi pad.
 - [x] [3.14](plans/etap-3/3.14-ludzkie-nogi.md) Ludzkie nogi: zakres biodra, spokojne kolano, miednica cofnięta w kucaku
 - [x] [3.6](plans/etap-3/3.6-ragdoll.md) Ragdoll przy upadku (czeka na ocenę filmu)
 - [x] [3.7](plans/etap-3/3.7-lina-i-powrot.md) Lina: zatrzymanie i powrót na ścianę (czeka na ocenę filmu)
-- [ ] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze w pionie i strojenie całości
+- [x] [3.8](plans/etap-3/3.8-plansze-trudne.md) Plansze w pionie i strojenie całości (czeka na ocenę upadków)
 - [ ] [4.7](plans/etap-4/4.7-dwie-sciany-testowe.md) Dwie ściany testowe (z etapu 4): Sprint gotowy do oceny, druga po 3.8
 - [ ] [3.9](plans/etap-3/3.9-pelne-przejscie-jednego-gracza.md) Pełne przejście dla jednego gracza
 - [ ] [3.11](plans/etap-3/3.11-finalny-test-fizyki.md) Finalny test fizyki na dwóch ścianach

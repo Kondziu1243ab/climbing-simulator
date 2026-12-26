@@ -61,6 +61,8 @@ W `Tools/dev/`, poza `Assets`, więc nie trafiają do gry.
 | `play.sh RecordRun Bodies 100` | wygląd upadku: pięć puszczeń, każde z przodu i z boku 4 razy wolniej |
 | `play.sh RecordRun Ropes 100` | lina i powrót: połowa ściany, trzy upadki pod rząd na P6 i za krótki skok. Pisze czas bez sterowania, siłę liny i czy ciało nie weszło w ścianę |
 | `play.sh RecordRun Rescue 105` | bieg głównego trybu na ścianie prób z graczem, który odpada i wspina się dalej: zegar, napisy, meta |
+| `play.sh RecordRun TiredHand 105` | to samo z graczem, któremu puszcza zmęczona ręka (pytanie [C15](../../concerns/2026-12-24-zagadki-zmeczenia.md#c15-scena-1-nic-nie-widać)) |
+| `run.sh Balance FallsTrial 57` | szesnastu graczy z liną na ścianie prób: czas, upadki i ich powody, energia, ruch kolan i łokci. Są też `FallsSprint`, `FallsMain`, skoki (`JumpsTrial`…) i tempo (`HasteTrial`, `HasteSprint`) |
 | `play.sh RecordRun Jumps 210` | sześć skoków z opisem i cała ściana prób bez skrótów i ze skrótami |
 | `play.sh RecordRun Sprint 230` | ściana Sprint łukiem, potem samo rozwidlenie skokami |
 | `run.sh Scenes Picture` | obraz całej otwartej ściany z przodu |
@@ -110,6 +112,8 @@ Co znaczy „z głową”: [skok](skok.md#cena).
 
 - **Ten sam numer daje to samo przejście.** Błędy są losowane z numeru gracza (`Seed`) przed startem, więc tempo nie zmienia tego, gdzie się pomyli.
 - **Kolejność** (`Order`) zmienia się wewnątrz rzędu: według planu, najpierw stopy, najpierw ręce albo mieszana.
+- **Uczy się na upadku** (3.8). Po pierwszym odpoczywa do połowy sił, po każdym następnym prawie do pełna (`EnergyAfterFalls`), także w miejscach na oddech wyżej. Przestaje czekać, gdy widzi, że siły nie wracają,
+  a feralny fragment powtarza w kolejności z planu ściany, nie w swojej. Bez upadków gra dokładnie tak samo jak przedtem.
 - **Kto nie dosięga, robi najpierw resztę rzędu** i wraca. Po czterech próbach się poddaje.
 - **Dwa chwyty 5 cm od siebie** (P1, czwarty rząd) mylą gracza z martwą strefą: gałka staje między nimi. Na ścianach minimum to 12 cm.
 

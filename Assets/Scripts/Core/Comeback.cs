@@ -18,13 +18,15 @@ namespace ClimbingSim.Core
         const float LongestDrop = 2f, OverTheGround = 0.65f;
         /// <summary>Missing balance of a body that stands well. In tolerances.</summary>
         const float Well = 0.5f;
+        /// <summary>The limbs rest when their load is this far below the critical one. Closer, and the strength comes back too slowly to wait for it.</summary>
+        const float RestingLoad = 0.9f;
 
         /// <summary>Four limbs on their holds, and the best place of the hips there.</summary>
         sealed class Stand
         {
             public readonly int[] Holds = new int[4];
             public Vector3 Hips;
-            public float Strain;
+            public float Strain, Load;
         }
 
         readonly ClimberBody body;
@@ -55,12 +57,13 @@ namespace ClimbingSim.Core
             {
                 last.Hips = body.Hips;
                 last.Strain = balance.StillStrain;
+                last.Load = balance.StillLoad;
             }
         }
 
         Stand Now()
         {
-            var stand = new Stand { Hips = body.Hips, Strain = balance.StillStrain };
+            var stand = new Stand { Hips = body.Hips, Strain = balance.StillStrain, Load = balance.StillLoad };
             for (int i = 0; i < 4; i++) stand.Holds[i] = body.Limbs[i].Hold;
             return stand;
         }
@@ -72,7 +75,10 @@ namespace ClimbingSim.Core
             return true;
         }
 
-        /// <summary>The climber has just let go. Chooses the last good holds that are low enough, or the start.</summary>
+        /// <summary>
+        /// The climber has just let go. Chooses the last good holds that are low enough and on which all limbs can rest, or the start.
+        /// A tired climber on holds that tire even more would only fall again. When there is no rest in the length of the rope, the easiest holds have to do.
+        /// </summary>
         public void Begin()
         {
             seconds = 0f;
@@ -80,7 +86,12 @@ namespace ClimbingSim.Core
             if (stands.Count > 0) highest = Mathf.Min(highest, Height(stands[stands.Count - 1].Hips));
             // What is higher is forgotten: the next fall has to cost height as well.
             while (stands.Count > 0 && Height(stands[stands.Count - 1].Hips) > highest - LeastDrop) stands.RemoveAt(stands.Count - 1);
-            next = stands.Count > 0 ? stands[stands.Count - 1] : start;
+            float resting = RestingLoad * body.Tuning.criticalLoad;
+            int chosen = stands.Count - 1;
+            for (int i = chosen; i >= 0 && Height(stands[i].Hips) > highest - LongestDrop && stands[chosen].Load > resting; i--)
+                if (stands[i].Load < stands[chosen].Load) chosen = i;
+            if (chosen >= 0) stands.RemoveRange(chosen + 1, stands.Count - chosen - 1);
+            next = chosen >= 0 ? stands[chosen] : start;
             Stop = Mathf.Clamp(Height(next.Hips), from - LongestDrop, from - LeastDrop);
             Stop = Mathf.Min(from, Mathf.Max(Stop, OverTheGround));
         }

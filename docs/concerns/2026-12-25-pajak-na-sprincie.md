@@ -4,7 +4,7 @@ Uwagi właściciela po obejrzeniu filmu ze ściany Sprint (`sprint.mp4`, plan [4
 
 | Nr | Wątpliwość | Stan (2026-12-25) | Gdzie wraca |
 |---|---|---|---|
-| [C19](#c19-noga-przeskakuje) | Noga przeskakuje w ułamku sekundy | bez błędów naprawione, przy błędach dwa razy łagodniejsze. Czeka na ocenę | 3.8 |
+| [C19](#c19-noga-przeskakuje) | Noga przeskakuje w ułamku sekundy | bez błędów naprawione, przy błędach dwa razy łagodniejsze (kolano 10 cm, łokieć 8 cm na klatkę). Czeka na ocenę | 3.8 |
 | [C20](#c20-na-starcie-wchodzi-jak-pająk) | Na starcie wchodzi jak pająk, na mocno zgiętych nogach | naprawione, czeka na ocenę | 4.7 |
 | [C21](#c21-zgięte-nogi-nie-męczą) | Zgięte nogi powinny męczyć, a zmęczenia nie widać | naprawione, ale za słabo: dokończone w C22 | 3.13 |
 | [C22](#c22-pająk-ma-kosztować) | Pająk jest dozwolony, ale ma kosztować siły nóg | naprawione, czeka na ocenę filmu | 3.13 |
@@ -31,7 +31,9 @@ Trwa to ok. 0,1 s i przesuwa kolano nawet o 24–30 cm na klatkę filmu.
 
 **Co zostaje:** kto sam postawi stopę na wysokości bioder i zawiśnie, temu kolano dalej obiega biodro szybko, choć już nie w jednej chwili. W najgorszych wymuszonych pozach to do 24 cm
 (przedtem 30). Reguła „biodra trzymaj nad stopami" zmniejszała to do 9 cm, ale zepsuła dwie inne rzeczy: przerwę ze skokiem dało się obejść bez skoku, a na stromym oblaku łokieć
-wchodził przed klatkę na 11 s. Dlatego jej nie ma, a sprawa wraca w [3.8](../plans/etap-3/3.8-plansze-trudne.md).
+wchodził przed klatkę na 11 s. Dlatego jej nie ma.
+
+**Po [3.8](../plans/etap-3/3.8-plansze-trudne.md#łokieć-i-kolano-po-błędzie) (2026-12-26):** po błędach łokieć skacze najwyżej o 8 cm na klatkę zamiast 14, a kolano o 10 cm. Kolano jedzie wtedy za stopą, która dostawia się do chwytu.
 
 ## C20. Na starcie wchodzi jak pająk
 

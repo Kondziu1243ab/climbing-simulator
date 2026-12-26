@@ -20,6 +20,17 @@ namespace ClimbingSim.Core.Tests
             foreach (BoardLayout wall in Walls.All) Assert.That(results.Any(result => result.StartsWith(wall.Name) && result.Contains("lower")), wall.Name);
         }
 
+        /// <summary>A fall costs time, but it is never the end of the race. Two players used to fall in the same place without end.</summary>
+        [Test]
+        public void EverybodyGetsToTheTopOfTheTrialWall()
+        {
+            VirtualPlayerReport[] climbs = PlayerStyle.PeopleWithMistakes.AsParallel().AsOrdered()
+                .Select(player => VirtualPlayer.Climb(TrialWall.Layout, player.With(style => style.Falls = 5))).ToArray();
+            TestContext.WriteLine(string.Join("\n", climbs.Select(climb => climb.ToString())));
+            Assert.That(climbs.Where(climb => climb.Done < climb.Moves), Is.Empty);
+            Assert.That(climbs.Sum(climb => climb.Falls), Is.GreaterThan(3), "mistakes on this wall lead to falls");
+        }
+
         /// <summary>Climbs a board and lets go after every few moves.</summary>
         static string Fall(BoardLayout board)
         {

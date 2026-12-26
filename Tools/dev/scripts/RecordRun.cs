@@ -125,13 +125,17 @@ public static class RecordRun
     }
 
     /// <summary>A whole run on the trial wall with somebody who falls and climbs on: the clock and the texts of the main mode.</summary>
-    public static async Task<string> Rescue()
+    public static Task<string> Rescue() => Falling(7, "rescue");
+    /// <summary>The same with somebody whose tired hand lets go: does the pulsing forearm warn of it (concern C15)?</summary>
+    public static Task<string> TiredHand() => Falling(2, "tired-hand");
+
+    static async Task<string> Falling(int who, string name)
     {
         run = Object.FindAnyObjectByType<SpeedRun>();
         shots = null;
         if (run == null || run.Climber.Board.name != TrialWall.Layout.Name) return "STOP: otwórz scenę TrialWall i wejdź w Play Mode";
         climber = run.Climber;
-        PlayerStyle player = PlayerStyle.PeopleWithMistakes[7].With(style => { style.DeadZone = false; style.Falls = 6; });
+        PlayerStyle player = PlayerStyle.PeopleWithMistakes[who].With(style => { style.DeadZone = false; style.Falls = 6; });
         var falls = new System.Collections.Generic.List<float>();
         float clock = 0f;
         VirtualPlayer.Climb(TrialWall.Layout, player, new ClimberTuning(), watch: sim =>
@@ -147,13 +151,13 @@ public static class RecordRun
         var hud = GameObject.Find("Hud").GetComponent<Canvas>();
         try
         {
-            string result = await Record("rescue", Mathf.Max(1, pictures.Length / SheetColumns), async () =>
+            string result = await Record(name, Mathf.Max(1, pictures.Length / SheetColumns), async () =>
             {
                 hud.renderMode = RenderMode.ScreenSpaceCamera;
                 hud.worldCamera = Camera.main;
                 hud.planeDistance = 0.1f;
                 await StartRun();
-                _ = PhotoOfTheFall();
+                _ = PhotoOfTheFall(name);
                 string climbed = await Climb(TrialWall.Layout, player);
                 return $"upadki {Sim.FallCount} (bez sceny {falls.Count}), {climbed}";
             });
@@ -163,11 +167,11 @@ public static class RecordRun
     }
 
     /// <summary>The whole picture with its texts, a second after the first fall.</summary>
-    static async Task PhotoOfTheFall()
+    static async Task PhotoOfTheFall(string name)
     {
         while (!Lost && Running) await Task.Yield();
         for (float fell = Clock; Clock < fell + 1f && Running;) await Task.Yield();
-        snapshot = "Recordings/rescue.jpg";
+        snapshot = $"Recordings/{name}.jpg";
     }
 
     static async Task<string> Wall(PlayerStyle player, (float From, float To)[] film)

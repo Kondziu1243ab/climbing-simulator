@@ -26,6 +26,16 @@ namespace ClimbingSim.Core.Tests
             }
         }
 
+        /// <summary>
+        /// The lowest energy in test_boards.py. Steep slopers are left out: there the hands work just over the critical load, where 0.03 of the body weight more,
+        /// for a body that really moves, costs 0.2 of the energy. Unity is harder there (0.54 and not 0.80), and it is meant to be the last of the strength.
+        /// </summary>
+        [TestCase("P1", 1f), TestCase("P2", 0.98f), TestCase("P2m", 0.98f)]
+        public void EnergyIsCloseToTheModel(string name, float python)
+        {
+            foreach (Tempo tempo in Tempos) Assert.That(Ascents.Tired(name, tempo).Report.MinEnergy, Is.EqualTo(python).Within(0.15f), tempo.Name);
+        }
+
         [TestCaseSource(nameof(Boards))]
         public void VerticalBoardIsClimbedAlsoWhenTired(string name)
         {
